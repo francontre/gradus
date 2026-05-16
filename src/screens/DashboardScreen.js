@@ -4,18 +4,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as Haptics from 'expo-haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  Animated,
-  TextInput,
-  Modal,
-  LayoutAnimation,
-  Platform,
-  UIManager,
+  View, Text, StyleSheet, TouchableOpacity, ScrollView,
+  Alert, Animated, TextInput, Modal, LayoutAnimation,
+  Platform, UIManager,
 } from 'react-native';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -36,10 +27,7 @@ const BLOCK_LABELS = {
 };
 
 const TOTAL_BLOCKS = {
-  trimestres:    3,
-  cuatrimestres: 4,
-  semestres:     2,
-  anual:         1,
+  trimestres: 3, cuatrimestres: 4, semestres: 2, anual: 1,
 };
 
 function calcBlockAverage(subjects, passGrade, weighted) {
@@ -79,37 +67,23 @@ function BlockCompleteModal({ visible, onClose, blockLabel, activeBlock, average
 
   const isGood = average !== null && average >= passGrade;
 
-    return (
+  return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <Animated.View style={[styles.modalOverlay, { opacity: fadeAnim }]}>
-        <Animated.View style={[
-          styles.modalCard,
-          { transform: [{ scale: scaleAnim }] },
-        ]}>
+        <Animated.View style={[styles.modalCard, { transform: [{ scale: scaleAnim }] }]}>
           <Text style={[styles.modalTitle, { color: isGood ? palette.success : palette.warning }]}>
             {blockLabel} {activeBlock} completado
           </Text>
           <Text style={styles.modalDesc}>
-            {isGood
-              ? 'Has introducido todas las notas del bloque.'
-              : 'Has registrado todas las notas. Sigue adelante.'}
+            {isGood ? 'Has introducido todas las notas del bloque.' : 'Has registrado todas las notas. Sigue adelante.'}
           </Text>
           {average !== null && (
-            <View style={[
-              styles.modalAvgBox,
-              { borderColor: isGood ? palette.success : palette.warning },
-            ]}>
+            <View style={[styles.modalAvgBox, { borderColor: isGood ? palette.success : palette.warning }]}>
               <Text style={styles.modalAvgLabel}>MEDIA FINAL DEL BLOQUE</Text>
-              <Text style={[
-                styles.modalAvgValue,
-                { color: isGood ? palette.success : palette.warning },
-              ]}>
+              <Text style={[styles.modalAvgValue, { color: isGood ? palette.success : palette.warning }]}>
                 {average.toFixed(2)}
               </Text>
-              <Text style={[
-                styles.modalAvgStatus,
-                { color: isGood ? palette.success : palette.danger },
-              ]}>
+              <Text style={[styles.modalAvgStatus, { color: isGood ? palette.success : palette.danger }]}>
                 {isGood ? '✓ Aprobado' : '✗ Suspenso'}
               </Text>
             </View>
@@ -127,34 +101,27 @@ function BlockCompleteModal({ visible, onClose, blockLabel, activeBlock, average
 
 export default function DashboardScreen({ navigation }) {
   const {
-    profile,
-    subjects,
-    activeSubjectsByBlock,
-    archivedSubjectsByBlock,
-    activeBlock,
-    changeBlock,
-    deleteSubject,
-    isSharedLevel,
-    streak,
-    scale,
-    passGrade,
-    weighted,
+    profile, subjects,
+    activeSubjectsByBlock, archivedSubjectsByBlock,
+    activeBlock, changeBlock, deleteSubject,
+    isSharedLevel, streak, scale, passGrade, weighted,
   } = useApp();
 
   const blockType   = profile?.blocks || 'trimestres';
   const blockLabel  = BLOCK_LABELS[blockType] || BLOCK_LABELS.trimestres;
   const totalBlocks = TOTAL_BLOCKS[blockType] || 3;
   const phrase      = getDailyPhrase();
+
   const blockAvg = useMemo(
     () => calcBlockAverage(activeSubjectsByBlock, passGrade, weighted),
     [activeSubjectsByBlock, passGrade, weighted]
   );
+
   const [search,          setSearch]          = useState('');
-  const [showFilter,      setShowFilter]      = useState('active');
   const [searchOpen,      setSearchOpen]      = useState(false);
   const [showComplete,    setShowComplete]    = useState(false);
   const [collapsedBlocks, setCollapsedBlocks] = useState(new Set());
-  const [activeTag, setActiveTag] = useState(null);
+  const [activeTag,       setActiveTag]       = useState(null);
 
   useEffect(() => {
     AsyncStorage.getItem('@gradus_collapsed_blocks').then(raw => {
@@ -177,11 +144,15 @@ export default function DashboardScreen({ navigation }) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
-  const searchAnim  = useRef(new Animated.Value(0)).current;
-  const headerAnim  = useRef(new Animated.Value(0)).current;
+  const handleActivateBlock = useCallback(async (blockNum) => {
+    await changeBlock(blockNum);
+    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  }, [changeBlock]);
+
+  const searchAnim   = useRef(new Animated.Value(0)).current;
+  const headerAnim   = useRef(new Animated.Value(0)).current;
   const prevComplete = useRef(false);
 
-  // Detectar cuando se completa el bloque
   useEffect(() => {
     const complete = isBlockComplete(activeSubjectsByBlock);
     if (complete && !prevComplete.current && activeSubjectsByBlock.length > 0) {
@@ -191,9 +162,7 @@ export default function DashboardScreen({ navigation }) {
   }, [activeSubjectsByBlock]);
 
   useEffect(() => {
-    Animated.timing(headerAnim, {
-      toValue: 1, duration: 500, useNativeDriver: true,
-    }).start();
+    Animated.timing(headerAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
   }, []);
 
   const toggleSearch = () => {
@@ -207,26 +176,18 @@ export default function DashboardScreen({ navigation }) {
     }
   };
 
-  const subjectsToShow = showFilter === 'active'
-    ? activeSubjectsByBlock
-    : archivedSubjectsByBlock;
-
-  const filteredSubjects = search.trim().length > 0
-    ? subjectsToShow.filter(s => s.name.toLowerCase().includes(search.toLowerCase()))
-    : subjectsToShow;
-
-  const handleDelete = useCallback((subject) => {    
+  const handleDelete = useCallback((subject) => {
     const shared = isSharedLevel && subject.groupId;
-      if (shared) {
-        Alert.alert(
-          'Eliminar asignatura',
-          `"${subject.name}" existe en todos los bloques. ¿Qué quieres hacer?`,
-          [
-            { text: 'Cancelar', style: 'cancel' },
-            { text: 'Solo este bloque',  onPress: () => deleteSubject(subject.id, false) },
-            { text: 'Todos los bloques', style: 'destructive', onPress: () => deleteSubject(subject.id, true) },
-          ]
-        );
+    if (shared) {
+      Alert.alert(
+        'Eliminar asignatura',
+        `"${subject.name}" existe en todos los bloques. ¿Qué quieres hacer?`,
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Solo este bloque',  onPress: () => deleteSubject(subject.id, false) },
+          { text: 'Todos los bloques', style: 'destructive', onPress: () => deleteSubject(subject.id, true) },
+        ]
+      );
     } else {
       Alert.alert(
         'Eliminar asignatura',
@@ -242,7 +203,6 @@ export default function DashboardScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
 
-      {/* Modal de celebración */}
       <BlockCompleteModal
         visible={showComplete}
         onClose={() => setShowComplete(false)}
@@ -256,7 +216,6 @@ export default function DashboardScreen({ navigation }) {
         opacity: headerAnim,
         transform: [{ translateY: headerAnim.interpolate({ inputRange: [0,1], outputRange: [-10,0] }) }],
       }]}>
-        {/* Fila superior: nombre + acciones primarias */}
         <View style={styles.headerTop}>
           <View style={styles.headerLeft}>
             <Text style={styles.greeting} numberOfLines={1}>
@@ -288,7 +247,6 @@ export default function DashboardScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Fila inferior: acciones secundarias */}
         <View style={styles.headerSecondary}>
           <TouchableOpacity onPress={() => navigation.navigate('Calendar')} style={styles.secondaryBtn}>
             <Text style={styles.secondaryBtnText}>Calendario</Text>
@@ -309,16 +267,13 @@ export default function DashboardScreen({ navigation }) {
         </View>
       </Animated.View>
 
-      {/* Barra de búsqueda */}
       {searchOpen && (
         <Animated.View style={[styles.searchBar, { opacity: searchAnim }]}>
           <TextInput
             style={styles.searchInput}
             placeholder="Buscar asignatura..."
             placeholderTextColor={palette.textTertiary}
-            value={search}
-            onChangeText={setSearch}
-            autoFocus
+            value={search} onChangeText={setSearch} autoFocus
           />
           {search.length > 0 && (
             <TouchableOpacity onPress={() => setSearch('')} style={styles.searchClear}>
@@ -328,7 +283,6 @@ export default function DashboardScreen({ navigation }) {
         </Animated.View>
       )}
 
-      {/* Media global */}
       {activeSubjectsByBlock.length > 0 && !searchOpen && (
         <Animated.View style={[styles.avgCard, { opacity: headerAnim }]}>
           <View style={styles.avgLeft}>
@@ -356,10 +310,7 @@ export default function DashboardScreen({ navigation }) {
                   ? { backgroundColor: palette.successDim, borderColor: palette.success }
                   : { backgroundColor: palette.dangerDim,  borderColor: palette.danger  },
               ]}>
-                <Text style={[
-                  styles.avgBadgeText,
-                  { color: blockAvg >= passGrade ? palette.success : palette.danger },
-                ]}>
+                <Text style={[styles.avgBadgeText, { color: blockAvg >= passGrade ? palette.success : palette.danger }]}>
                   {blockAvg >= passGrade ? '✓ Aprobado' : '✗ Suspendido'}
                 </Text>
               </View>
@@ -367,21 +318,18 @@ export default function DashboardScreen({ navigation }) {
           </View>
         </Animated.View>
       )}
-      {/* Filtro por área */}
+
       <TagFilterBar
         subjects={subjects}
         activeTag={activeTag}
         onSelect={(id) => setActiveTag(prev => prev === id ? null : id)}
       />
 
-      {/* Lista acordeón */}
       <ScrollView
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
-        stickyHeaderIndices={[]}
       >
-        {/* Widget próximos exámenes */}
         {!searchOpen && (
           <UpcomingExams subjects={activeSubjectsByBlock} navigation={navigation} />
         )}
@@ -392,8 +340,8 @@ export default function DashboardScreen({ navigation }) {
           const filtered      = blockActive
             .filter(s => search.trim().length === 0 || s.name.toLowerCase().includes(search.toLowerCase()))
             .filter(s => activeTag === null || (s.tags || []).includes(activeTag));
-          const avg           = calcBlockAverage(blockActive, passGrade, weighted);
-          const isCollapsed   = collapsedBlocks.has(blockNum);
+          const avg         = calcBlockAverage(blockActive, passGrade, weighted);
+          const isCollapsed = collapsedBlocks.has(blockNum);
 
           return (
             <BlockSection
@@ -401,16 +349,18 @@ export default function DashboardScreen({ navigation }) {
               blockNum={blockNum}
               blockLabel={blockLabel}
               subjects={filtered}
-              archivedCount={blockArchived.length}
+              archivedSubjects={blockArchived}
               average={avg}
               isCollapsed={isCollapsed}
               onToggle={() => toggleBlock(blockNum)}
               onPress={(id) => navigation.navigate('SubjectDetail', { subjectId: id })}
               onDelete={handleDelete}
+              onActivate={() => handleActivateBlock(blockNum)}
               passGrade={passGrade}
               scale={scale}
               weighted={weighted}
               isSearch={search.trim().length > 0}
+              isActive={blockNum === activeBlock}
             />
           );
         })}
@@ -427,7 +377,9 @@ export default function DashboardScreen({ navigation }) {
       </ScrollView>
     </SafeAreaView>
   );
-}// ─── FILTRO POR ÁREA ─────────────────────────────────────────────────────────
+}
+
+// ─── FILTRO POR ÁREA ─────────────────────────────────────────────────────────
 
 const TAGS = [
   { id: 'ciencias',    label: 'Ciencias'    },
@@ -439,39 +391,27 @@ const TAGS = [
 ];
 
 function TagFilterBar({ subjects, activeTag, onSelect }) {
-  // Solo mostrar tags que existan en al menos una asignatura
-  const usedTags = TAGS.filter(tag =>
-    subjects.some(s => (s.tags || []).includes(tag.id))
-  );
-
+  const usedTags = TAGS.filter(tag => subjects.some(s => (s.tags || []).includes(tag.id)));
   if (usedTags.length === 0) return null;
-
   return (
     <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={tagStyles.scroll}
-      contentContainerStyle={tagStyles.content}
+      horizontal showsHorizontalScrollIndicator={false}
+      style={tagStyles.scroll} contentContainerStyle={tagStyles.content}
     >
       <TouchableOpacity
         onPress={() => onSelect(null)}
         style={[tagStyles.chip, activeTag === null && tagStyles.chipActive]}
       >
-        <Text style={[tagStyles.chipText, activeTag === null && tagStyles.chipTextActive]}>
-          Todas
-        </Text>
+        <Text style={[tagStyles.chipText, activeTag === null && tagStyles.chipTextActive]}>Todas</Text>
       </TouchableOpacity>
       {usedTags.map(tag => {
         const active = activeTag === tag.id;
         return (
           <TouchableOpacity
-            key={tag.id}
-            onPress={() => onSelect(tag.id)}
+            key={tag.id} onPress={() => onSelect(tag.id)}
             style={[tagStyles.chip, active && tagStyles.chipActive]}
           >
-            <Text style={[tagStyles.chipText, active && tagStyles.chipTextActive]}>
-              {tag.label}
-            </Text>
+            <Text style={[tagStyles.chipText, active && tagStyles.chipTextActive]}>{tag.label}</Text>
           </TouchableOpacity>
         );
       })}
@@ -490,9 +430,16 @@ const tagStyles = StyleSheet.create({
   chipText:       { fontSize: 13, fontWeight: '500', color: palette.textSecondary },
   chipTextActive: { color: palette.black },
 });
+
 // ─── SECCIÓN COLAPSABLE POR BLOQUE ───────────────────────────────────────────
 
-const BlockSection = React.memo(function BlockSection({ blockNum, blockLabel, subjects, archivedCount, average, isCollapsed, onToggle, onPress, onDelete, passGrade, scale, weighted, isSearch }) {  const chevronAnim = useRef(new Animated.Value(isCollapsed ? 0 : 1)).current;
+const BlockSection = React.memo(function BlockSection({
+  blockNum, blockLabel, subjects, archivedSubjects,
+  average, isCollapsed, onToggle, onPress, onDelete,
+  onActivate, passGrade, scale, weighted, isSearch, isActive,
+}) {
+  const chevronAnim  = useRef(new Animated.Value(isCollapsed ? 0 : 1)).current;
+  const [showArchived, setShowArchived] = useState(false);
 
   useEffect(() => {
     Animated.spring(chevronAnim, {
@@ -505,27 +452,23 @@ const BlockSection = React.memo(function BlockSection({ blockNum, blockLabel, su
     inputRange: [0, 1], outputRange: ['0deg', '90deg'],
   });
 
-  const isGood       = average !== null && average >= passGrade;
-  const totalParts   = subjects.reduce((a, s) => a + s.parts.length, 0);
-  const doneParts    = subjects.reduce((a, s) => a + s.parts.filter(p => p.grade !== null).length, 0);
-  const progressPct  = totalParts > 0 ? doneParts / totalParts : 0;
+  const isGood      = average !== null && average >= passGrade;
+  const totalParts  = subjects.reduce((a, s) => a + s.parts.length, 0);
+  const doneParts   = subjects.reduce((a, s) => a + s.parts.filter(p => p.grade !== null).length, 0);
+  const progressPct = totalParts > 0 ? doneParts / totalParts : 0;
 
   return (
     <View style={blockStyles.section}>
 
-      {/* Cabecera del bloque */}
-      <TouchableOpacity
-        style={blockStyles.header}
-        onPress={onToggle}
-        activeOpacity={0.7}
-      >
-        {/* Mini arc gauge */}
+      {/* Cabecera */}
+      <TouchableOpacity style={blockStyles.header} onPress={onToggle} activeOpacity={0.7}>
+        {/* Mini gauge */}
         <View style={blockStyles.gaugeWrap}>
           <View style={[blockStyles.gaugeTrack, { borderColor: palette.elevated }]} />
           <View style={[blockStyles.gaugeFill, {
-            borderColor:     isGood ? palette.success : average !== null ? palette.danger : palette.accent,
-            opacity:         progressPct > 0 ? 1 : 0.25,
-            transform:       [{ rotate: `${-90 + progressPct * 360}deg` }],
+            borderColor: isGood ? palette.success : average !== null ? palette.danger : palette.accent,
+            opacity: progressPct > 0 ? 1 : 0.25,
+            transform: [{ rotate: `${-90 + progressPct * 360}deg` }],
           }]} />
           <View style={blockStyles.gaugeCenter}>
             <Text style={[blockStyles.gaugePct, { color: isGood ? palette.success : palette.textTertiary }]}>
@@ -535,14 +478,27 @@ const BlockSection = React.memo(function BlockSection({ blockNum, blockLabel, su
         </View>
 
         <View style={{ flex: 1 }}>
-          <Text style={blockStyles.blockName}>
-            {blockLabel.name} {blockNum}
-          </Text>
+          <Text style={blockStyles.blockName}>{blockLabel.name} {blockNum}</Text>
           <Text style={blockStyles.blockSub}>
             {subjects.length} asignatura{subjects.length !== 1 ? 's' : ''}
-            {archivedCount > 0 ? `  ·  ${archivedCount} archivada${archivedCount !== 1 ? 's' : ''}` : ''}
+            {archivedSubjects.length > 0 ? `  ·  ${archivedSubjects.length} archivada${archivedSubjects.length !== 1 ? 's' : ''}` : ''}
           </Text>
         </View>
+
+        {/* Badge activo / botón Activar */}
+        {isActive ? (
+          <View style={blockStyles.activeBadge}>
+            <Text style={blockStyles.activeBadgeText}>ACTIVO</Text>
+          </View>
+        ) : (
+          <TouchableOpacity
+            style={blockStyles.activateBtn}
+            onPress={(e) => { e.stopPropagation?.(); onActivate(); }}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Text style={blockStyles.activateBtnText}>Activar</Text>
+          </TouchableOpacity>
+        )}
 
         <Text style={[
           blockStyles.average,
@@ -556,7 +512,7 @@ const BlockSection = React.memo(function BlockSection({ blockNum, blockLabel, su
         </Animated.Text>
       </TouchableOpacity>
 
-      {/* Contenido colapsable */}
+      {/* Contenido */}
       {!isCollapsed && (
         <View style={blockStyles.body}>
           {subjects.length === 0 ? (
@@ -568,17 +524,36 @@ const BlockSection = React.memo(function BlockSection({ blockNum, blockLabel, su
           ) : (
             subjects.map((subject, index) => (
               <AnimatedCard
-                key={subject.id}
-                subject={subject}
-                index={index}
-                onDelete={() => onDelete(subject)}
-                onPress={() => onPress(subject.id)}
-                scale={scale}
-                passGrade={passGrade}
-                weighted={weighted}
+                key={subject.id} subject={subject} index={index}
+                onDelete={() => onDelete(subject)} onPress={() => onPress(subject.id)}
+                scale={scale} passGrade={passGrade} weighted={weighted}
               />
             ))
           )}
+
+          {/* Toggle archivadas */}
+          {archivedSubjects.length > 0 && (
+            <TouchableOpacity
+              style={blockStyles.archivedToggle}
+              onPress={() => setShowArchived(v => !v)}
+            >
+              <Text style={blockStyles.archivedToggleText}>
+                {showArchived
+                  ? 'Ocultar archivadas'
+                  : `Ver ${archivedSubjects.length} archivada${archivedSubjects.length !== 1 ? 's' : ''}`}
+              </Text>
+              <Text style={blockStyles.archivedToggleArrow}>{showArchived ? '↑' : '↓'}</Text>
+            </TouchableOpacity>
+          )}
+
+          {/* Asignaturas archivadas */}
+          {showArchived && archivedSubjects.map((subject, index) => (
+            <AnimatedCard
+              key={subject.id} subject={subject} index={index}
+              onDelete={() => onDelete(subject)} onPress={() => onPress(subject.id)}
+              scale={scale} passGrade={passGrade} weighted={weighted}
+            />
+          ))}
         </View>
       )}
     </View>
@@ -587,25 +562,19 @@ const BlockSection = React.memo(function BlockSection({ blockNum, blockLabel, su
 
 // ─── TARJETA ANIMADA ─────────────────────────────────────────────────────────
 
-const AnimatedCard = React.memo(function AnimatedCard({ subject, index, onPress, onDelete, scale, passGrade, weighted }) {  const anim = useRef(new Animated.Value(0)).current;
+const AnimatedCard = React.memo(function AnimatedCard({ subject, index, onPress, onDelete, scale, passGrade, weighted }) {
+  const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(anim, {
-      toValue: 1, duration: 300, delay: index * 40, useNativeDriver: true,
-    }).start();
+    Animated.timing(anim, { toValue: 1, duration: 300, delay: index * 40, useNativeDriver: true }).start();
   }, []);
-
   return (
     <Animated.View style={{
       opacity: anim,
       transform: [{ translateY: anim.interpolate({ inputRange: [0,1], outputRange: [15,0] }) }],
     }}>
       <SubjectCard
-        subject={subject}
-        onPress={onPress}
-        onDelete={onDelete}
-        scale={scale}
-        passGrade={passGrade}
-        weighted={weighted}
+        subject={subject} onPress={onPress} onDelete={onDelete}
+        scale={scale} passGrade={passGrade} weighted={weighted}
       />
     </Animated.View>
   );
@@ -613,9 +582,7 @@ const AnimatedCard = React.memo(function AnimatedCard({ subject, index, onPress,
 
 // ─── TARJETA DE ASIGNATURA ───────────────────────────────────────────────────
 
-// En DashboardScreen.js -> SubjectCard
-
-const SubjectCard = React.memo(function SubjectCard({ subject, onPress, onDelete, scale, passGrade, weighted }) {  
+const SubjectCard = React.memo(function SubjectCard({ subject, onPress, onDelete, scale, passGrade, weighted }) {
   const subjectColor   = subject.color || palette.accent;
   const current        = calcCurrentGrade(subject.parts, weighted);
   const result         = calcNeededGrade(subject.parts, subject.objective, scale, weighted);
@@ -627,8 +594,7 @@ const SubjectCard = React.memo(function SubjectCard({ subject, onPress, onDelete
   const isArchived     = subject.archived || false;
   const isOptional     = subject.optional || false;
 
-  // Ripple
-  const rippleAnim  = useRef(new Animated.Value(0)).current;
+  const rippleAnim = useRef(new Animated.Value(0)).current;
   const [ripplePos, setRipplePos] = useState({ x: 0, y: 0 });
 
   const handlePress = async (evt) => {
@@ -640,39 +606,25 @@ const SubjectCard = React.memo(function SubjectCard({ subject, onPress, onDelete
     onPress();
   };
 
-  const rippleScale  = rippleAnim.interpolate({ inputRange: [0, 1], outputRange: [0.1, 8] });
+  const rippleScale   = rippleAnim.interpolate({ inputRange: [0, 1], outputRange: [0.1, 8] });
   const rippleOpacity = rippleAnim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0.18, 0.08, 0] });
 
   return (
     <TouchableOpacity
-      style={[
-        styles.card,
-        isArchived && styles.cardArchived,
-      ]}
-      onPress={handlePress}
-      onLongPress={onDelete}
-      activeOpacity={0.6}
+      style={[styles.card, isArchived && styles.cardArchived]}
+      onPress={handlePress} onLongPress={onDelete} activeOpacity={0.6}
     >
-      {/* Ripple effect */}
       <Animated.View
         pointerEvents="none"
         style={{
-          position: 'absolute',
-          left: ripplePos.x - 40,
-          top:  ripplePos.y - 40,
-          width: 80, height: 80,
-          borderRadius: 40,
-          backgroundColor: subjectColor,
-          opacity: rippleOpacity,
-          transform: [{ scale: rippleScale }],
-          zIndex: 0,
+          position: 'absolute', left: ripplePos.x - 40, top: ripplePos.y - 40,
+          width: 80, height: 80, borderRadius: 40, backgroundColor: subjectColor,
+          opacity: rippleOpacity, transform: [{ scale: rippleScale }], zIndex: 0,
         }}
       />
-      {/* Indicador Lateral con color semántico */}
       <View style={[styles.cardSideIndicator, {
         backgroundColor: alreadyPass ? palette.success : current !== null && current < passGrade ? palette.danger : subjectColor,
       }]} />
-      
       <View style={styles.cardContentWrapper}>
         <View style={styles.cardTop}>
           <View style={styles.cardNameRow}>
@@ -687,17 +639,13 @@ const SubjectCard = React.memo(function SubjectCard({ subject, onPress, onDelete
               )}
             </View>
           </View>
-          
-          <View style={[styles.cardGradeBox, { 
+          <View style={[styles.cardGradeBox, {
             backgroundColor: alreadyPass ? palette.successDim : current !== null ? palette.dangerDim : palette.elevated,
             borderWidth: 1,
             borderColor: alreadyPass ? palette.success : current !== null ? palette.danger : palette.border,
           }]}>
             {current !== null ? (
-              <Text style={[
-                styles.cardGrade,
-                { color: current >= passGrade ? palette.success : palette.danger },
-              ]}>
+              <Text style={[styles.cardGrade, { color: current >= passGrade ? palette.success : palette.danger }]}>
                 {current % 1 === 0 ? current : current.toFixed(1)}
               </Text>
             ) : (
@@ -705,23 +653,17 @@ const SubjectCard = React.memo(function SubjectCard({ subject, onPress, onDelete
             )}
           </View>
         </View>
-
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: `${progressPct}%`, backgroundColor: subjectColor }]} />
         </View>
-
         <View style={styles.cardBottom}>
-          <Text style={styles.cardPartsText}>
-            {completedParts}/{totalParts} evaluadas
-          </Text>
+          <Text style={styles.cardPartsText}>{completedParts}/{totalParts} evaluadas</Text>
           {result.achieved ? (
             <Text style={[styles.cardNeeded, { color: palette.success }]}>Obj. logrado</Text>
           ) : result.impossible ? (
             <Text style={[styles.cardNeeded, { color: palette.danger }]}>Imposible</Text>
           ) : result.needed !== null ? (
-            <Text style={[styles.cardNeeded, { color: neededColor }]}>
-              Necesitas {result.needed.toFixed(1)}
-            </Text>
+            <Text style={[styles.cardNeeded, { color: neededColor }]}>Necesitas {result.needed.toFixed(1)}</Text>
           ) : null}
         </View>
       </View>
@@ -729,22 +671,16 @@ const SubjectCard = React.memo(function SubjectCard({ subject, onPress, onDelete
   );
 });
 
-
 // ─── PRÓXIMOS EXÁMENES ───────────────────────────────────────────────────────
 
 function UpcomingExams({ subjects, navigation }) {
   const upcoming = subjects
     .flatMap(s => s.parts.filter(p => p.examDate).map(p => ({
-      subjectId:    s.id,
-      subjectName:  s.name,
-      subjectColor: s.color || palette.accent,
-      partName:     p.name,
-      examDate:     p.examDate,
-      days:         daysUntil(p.examDate),
+      subjectId: s.id, subjectName: s.name, subjectColor: s.color || palette.accent,
+      partName: p.name, examDate: p.examDate, days: daysUntil(p.examDate),
     })))
     .filter(e => e.days !== null && e.days >= 0)
-    .sort((a, b) => a.days - b.days)
-    .slice(0, 3);
+    .sort((a, b) => a.days - b.days).slice(0, 3);
 
   if (upcoming.length === 0) return null;
 
@@ -753,8 +689,7 @@ function UpcomingExams({ subjects, navigation }) {
       <Text style={examStyles.title}>PRÓXIMOS EXÁMENES</Text>
       {upcoming.map((exam, index) => (
         <TouchableOpacity
-          key={index}
-          style={examStyles.row}
+          key={index} style={examStyles.row}
           onPress={() => navigation.navigate('SubjectDetail', { subjectId: exam.subjectId })}
           activeOpacity={0.7}
         >
@@ -777,8 +712,6 @@ function UpcomingExams({ subjects, navigation }) {
   );
 }
 
-// ─── ESTADO VACÍO ─────────────────────────────────────────────────────────────
-
 function EmptyState({ blockLabel, activeBlock, isArchived, isSearch }) {
   return (
     <View style={styles.emptyState}>
@@ -800,267 +733,165 @@ function EmptyState({ blockLabel, activeBlock, isArchived, isSearch }) {
 // ─── ESTILOS ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  container:           { flex: 1, backgroundColor: palette.black },
-  header: {
-    paddingHorizontal: 20, paddingTop: 14, paddingBottom: 10,
-    gap: 10,
-  },
-  headerTop: {
-    flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerLeft:    { flex: 1 },
-  headerPrimary: { flexDirection: 'row', gap: 6 },
-  greeting: {
-    fontSize: 24, fontWeight: '600', color: palette.textPrimary,
-    letterSpacing: -0.6,
-  },
-  headerMeta: {
-    flexDirection: 'row', alignItems: 'center',
-    gap: 6, marginTop: 5,
-  },
+  container:    { flex: 1, backgroundColor: palette.black },
+  header:       { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 10, gap: 10 },
+  headerTop:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerLeft:   { flex: 1 },
+  headerPrimary:{ flexDirection: 'row', gap: 6 },
+  greeting:     { fontSize: 24, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.6 },
+  headerMeta:   { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 5 },
   levelChip: {
-    backgroundColor: palette.elevated, borderWidth: 0.5,
-    borderColor: palette.border, borderRadius: 6,
-    paddingVertical: 2, paddingHorizontal: 8,
+    backgroundColor: palette.elevated, borderWidth: 0.5, borderColor: palette.border,
+    borderRadius: 6, paddingVertical: 2, paddingHorizontal: 8,
   },
-  levelChipText: {
-    fontSize: 11, fontWeight: '500',
-    color: palette.textSecondary, textTransform: 'capitalize',
-  },
+  levelChipText: { fontSize: 11, fontWeight: '500', color: palette.textSecondary, textTransform: 'capitalize' },
   streakBadge: {
     backgroundColor: 'rgba(245,158,11,0.12)', borderWidth: 0.5,
-    borderColor: 'rgba(245,158,11,0.35)', borderRadius: 6,
-    paddingVertical: 2, paddingHorizontal: 6,
+    borderColor: 'rgba(245,158,11,0.35)', borderRadius: 6, paddingVertical: 2, paddingHorizontal: 6,
   },
-  streakText: { fontSize: 11, fontWeight: '500', color: palette.warning },
-  headerSecondary: {
-    flexDirection: 'row', gap: 6, flexWrap: 'wrap',
-  },
+  streakText:         { fontSize: 11, fontWeight: '500', color: palette.warning },
+  headerSecondary:    { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   secondaryBtn: {
     paddingVertical: 5, paddingHorizontal: 12, borderRadius: 20,
     backgroundColor: palette.surface, borderWidth: 0.5, borderColor: palette.border,
   },
-  secondaryBtnAccent: {
-    backgroundColor: palette.accentDim, borderColor: palette.accent,
-  },
-  secondaryBtnText: {
-    fontSize: 12, fontWeight: '500', color: palette.textSecondary,
-  },
-  headerButtons: { flexDirection: 'row', gap: 6 },
+  secondaryBtnAccent: { backgroundColor: palette.accentDim, borderColor: palette.accent },
+  secondaryBtnText:   { fontSize: 12, fontWeight: '500', color: palette.textSecondary },
   iconBtn: {
     width: 36, height: 36, borderRadius: 18,
     backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  iconBtnText:         { fontSize: 15, color: palette.textSecondary },
-  iconBtnSelectividad: {
-    backgroundColor: palette.accentDim,
-    borderColor:     palette.accent,
-  },
-  iconBtnTextSelectividad: {
-    fontSize:   10,
-    fontWeight: '700',
-    color:      palette.accent,
-    letterSpacing: 0.5,
-  },
+  iconBtnText:  { fontSize: 15, color: palette.textSecondary },
   searchBar: {
     flexDirection: 'row', alignItems: 'center',
     marginHorizontal: 20, marginBottom: 8,
     backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border,
     borderRadius: 12, paddingHorizontal: 14,
   },
-  searchInput:         { flex: 1, fontSize: 15, color: palette.textPrimary, paddingVertical: 12 },
-  searchClear:         { padding: 4 },
-  searchClearText:     { fontSize: 14, color: palette.textTertiary },
-  phraseCard: {
-    marginHorizontal: 20, marginBottom: 10,
-    paddingVertical: 12, paddingHorizontal: 16,
-    backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border, borderRadius: 12,
-  },
-  phraseText:          { fontSize: 13, color: palette.textSecondary, lineHeight: 19, fontStyle: 'italic', marginBottom: 4 },
-  phraseAuthor:        { fontSize: 11, color: palette.textTertiary, fontWeight: '500' },
+  searchInput:      { flex: 1, fontSize: 15, color: palette.textPrimary, paddingVertical: 12 },
+  searchClear:      { padding: 4 },
+  searchClearText:  { fontSize: 14, color: palette.textTertiary },
   avgCard: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     marginHorizontal: 20, marginBottom: 10,
     backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border,
     borderRadius: 14, paddingVertical: 14, paddingHorizontal: 18,
   },
-  avgLabel:            { fontSize: 11, fontWeight: '500', letterSpacing: 1.2, color: palette.textTertiary, marginBottom: 4 },
-  avgValue:            { fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },
-  avgRight:            { alignItems: 'flex-end', gap: 6 },
-  avgStat:             { fontSize: 12, color: palette.textTertiary },
-  avgBadge:            { borderWidth: 1, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 10 },
-  avgBadgeText:        { fontSize: 12, fontWeight: '600' },
-  blockScroll:         { maxHeight: 48, marginBottom: 8 },
-  blockScrollContent:  { paddingHorizontal: 24, gap: 8, alignItems: 'center' },
-  blockChip: {
-    paddingVertical: 7, paddingHorizontal: 18, borderRadius: 20,
-    borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface,
+  avgLabel:     { fontSize: 11, fontWeight: '500', letterSpacing: 1.2, color: palette.textTertiary, marginBottom: 4 },
+  avgValue:     { fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },
+  avgRight:     { alignItems: 'flex-end', gap: 6 },
+  avgStat:      { fontSize: 12, color: palette.textTertiary },
+  avgBadge:     { borderWidth: 1, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 10 },
+  avgBadgeText: { fontSize: 12, fontWeight: '600' },
+  scroll:       { flex: 1 },
+  scrollContent:{ paddingHorizontal: 20, paddingTop: 8 },
+  card: {
+    backgroundColor: 'rgba(20,20,20,0.8)', borderWidth: 0.5,
+    borderColor: 'rgba(255,255,255,0.15)', borderRadius: 16,
+    marginBottom: 12, overflow: 'hidden', flexDirection: 'row',
   },
-  blockChipActive:     { backgroundColor: palette.accent, borderColor: palette.accent },
-  blockChipText:       { fontSize: 13, fontWeight: '500', color: palette.textSecondary },
-  blockChipTextActive: { color: palette.black },
-  filterRow:           { flexDirection: 'row', gap: 8, paddingHorizontal: 20, marginBottom: 8 },
-  filterChip: {
-    paddingVertical: 6, paddingHorizontal: 14, borderRadius: 20,
-    borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface,
-  },
-  filterChipActive:    { backgroundColor: palette.elevated, borderColor: palette.borderStrong },
-  filterChipText:      { fontSize: 12, color: palette.textTertiary },
-  filterChipTextActive:{ color: palette.textPrimary, fontWeight: '500' },
-  scroll:              { flex: 1 },
-  scrollContent:       { paddingHorizontal: 20, paddingTop: 8 },
-      card: {
-    backgroundColor: 'rgba(20, 20, 20, 0.8)', // Glassmorphism V5
-    borderWidth: 0.5, 
-    borderColor: 'rgba(255, 255, 255, 0.15)', // Borde cristal
-    borderRadius: 16, 
-    marginBottom: 12, 
-    overflow: 'hidden',
-    flexDirection: 'row', // Para el indicador lateral
-  },
-  cardArchived:        { opacity: 0.4 },
-  cardSideIndicator: { // Indicador Lateral V5
-    width: 3, 
-    borderTopLeftRadius: 16, 
-    borderBottomLeftRadius: 16, 
-    height: '100%', 
-    position: 'absolute', 
-    left: 0, 
-    top: 0 
-  },
-  cardContentWrapper: { // Wrapper para el contenido junto al indicador
-    flex: 1, 
-    padding: 18, 
-    paddingLeft: 20, // Espacio para que no pegue al indicador
-  },
-  cardTop:             { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
-  cardNameRow:         { flex: 1, marginRight: 16 },
-  cardName:            { fontSize: 16, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
-  cardNameArchived:    { color: palette.textTertiary },
-  cardBadges:          { flexDirection: 'row', gap: 6, marginTop: 6 },
-  optionalTag:         { backgroundColor: palette.accentDim, borderRadius: 4, paddingVertical: 2, paddingHorizontal: 6 },
-  optionalTagText:     { fontSize: 9, fontWeight: '700', color: palette.accent, letterSpacing: 0.5 },
-  cardGradeBox:        { borderRadius: 10, paddingVertical: 6, paddingHorizontal: 12 },
-  cardGrade:           { fontSize: 20, fontWeight: '700', letterSpacing: -1.0 },
-  cardGradePlaceholder:{ fontSize: 20, fontWeight: '700', color: palette.textTertiary },
-  progressBar:         { height: 2, backgroundColor: palette.elevated, borderRadius: 2, marginBottom: 14, overflow: 'hidden' },
-  progressFill:        { height: '100%', borderRadius: 2 },
-  cardBottom:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardPartsText:       { fontSize: 12, color: palette.textTertiary, fontWeight: '500' },
-  cardNeeded:          { fontSize: 12, fontWeight: '600', flexShrink: 1, textAlign: 'right', marginLeft: 8 },
+  cardArchived:     { opacity: 0.4 },
+  cardSideIndicator:{ width: 3, borderTopLeftRadius: 16, borderBottomLeftRadius: 16, height: '100%', position: 'absolute', left: 0, top: 0 },
+  cardContentWrapper:{ flex: 1, padding: 18, paddingLeft: 20 },
+  cardTop:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
+  cardNameRow:      { flex: 1, marginRight: 16 },
+  cardName:         { fontSize: 16, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
+  cardNameArchived: { color: palette.textTertiary },
+  cardBadges:       { flexDirection: 'row', gap: 6, marginTop: 6 },
+  optionalTag:      { backgroundColor: palette.accentDim, borderRadius: 4, paddingVertical: 2, paddingHorizontal: 6 },
+  optionalTagText:  { fontSize: 9, fontWeight: '700', color: palette.accent, letterSpacing: 0.5 },
+  cardGradeBox:     { borderRadius: 10, paddingVertical: 6, paddingHorizontal: 12 },
+  cardGrade:        { fontSize: 20, fontWeight: '700', letterSpacing: -1.0 },
+  cardGradePlaceholder: { fontSize: 20, fontWeight: '700', color: palette.textTertiary },
+  progressBar:      { height: 2, backgroundColor: palette.elevated, borderRadius: 2, marginBottom: 14, overflow: 'hidden' },
+  progressFill:     { height: '100%', borderRadius: 2 },
+  cardBottom:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  cardPartsText:    { fontSize: 12, color: palette.textTertiary, fontWeight: '500' },
+  cardNeeded:       { fontSize: 12, fontWeight: '600', flexShrink: 1, textAlign: 'right', marginLeft: 8 },
   addBtn: {
     borderWidth: 1, borderColor: palette.borderStrong, borderStyle: 'dashed',
     borderRadius: 16, paddingVertical: 18, alignItems: 'center', marginTop: 4,
   },
-  addBtnText:          { fontSize: 15, fontWeight: '500', color: palette.textSecondary },
-  emptyState:          { alignItems: 'center', paddingVertical: 60, paddingHorizontal: 32 },
-  emptyIcon:           { fontSize: 36, color: palette.textTertiary, marginBottom: 16 },
-  emptyTitle:          { fontSize: 20, fontWeight: '600', color: palette.textPrimary, marginBottom: 10 },
-  emptyText:           { fontSize: 14, color: palette.textSecondary, textAlign: 'center', lineHeight: 22 },
-  modalOverlay: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.7)',
-    alignItems: 'center', justifyContent: 'center', padding: 24,
-  },
+  addBtnText:   { fontSize: 15, fontWeight: '500', color: palette.textSecondary },
+  emptyState:   { alignItems: 'center', paddingVertical: 60, paddingHorizontal: 32 },
+  emptyIcon:    { fontSize: 36, color: palette.textTertiary, marginBottom: 16 },
+  emptyTitle:   { fontSize: 20, fontWeight: '600', color: palette.textPrimary, marginBottom: 10 },
+  emptyText:    { fontSize: 14, color: palette.textSecondary, textAlign: 'center', lineHeight: 22 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   modalCard: {
     backgroundColor: palette.elevated, borderWidth: 1, borderColor: palette.borderStrong,
     borderRadius: 24, padding: 28, width: '100%', alignItems: 'center',
   },
-  modalEmoji:          { fontSize: 48, marginBottom: 16 },
-  modalTitle:          { fontSize: 22, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.4, marginBottom: 8, textAlign: 'center' },
-  modalDesc:           { fontSize: 14, color: palette.textSecondary, textAlign: 'center', lineHeight: 20, marginBottom: 24 },
-  modalAvgBox: {
-    borderWidth: 1, borderRadius: 16, padding: 20,
-    alignItems: 'center', width: '100%', marginBottom: 24,
-  },
-  modalAvgLabel:       { fontSize: 11, fontWeight: '500', letterSpacing: 1.2, color: palette.textTertiary, marginBottom: 8 },
-  modalAvgValue:       { fontSize: 48, fontWeight: '600', letterSpacing: -2, lineHeight: 54 },
-  modalAvgStatus:      { fontSize: 14, fontWeight: '600', marginTop: 6 },
-  modalBtn: {
-    backgroundColor: palette.accent, borderRadius: 12,
-    paddingVertical: 14, paddingHorizontal: 40,
-  },
-  modalBtnText:        { fontSize: 15, fontWeight: '600', color: palette.black },
+  modalTitle:     { fontSize: 22, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.4, marginBottom: 8, textAlign: 'center' },
+  modalDesc:      { fontSize: 14, color: palette.textSecondary, textAlign: 'center', lineHeight: 20, marginBottom: 24 },
+  modalAvgBox:    { borderWidth: 1, borderRadius: 16, padding: 20, alignItems: 'center', width: '100%', marginBottom: 24 },
+  modalAvgLabel:  { fontSize: 11, fontWeight: '500', letterSpacing: 1.2, color: palette.textTertiary, marginBottom: 8 },
+  modalAvgValue:  { fontSize: 48, fontWeight: '600', letterSpacing: -2, lineHeight: 54 },
+  modalAvgStatus: { fontSize: 14, fontWeight: '600', marginTop: 6 },
+  modalBtn:       { backgroundColor: palette.accent, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 40 },
+  modalBtnText:   { fontSize: 15, fontWeight: '600', color: palette.black },
 });
+
 const blockStyles = StyleSheet.create({
   section: {
-    marginBottom: 12,
-    backgroundColor: palette.surface,
-    borderWidth: 0.5, borderColor: palette.border,
-    borderRadius: 18, overflow: 'hidden',
+    marginBottom: 12, backgroundColor: palette.surface,
+    borderWidth: 0.5, borderColor: palette.border, borderRadius: 18, overflow: 'hidden',
   },
-  header: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: 14, paddingHorizontal: 16, gap: 12,
+  header:  { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 12 },
+  gaugeWrap:  { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
+  gaugeTrack: { position: 'absolute', width: 36, height: 36, borderRadius: 18, borderWidth: 3 },
+  gaugeFill:  {
+    position: 'absolute', width: 36, height: 36, borderRadius: 18, borderWidth: 3,
+    borderTopColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: 'transparent',
   },
-  gaugeWrap: {
-    width: 40, height: 40,
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: 4,
-  },
-  gaugeTrack: {
-    position: 'absolute', width: 36, height: 36,
-    borderRadius: 18, borderWidth: 3,
-  },
-  gaugeFill: {
-    position: 'absolute', width: 36, height: 36,
-    borderRadius: 18, borderWidth: 3,
-    borderTopColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: 'transparent',
-  },
-  gaugeCenter: {
-    alignItems: 'center', justifyContent: 'center',
-  },
-  gaugePct: {
-    fontSize: 10, fontWeight: '700',
-  },
-  blockName: {
-    fontSize: 15, fontWeight: '600',
-    color: palette.textPrimary, letterSpacing: -0.3,
-    marginBottom: 2,
-  },
-  blockSub: {
-    fontSize: 12, color: palette.textTertiary,
-  },
-  average: {
-    fontSize: 22, fontWeight: '700',
-    letterSpacing: -0.8, minWidth: 48, textAlign: 'right',
-  },
-  chevron: {
-    fontSize: 22, color: palette.textTertiary,
-    marginLeft: 4,
-  },
+  gaugeCenter: { alignItems: 'center', justifyContent: 'center' },
+  gaugePct:    { fontSize: 10, fontWeight: '700' },
+  blockName:   { fontSize: 15, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3, marginBottom: 2 },
+  blockSub:    { fontSize: 12, color: palette.textTertiary },
+  average:     { fontSize: 22, fontWeight: '700', letterSpacing: -0.8, minWidth: 48, textAlign: 'right' },
+  chevron:     { fontSize: 22, color: palette.textTertiary, marginLeft: 4 },
   body: {
     paddingHorizontal: 12, paddingBottom: 12,
+    borderTopWidth: 0.5, borderTopColor: palette.border, paddingTop: 12,
+  },
+  emptyBlock:     { paddingVertical: 20, alignItems: 'center' },
+  emptyBlockText: { fontSize: 13, color: palette.textTertiary },
+
+  // Badge ACTIVO
+  activeBadge: {
+    backgroundColor: palette.accentDim, borderWidth: 0.5, borderColor: palette.accent,
+    borderRadius: 6, paddingVertical: 3, paddingHorizontal: 8, marginRight: 4,
+  },
+  activeBadgeText: { fontSize: 9, fontWeight: '700', color: palette.accent, letterSpacing: 1 },
+
+  // Botón Activar (bloques no activos)
+  activateBtn: {
+    backgroundColor: palette.elevated, borderWidth: 0.5, borderColor: palette.border,
+    borderRadius: 6, paddingVertical: 4, paddingHorizontal: 10, marginRight: 4,
+  },
+  activateBtnText: { fontSize: 11, fontWeight: '600', color: palette.textSecondary, letterSpacing: 0.3 },
+
+  // Toggle archivadas
+  archivedToggle: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+    marginTop: 8, paddingVertical: 10,
     borderTopWidth: 0.5, borderTopColor: palette.border,
-    paddingTop: 12,
   },
-  emptyBlock: {
-    paddingVertical: 20, alignItems: 'center',
-  },
-  emptyBlockText: {
-    fontSize: 13, color: palette.textTertiary,
-  },
+  archivedToggleText: { fontSize: 12, color: palette.textTertiary, fontWeight: '500' },
+  archivedToggleArrow:{ fontSize: 12, color: palette.textTertiary },
 });
+
 const examStyles = StyleSheet.create({
   container: {
     marginBottom: 12, backgroundColor: palette.surface,
     borderWidth: 1, borderColor: palette.border, borderRadius: 14, overflow: 'hidden',
   },
-  title: {
-    fontSize: 11, fontWeight: '500', letterSpacing: 1.2, color: palette.textTertiary,
-    paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10,
-  },
-  row: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: 12, paddingRight: 16,
-    borderTopWidth: 1, borderTopColor: palette.border,
-  },
-  colorBar:    { width: 3, height: 36, borderRadius: 2, marginHorizontal: 14 },
-  info:        { flex: 1 },
-  partName:    { fontSize: 13, fontWeight: '500', color: palette.textPrimary, marginBottom: 2 },
-  subjectName: { fontSize: 12, color: palette.textTertiary },
-  daysValue:   { fontSize: 13, fontWeight: '600', minWidth: 36, textAlign: 'right' },
+  title:      { fontSize: 11, fontWeight: '500', letterSpacing: 1.2, color: palette.textTertiary, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
+  row:        { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingRight: 16, borderTopWidth: 1, borderTopColor: palette.border },
+  colorBar:   { width: 3, height: 36, borderRadius: 2, marginHorizontal: 14 },
+  info:       { flex: 1 },
+  partName:   { fontSize: 13, fontWeight: '500', color: palette.textPrimary, marginBottom: 2 },
+  subjectName:{ fontSize: 12, color: palette.textTertiary },
+  daysValue:  { fontSize: 13, fontWeight: '600', minWidth: 36, textAlign: 'right' },
 });

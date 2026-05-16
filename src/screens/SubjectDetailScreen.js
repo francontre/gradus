@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
-  TextInput, KeyboardAvoidingView, Platform, Animated, Alert, ActionSheetIOS,
+  TextInput, KeyboardAvoidingView, Platform, Animated, Alert, Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -24,6 +24,7 @@ export default function SubjectDetailScreen({ route, navigation }) {
     isSharedLevel, scale, maxGrade, passGrade, isUniversity, weighted,
   } = useApp();
 
+  const [menuVisible,   setMenuVisible]   = useState(false);
   const [bannerMessage, setBannerMessage] = useState(null);
   const [editingNotes,  setEditingNotes]  = useState(false);
   const [savedNotes,    setSavedNotes]    = useState(false);
@@ -95,30 +96,7 @@ export default function SubjectDetailScreen({ route, navigation }) {
   };
 
   // Menú de tres puntos — acciones secundarias
-  const handleMenu = () => {
-    Alert.alert(
-      subject.name,
-      null,
-      [
-        {
-          text: 'Simular notas',
-          onPress: () => navigation.navigate('Simulator', { subjectId }),
-        },
-        {
-          text: 'Guardar como plantilla',
-          onPress: async () => {
-            await saveTemplate(subject);
-            Alert.alert('Plantilla guardada', `"${subject.name}" guardada como plantilla.`, [{ text: 'OK' }]);
-          },
-        },
-        {
-          text: isArchived ? 'Activar asignatura' : 'Archivar asignatura',
-          onPress: handleArchive,
-        },
-        { text: 'Cancelar', style: 'cancel' },
-      ]
-    );
-  };
+  const handleMenu = () => setMenuVisible(true);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -229,6 +207,25 @@ export default function SubjectDetailScreen({ route, navigation }) {
           <View style={{ height: 48 }} />
         </ScrollView>
       </KeyboardAvoidingView>
+      <SubjectMenuModal
+        visible={menuVisible}
+        onClose={() => setMenuVisible(false)}
+        subjectName={subject.name}
+        isArchived={isArchived}
+        onSimulate={() => {
+          setMenuVisible(false);
+          setTimeout(() => navigation.navigate('Simulator', { subjectId }), 300);
+        }}
+        onSaveTemplate={async () => {
+          setMenuVisible(false);
+          await saveTemplate(subject);
+          setTimeout(() => setBannerMessage('Plantilla guardada'), 300);
+        }}
+        onArchive={() => {
+          setMenuVisible(false);
+          setTimeout(() => handleArchive(), 300);
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -652,7 +649,83 @@ function ConvocatoriasSection({
     </View>
   );
 }
-
+function SubjectMenuModal({ visible, onClose, subjectName, isArchived, onSimulate, onSaveTemplate, onArchive }) {
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <TouchableOpacity style={menuModalStyles.overlay} activeOpacity={1} onPress={onClose}>
+        <TouchableOpacity activeOpacity={1} style={menuModalStyles.sheet}>
+          <View style={menuModalStyles.handle} />
+ 
+          <Text style={menuModalStyles.sheetTitle} numberOfLines={1}>{subjectName}</Text>
+ 
+          <TouchableOpacity style={menuModalStyles.option} onPress={onSimulate}>
+            <Text style={menuModalStyles.optionText}>Simular notas</Text>
+          </TouchableOpacity>
+ 
+          <View style={menuModalStyles.divider} />
+ 
+          <TouchableOpacity style={menuModalStyles.option} onPress={onSaveTemplate}>
+            <Text style={menuModalStyles.optionText}>Guardar como plantilla</Text>
+          </TouchableOpacity>
+ 
+          <View style={menuModalStyles.divider} />
+ 
+          <TouchableOpacity style={menuModalStyles.option} onPress={onArchive}>
+            <Text style={[menuModalStyles.optionText, { color: palette.warning }]}>
+              {isArchived ? 'Activar asignatura' : 'Archivar asignatura'}
+            </Text>
+          </TouchableOpacity>
+ 
+          <TouchableOpacity style={menuModalStyles.cancelBtn} onPress={onClose}>
+            <Text style={menuModalStyles.cancelText}>Cancelar</Text>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </TouchableOpacity>
+    </Modal>
+  );
+}
+ 
+const menuModalStyles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    backgroundColor: palette.elevated,
+    borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    borderTopWidth: 0.5, borderColor: palette.border,
+    paddingBottom: 40, paddingTop: 12,
+  },
+  handle: {
+    width: 36, height: 4, borderRadius: 2,
+    backgroundColor: palette.borderStrong,
+    alignSelf: 'center', marginBottom: 16,
+  },
+  sheetTitle: {
+    fontSize: 13, color: palette.textTertiary,
+    textAlign: 'center', paddingHorizontal: 24,
+    marginBottom: 8, letterSpacing: 0.2,
+  },
+  option: {
+    paddingVertical: 18, paddingHorizontal: 28,
+  },
+  optionText: {
+    fontSize: 17, color: palette.textPrimary, fontWeight: '400',
+  },
+  divider: {
+    height: 0.5, backgroundColor: palette.border, marginHorizontal: 16,
+  },
+  cancelBtn: {
+    marginTop: 12, marginHorizontal: 16,
+    backgroundColor: palette.surface,
+    borderWidth: 0.5, borderColor: palette.border,
+    borderRadius: 14, paddingVertical: 18, alignItems: 'center',
+  },
+  cancelText: {
+    fontSize: 17, fontWeight: '600', color: palette.textPrimary,
+  },
+});
 // ─── ESTILOS ─────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({

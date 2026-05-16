@@ -180,7 +180,25 @@ export default function AddSubjectScreen({ navigation, route }) {
           <Text style={styles.screenSub}>
             {isEditing ? 'Las notas ya introducidas se conservan.' : `Bloque ${activeBlock} · ${profile?.blocks || 'curso'}`}
           </Text>
-
+          {/* Banner de plantillas — visible y accesible */}
+          {!isEditing && templates.length > 0 && (
+            <TouchableOpacity
+              style={styles.templatesBanner}
+              onPress={() => setShowTemplates(true)}
+              activeOpacity={0.7}
+            >
+              <View style={styles.templatesBannerLeft}>
+                <Text style={styles.templatesBannerIcon}>◈</Text>
+                <View>
+                  <Text style={styles.templatesBannerTitle}>Usar plantilla guardada</Text>
+                  <Text style={styles.templatesBannerSub}>
+                    {templates.length} plantilla{templates.length !== 1 ? 's' : ''} disponible{templates.length !== 1 ? 's' : ''}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.templatesBannerArrow}>›</Text>
+            </TouchableOpacity>
+          )}
           {/* Nombre */}
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>NOMBRE</Text>
@@ -418,35 +436,64 @@ function ConvocatoriasConfig({ maxConvocatorias, setMaxConvocatorias, countMode,
 // ─── TEMPLATES MODAL ─────────────────────────────────────────────────────────
 
 function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
+  const [confirmDelete, setConfirmDelete] = React.useState(null); // id de la plantilla a confirmar
+ 
   return (
     <Modal visible animationType="slide" transparent onRequestClose={onClose}>
       <View style={tmStyles.overlay}>
         <View style={tmStyles.sheet}>
           <View style={tmStyles.header}>
             <Text style={tmStyles.title}>Plantillas guardadas</Text>
-            <TouchableOpacity onPress={onClose}><Text style={tmStyles.close}>✕</Text></TouchableOpacity>
+            <TouchableOpacity onPress={onClose}>
+              <Text style={tmStyles.close}>✕</Text>
+            </TouchableOpacity>
           </View>
           <Text style={tmStyles.hint}>Toca una plantilla para pre-rellenar el formulario.</Text>
+ 
           <ScrollView showsVerticalScrollIndicator={false}>
             {templates.map(t => (
-              <TouchableOpacity key={t.id} style={[tmStyles.card, { borderLeftColor: t.color || palette.accent }]} onPress={() => onSelect(t)} activeOpacity={0.7}>
-                <View style={tmStyles.cardLeft}>
-                  <View style={[tmStyles.dot, { backgroundColor: t.color || palette.accent }]} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={tmStyles.cardName}>{t.name}</Text>
-                    <Text style={tmStyles.cardDetail}>Obj. {t.objective} · {t.parts.length} partes</Text>
-                  </View>
-                </View>
+              <View key={t.id}>
                 <TouchableOpacity
-                  onPress={() => Alert.alert('Eliminar', `¿Eliminar plantilla "${t.name}"?`, [
-                    { text: 'Cancelar', style: 'cancel' },
-                    { text: 'Eliminar', style: 'destructive', onPress: () => onDelete(t.id) },
-                  ])}
-                  hitSlop={{ top:8,bottom:8,left:8,right:8 }}
+                  style={[tmStyles.card, { borderLeftColor: t.color || palette.accent }]}
+                  onPress={() => { if (confirmDelete === t.id) setConfirmDelete(null); else onSelect(t); }}
+                  activeOpacity={0.7}
                 >
-                  <Text style={{ fontSize: 14, color: palette.textTertiary, padding: 4 }}>✕</Text>
+                  <View style={tmStyles.cardLeft}>
+                    <View style={[tmStyles.dot, { backgroundColor: t.color || palette.accent }]} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={tmStyles.cardName}>{t.name}</Text>
+                      <Text style={tmStyles.cardDetail}>Obj. {t.objective} · {t.parts.length} partes</Text>
+                    </View>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => setConfirmDelete(confirmDelete === t.id ? null : t.id)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Text style={{ fontSize: 14, color: palette.textTertiary, padding: 4 }}>✕</Text>
+                  </TouchableOpacity>
                 </TouchableOpacity>
-              </TouchableOpacity>
+ 
+                {/* Confirmación inline (dark, sin Alert) */}
+                {confirmDelete === t.id && (
+                  <View style={tmStyles.confirmRow}>
+                    <Text style={tmStyles.confirmText}>¿Eliminar "{t.name}"?</Text>
+                    <View style={{ flexDirection: 'row', gap: 10 }}>
+                      <TouchableOpacity
+                        style={tmStyles.confirmBtnCancel}
+                        onPress={() => setConfirmDelete(null)}
+                      >
+                        <Text style={{ fontSize: 13, color: palette.textSecondary }}>Cancelar</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={tmStyles.confirmBtnDelete}
+                        onPress={() => { onDelete(t.id); setConfirmDelete(null); }}
+                      >
+                        <Text style={{ fontSize: 13, fontWeight: '600', color: palette.white }}>Eliminar</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+              </View>
             ))}
             <View style={{ height: 40 }} />
           </ScrollView>
@@ -561,25 +608,47 @@ const styles = StyleSheet.create({
     borderWidth: 0.5, borderColor: palette.border, backgroundColor: palette.surface,
   },
   tagChipText:     { fontSize: 13, color: palette.textSecondary, fontWeight: '500' },
+ 
+  // ── Banner de plantillas ──
+  templatesBanner: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    backgroundColor: palette.accentDim, borderWidth: 1, borderColor: palette.accent,
+    borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16, marginBottom: 28,
+  },
+  templatesBannerLeft:  { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  templatesBannerIcon:  { fontSize: 20, color: palette.accent },
+  templatesBannerTitle: { fontSize: 15, fontWeight: '600', color: palette.accent, marginBottom: 2 },
+  templatesBannerSub:   { fontSize: 12, color: palette.textSecondary },
+  templatesBannerArrow: { fontSize: 22, color: palette.accent, marginLeft: 8 },
 });
-
+ 
 const tmStyles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: palette.elevated, borderTopLeftRadius: 24, borderTopRightRadius: 24,
     padding: 24, maxHeight: '80%',
   },
-  header:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  title:    { fontSize: 18, fontWeight: '600', color: palette.textPrimary },
-  close:    { fontSize: 18, color: palette.textSecondary, padding: 4 },
-  hint:     { fontSize: 13, color: palette.textTertiary, marginBottom: 20, lineHeight: 18 },
+  header:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  title:      { fontSize: 18, fontWeight: '600', color: palette.textPrimary },
+  close:      { fontSize: 18, color: palette.textSecondary, padding: 4 },
+  hint:       { fontSize: 13, color: palette.textTertiary, marginBottom: 20, lineHeight: 18 },
   card: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: palette.surface, borderWidth: 0.5, borderColor: palette.border,
     borderLeftWidth: 3, borderRadius: 12, padding: 14, marginBottom: 10,
   },
-  cardLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  dot:      { width: 10, height: 10, borderRadius: 5, flexShrink: 0 },
-  cardName: { fontSize: 15, fontWeight: '500', color: palette.textPrimary, marginBottom: 4 },
-  cardDetail:{ fontSize: 11, color: palette.textTertiary, lineHeight: 16 },
+  cardLeft:   { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  dot:        { width: 10, height: 10, borderRadius: 5, flexShrink: 0 },
+  cardName:   { fontSize: 15, fontWeight: '500', color: palette.textPrimary, marginBottom: 4 },
+  cardDetail: { fontSize: 11, color: palette.textTertiary, lineHeight: 16 },
+ 
+  // ── Confirmación eliminar (inline, sin Alert) ──
+  confirmRow: {
+    backgroundColor: palette.elevated, borderWidth: 0.5, borderColor: palette.danger,
+    borderRadius: 10, padding: 12, marginBottom: 8,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+  },
+  confirmText:      { fontSize: 13, color: palette.textSecondary, flex: 1, marginRight: 12 },
+  confirmBtnCancel: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, backgroundColor: palette.surface },
+  confirmBtnDelete: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, backgroundColor: palette.danger },
 });

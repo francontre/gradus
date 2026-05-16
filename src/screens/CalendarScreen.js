@@ -2,9 +2,10 @@
 
 import React, { useState, useMemo } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity,
-  ScrollView, SafeAreaView,
+  View, Text, StyleSheet, TouchableOpacity, ScrollView,
 } from 'react-native';
+// ← CRÍTICO: SafeAreaView de react-native-safe-area-context, NO de react-native
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { daysUntil, formatExamDate } from '../utils/notifications';
 import palette from '../theme/colors';
@@ -18,7 +19,6 @@ function getDaysInMonth(year, month) {
 }
 
 function getFirstWeekday(year, month) {
-  // 0=Lun…6=Dom
   const d = new Date(year, month, 1).getDay();
   return d === 0 ? 6 : d - 1;
 }
@@ -26,12 +26,11 @@ function getFirstWeekday(year, month) {
 export default function CalendarScreen({ navigation }) {
   const { subjects } = useApp();
 
-  const today    = new Date();
-  const [year,  setYear]  = useState(today.getFullYear());
-  const [month, setMonth] = useState(today.getMonth());
+  const today = new Date();
+  const [year,        setYear]        = useState(today.getFullYear());
+  const [month,       setMonth]       = useState(today.getMonth());
   const [selectedDay, setSelectedDay] = useState(null);
 
-  // Recolectar todos los exámenes del dataset
   const allExams = useMemo(() => {
     const list = [];
     subjects.filter(s => !s.archived).forEach(s => {
@@ -44,17 +43,14 @@ export default function CalendarScreen({ navigation }) {
           subjectColor: s.color || palette.accent,
           partName:     p.name,
           examDate:     p.examDate,
-          day:          d,
-          month:        m - 1,
-          year:         y,
-          days:         daysUntil(p.examDate),
+          day: d, month: m - 1, year: y,
+          days: daysUntil(p.examDate),
         });
       });
     });
     return list.sort((a, b) => a.examDate.localeCompare(b.examDate));
   }, [subjects]);
 
-  // Exámenes del mes visible indexados por día
   const examsByDay = useMemo(() => {
     const map = {};
     allExams.forEach(e => {
@@ -66,11 +62,13 @@ export default function CalendarScreen({ navigation }) {
     return map;
   }, [allExams, year, month]);
 
-  // Exámenes del día seleccionado o próximos todos
+  const monthExamCount = useMemo(() =>
+    Object.values(examsByDay).reduce((a, b) => a + b.length, 0),
+    [examsByDay]
+  );
+
   const visibleExams = useMemo(() => {
-    if (selectedDay !== null) {
-      return (examsByDay[selectedDay] || []);
-    }
+    if (selectedDay !== null) return (examsByDay[selectedDay] || []);
     return allExams.filter(e => e.days !== null && e.days >= 0).slice(0, 15);
   }, [selectedDay, examsByDay, allExams]);
 
@@ -86,14 +84,21 @@ export default function CalendarScreen({ navigation }) {
     else setMonth(m => m + 1);
   };
 
-  const daysInMonth   = getDaysInMonth(year, month);
-  const firstWeekday  = getFirstWeekday(year, month);
-  const totalCells    = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+  const goToday = () => {
+    setMonth(today.getMonth());
+    setYear(today.getFullYear());
+    setSelectedDay(null);
+  };
+
+  const isCurrentMonth = month === today.getMonth() && year === today.getFullYear();
+  const daysInMonth    = getDaysInMonth(year, month);
+  const firstWeekday   = getFirstWeekday(year, month);
+  const totalCells     = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
 
   return (
     <SafeAreaView style={styles.container}>
 
-      {/* Cabecera */}
+      {/* Cabecera fija */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>Volver</Text>
@@ -104,48 +109,61 @@ export default function CalendarScreen({ navigation }) {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
 
-        {/* Navegación de mes */}
-        <View style={styles.monthNav}>
-          <TouchableOpacity onPress={prevMonth} style={styles.monthBtn}>
-            <Text style={styles.monthArrow}>‹</Text>
-          </TouchableOpacity>
-          <Text style={styles.monthTitle}>{MONTHS[month]} {year}</Text>
-          <TouchableOpacity onPress={nextMonth} style={styles.monthBtn}>
-            <Text style={styles.monthArrow}>›</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Grid */}
-        <View style={styles.calendarCard}>
-
-          {/* Cabecera días */}
-          <View style={styles.weekRow}>
-            {DAYS.map(d => (
-              <Text key={d} style={styles.dayHeader}>{d}</Text>
-            ))}
+        {/* ─── Cabecera del mes ─────────────────────────── */}
+        <View style={styles.monthHeader}>
+          <View style={styles.monthTitleGroup}>
+            <Text style={styles.monthName}>{MONTHS[month]}</Text>
+            <Text style={styles.monthYear}>{year}</Text>
           </View>
 
-          {/* Celdas */}
+          <View style={styles.monthControls}>
+            {monthExamCount > 0 && (
+              <View style={styles.monthBadge}>
+                <View style={styles.monthBadgeDot} />
+                <Text style={styles.monthBadgeText}>
+                  {monthExamCount} examen{monthExamCount !== 1 ? 'es' : ''}
+                </Text>
+              </View>
+            )}
+
+            {!isCurrentMonth && (
+              <TouchableOpacity onPress={goToday} style={styles.todayBtn}>
+                <Text style={styles.todayBtnText}>Hoy</Text>
+              </TouchableOpacity>
+            )}
+
+            <View style={styles.navArrows}>
+              <TouchableOpacity onPress={prevMonth} style={styles.navBtn}>
+                <Text style={styles.navArrowText}>‹</Text>
+              </TouchableOpacity>
+              <View style={styles.navDivider} />
+              <TouchableOpacity onPress={nextMonth} style={styles.navBtn}>
+                <Text style={styles.navArrowText}>›</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+
+        {/* ─── Grid del calendario ──────────────────────── */}
+        <View style={styles.calendarCard}>
+          <View style={styles.weekRow}>
+            {DAYS.map(d => <Text key={d} style={styles.dayHeader}>{d}</Text>)}
+          </View>
+          <View style={styles.weekSep} />
+
           <View style={styles.grid}>
             {Array.from({ length: totalCells }, (_, i) => {
-              const dayNum    = i - firstWeekday + 1;
-              const isValid   = dayNum >= 1 && dayNum <= daysInMonth;
-              const isToday   = isValid && dayNum === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+              const dayNum     = i - firstWeekday + 1;
+              const isValid    = dayNum >= 1 && dayNum <= daysInMonth;
+              const isToday    = isValid && dayNum === today.getDate() && month === today.getMonth() && year === today.getFullYear();
               const isSelected = isValid && selectedDay === dayNum;
-              const exams     = isValid ? (examsByDay[dayNum] || []) : [];
+              const exams      = isValid ? (examsByDay[dayNum] || []) : [];
 
               return (
                 <TouchableOpacity
                   key={i}
-                  style={[
-                    styles.cell,
-                    isToday    && styles.cellToday,
-                    isSelected && styles.cellSelected,
-                  ]}
-                  onPress={() => {
-                    if (!isValid) return;
-                    setSelectedDay(selectedDay === dayNum ? null : dayNum);
-                  }}
+                  style={[styles.cell, isToday && styles.cellToday, isSelected && styles.cellSelected]}
+                  onPress={() => { if (!isValid) return; setSelectedDay(selectedDay === dayNum ? null : dayNum); }}
                   activeOpacity={isValid ? 0.7 : 1}
                 >
                   <Text style={[
@@ -156,14 +174,10 @@ export default function CalendarScreen({ navigation }) {
                   ]}>
                     {isValid ? dayNum : ''}
                   </Text>
-                  {/* Dots de exámenes */}
                   {exams.length > 0 && (
                     <View style={styles.dotsRow}>
                       {exams.slice(0, 3).map((e, di) => (
-                        <View
-                          key={di}
-                          style={[styles.dot, { backgroundColor: e.subjectColor }]}
-                        />
+                        <View key={di} style={[styles.dot, { backgroundColor: e.subjectColor }]} />
                       ))}
                     </View>
                   )}
@@ -173,7 +187,7 @@ export default function CalendarScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Lista de exámenes */}
+        {/* ─── Lista de exámenes ────────────────────────── */}
         <Text style={styles.sectionLabel}>
           {selectedDay !== null
             ? `EXÁMENES — ${selectedDay} ${MONTHS[month].slice(0, 3).toUpperCase()}`
@@ -183,9 +197,7 @@ export default function CalendarScreen({ navigation }) {
         {visibleExams.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyText}>
-              {selectedDay !== null
-                ? 'No hay exámenes este día'
-                : 'No hay exámenes programados'}
+              {selectedDay !== null ? 'No hay exámenes este día' : 'No hay exámenes programados'}
             </Text>
           </View>
         ) : (
@@ -193,8 +205,7 @@ export default function CalendarScreen({ navigation }) {
             const urgent = exam.days !== null && exam.days <= 3;
             return (
               <TouchableOpacity
-                key={i}
-                style={styles.examRow}
+                key={i} style={styles.examRow}
                 onPress={() => navigation.navigate('SubjectDetail', { subjectId: exam.subjectId })}
                 activeOpacity={0.7}
               >
@@ -211,10 +222,7 @@ export default function CalendarScreen({ navigation }) {
                     {exam.days === 0 ? 'Hoy' : exam.days === 1 ? 'Mañana' : formatExamDate(exam.examDate)}
                   </Text>
                   {exam.days !== null && exam.days > 1 && (
-                    <Text style={[
-                      styles.examDays,
-                      { color: urgent ? palette.warning : palette.textTertiary },
-                    ]}>
+                    <Text style={[styles.examDays, { color: urgent ? palette.warning : palette.textTertiary }]}>
                       {exam.days}d
                     </Text>
                   )}
@@ -232,67 +240,86 @@ export default function CalendarScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container:    { flex: 1, backgroundColor: palette.black },
+
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 14,
     borderBottomWidth: 0.5, borderBottomColor: palette.border,
   },
-  backBtn:      { width: 60 },
-  backText:     { fontSize: 15, color: palette.accent },
-  headerTitle:  { fontSize: 17, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
-  scrollContent:{ paddingHorizontal: 20, paddingTop: 20 },
-  monthNav: {
+  backBtn:     { width: 60 },
+  backText:    { fontSize: 15, color: palette.accent },
+  headerTitle: { fontSize: 17, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
+
+  scrollContent: { paddingHorizontal: 20, paddingTop: 20 },
+
+  // ── Cabecera mes ──
+  monthHeader: {
     flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'space-between', marginBottom: 16,
+    justifyContent: 'space-between', marginBottom: 16, paddingVertical: 4,
   },
-  monthBtn:     { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  monthArrow:   { fontSize: 28, color: palette.textSecondary, lineHeight: 32 },
-  monthTitle:   { fontSize: 17, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
+  monthTitleGroup: { gap: 1 },
+  monthName: {
+    fontSize: 26, fontWeight: '700', color: palette.textPrimary,
+    letterSpacing: -0.8, lineHeight: 30,
+  },
+  monthYear:     { fontSize: 13, color: palette.textTertiary, fontWeight: '500', letterSpacing: 0.3 },
+  monthControls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  monthBadge: {
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    backgroundColor: palette.surface, borderWidth: 0.5, borderColor: palette.border,
+    borderRadius: 10, paddingVertical: 5, paddingHorizontal: 10,
+  },
+  monthBadgeDot:  { width: 5, height: 5, borderRadius: 3, backgroundColor: palette.accent },
+  monthBadgeText: { fontSize: 11, fontWeight: '500', color: palette.textSecondary },
+  todayBtn: {
+    backgroundColor: palette.accentDim, borderWidth: 0.5, borderColor: palette.accent,
+    borderRadius: 8, paddingVertical: 6, paddingHorizontal: 12,
+  },
+  todayBtnText: { fontSize: 12, fontWeight: '600', color: palette.accent },
+  navArrows: {
+    flexDirection: 'row', backgroundColor: palette.surface,
+    borderWidth: 0.5, borderColor: palette.border, borderRadius: 10, overflow: 'hidden',
+  },
+  navBtn:       { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  navDivider:   { width: 0.5, height: '60%', backgroundColor: palette.border, alignSelf: 'center' },
+  navArrowText: { fontSize: 20, color: palette.textSecondary, lineHeight: 24 },
+
+  // ── Grid ──
   calendarCard: {
-    backgroundColor: palette.surface, borderWidth: 0.5,
-    borderColor: palette.border, borderRadius: 20,
-    padding: 16, marginBottom: 24,
+    backgroundColor: palette.surface, borderWidth: 0.5, borderColor: palette.border,
+    borderRadius: 20, padding: 16, marginBottom: 24,
   },
-  weekRow: {
-    flexDirection: 'row', marginBottom: 8,
-  },
+  weekRow:          { flexDirection: 'row', marginBottom: 8 },
+  weekSep:          { height: 0.5, backgroundColor: palette.border, marginBottom: 8, marginHorizontal: -4 },
   dayHeader: {
-    flex: 1, textAlign: 'center',
-    fontSize: 11, fontWeight: '600',
-    color: palette.textTertiary, letterSpacing: 0.5,
+    flex: 1, textAlign: 'center', fontSize: 11,
+    fontWeight: '600', color: palette.textTertiary, letterSpacing: 0.5,
   },
-  grid:         { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: {
-    width: '14.28%', aspectRatio: 0.85,
-    alignItems: 'center', justifyContent: 'center',
-    borderRadius: 10, padding: 2,
-  },
-  cellToday:    { backgroundColor: palette.accentDim },
-  cellSelected: { backgroundColor: palette.accent },
-  cellText:     { fontSize: 14, fontWeight: '500', color: palette.textPrimary },
-  cellTextEmpty:{ color: 'transparent' },
-  cellTextToday:{ color: palette.accent, fontWeight: '700' },
+  grid:             { flexDirection: 'row', flexWrap: 'wrap' },
+  cell:             { width: '14.28%', aspectRatio: 0.85, alignItems: 'center', justifyContent: 'center', borderRadius: 10, padding: 2 },
+  cellToday:        { backgroundColor: palette.accentDim },
+  cellSelected:     { backgroundColor: palette.accent },
+  cellText:         { fontSize: 14, fontWeight: '500', color: palette.textPrimary },
+  cellTextEmpty:    { color: 'transparent' },
+  cellTextToday:    { color: palette.accent, fontWeight: '700' },
   cellTextSelected: { color: palette.black, fontWeight: '700' },
-  dotsRow: {
-    flexDirection: 'row', gap: 2, marginTop: 2,
-    justifyContent: 'center', height: 5,
-  },
-  dot:          { width: 4, height: 4, borderRadius: 2 },
+  dotsRow:          { flexDirection: 'row', gap: 2, marginTop: 2, justifyContent: 'center', height: 5 },
+  dot:              { width: 4, height: 4, borderRadius: 2 },
+
+  // ── Lista exámenes ──
   sectionLabel: {
     fontSize: 11, fontWeight: '600', letterSpacing: 1.4,
     color: palette.textTertiary, marginBottom: 10,
   },
   emptyCard: {
-    backgroundColor: palette.surface, borderWidth: 0.5,
-    borderColor: palette.border, borderRadius: 14,
-    padding: 28, alignItems: 'center',
+    backgroundColor: palette.surface, borderWidth: 0.5, borderColor: palette.border,
+    borderRadius: 14, padding: 28, alignItems: 'center',
   },
   emptyText:    { fontSize: 13, color: palette.textTertiary },
   examRow: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: palette.surface, borderWidth: 0.5,
-    borderColor: palette.border, borderRadius: 14,
-    marginBottom: 8, overflow: 'hidden',
+    backgroundColor: palette.surface, borderWidth: 0.5, borderColor: palette.border,
+    borderRadius: 14, marginBottom: 8, overflow: 'hidden',
   },
   examColorBar: { width: 3, alignSelf: 'stretch' },
   examInfo:     { flex: 1, paddingVertical: 14, paddingLeft: 14 },
