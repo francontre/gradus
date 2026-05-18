@@ -25,6 +25,8 @@ export default function SubjectDetailScreen({ route, navigation }) {
   } = useApp();
 
   const [menuVisible,   setMenuVisible]   = useState(false);
+  const [archiveModalVisible, setArchiveModalVisible] = useState(false);
+
   const [bannerMessage, setBannerMessage] = useState(null);
   const [editingNotes,  setEditingNotes]  = useState(false);
   const [savedNotes,    setSavedNotes]    = useState(false);
@@ -75,24 +77,13 @@ export default function SubjectDetailScreen({ route, navigation }) {
   };
 
   const handleArchive = () => {
-    const shared    = isSharedLevel && subject.groupId;
-    const actionCap = isArchived ? 'Desarchivar' : 'Archivar';
-    if (shared) {
-      Alert.alert(`${actionCap} asignatura`, `"${subject.name}" existe en todos los bloques.`, [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Solo este bloque',  onPress: () => { archiveSubject(subject.id, !isArchived, false); navigation.goBack(); } },
-        { text: 'Todos los bloques', onPress: () => { archiveSubject(subject.id, !isArchived, true);  navigation.goBack(); } },
-      ]);
-    } else {
-      Alert.alert(
-        `${actionCap} asignatura`,
-        isArchived ? `Volver a activar "${subject.name}"?` : `Archivar "${subject.name}"? Seguira guardada.`,
-        [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: actionCap, onPress: () => { archiveSubject(subject.id, !isArchived, false); navigation.goBack(); } },
-        ]
-      );
-    }
+    setArchiveModalVisible(true);
+  };
+ 
+  const doArchive = (allBlocks) => {
+    setArchiveModalVisible(false);
+    archiveSubject(subject.id, !isArchived, allBlocks);
+    navigation.goBack();
   };
 
   // Menú de tres puntos — acciones secundarias
@@ -226,6 +217,14 @@ export default function SubjectDetailScreen({ route, navigation }) {
           setTimeout(() => handleArchive(), 300);
         }}
       />
+      <ArchiveModal
+        visible={archiveModalVisible}
+        onClose={() => setArchiveModalVisible(false)}
+        subjectName={subject.name}
+        isArchived={isArchived}
+        isShared={!!(isSharedLevel && subject.groupId)}
+        onConfirm={doArchive}
+      />
     </SafeAreaView>
   );
 }
@@ -275,11 +274,15 @@ const nextExamStyles = StyleSheet.create({
 function SummaryCard({ current, result, neededColor, objective, subjectColor, scale, maxGrade, passGrade, weighted, isPassedByConvoc }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   React.useEffect(() => {
-    Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 1.01, duration: 80, useNativeDriver: false }),
-      Animated.timing(scaleAnim, { toValue: 1,    duration: 80, useNativeDriver: false }),
-    ]).start();
-  }, [current]);
+  Animated.sequence([
+    Animated.spring(scaleAnim, {
+      toValue: 1.025, damping: 6, stiffness: 220, useNativeDriver: false,
+    }),
+    Animated.spring(scaleAnim, {
+      toValue: 1, damping: 14, stiffness: 180, useNativeDriver: false,
+    }),
+  ]).start();
+}, [current]);
 
   const isApproved = isPassedByConvoc || (current !== null && current >= passGrade);
   const isRed = result.needed !== null && result.needed > maxGrade * 0.9;
@@ -300,13 +303,13 @@ function SummaryCard({ current, result, neededColor, objective, subjectColor, sc
 
   return (
     <Animated.View style={[
-      styles.summaryCard, 
-      { 
-        transform: [{ scale: scaleAnim }],
-        borderColor: isApproved ? palette.successGlow : isRed ? palette.dangerGlow : palette.borderGlow,
-        backgroundColor: isApproved ? palette.successDim : isRed ? palette.dangerDim : palette.surface
-      }
-    ]}>
+  styles.summaryCard,
+  {
+    transform: [{ scale: scaleAnim }],
+    borderColor: isApproved ? palette.success : isRed ? palette.danger : palette.border,
+    backgroundColor: isApproved ? palette.successDim : isRed ? palette.dangerDim : palette.surface,
+  }
+]}>
       <View style={styles.summaryTop}>
         <View style={styles.summaryLeft}>
           <Text style={styles.summaryLbl}>{weighted ? 'ACUMULADO' : 'MEDIA'}</Text>
@@ -324,18 +327,18 @@ function SummaryCard({ current, result, neededColor, objective, subjectColor, sc
                <Text style={[styles.badgeText, { color: palette.success }]}>Logrado</Text>
              </View>
           ) : result.impossible ? (
-             <View style={[styles.badge, { backgroundColor: palette.dangerDim, borderColor: palette.dangerGlow }]}>
+             <View style={[styles.badge, { backgroundColor: palette.dangerDim, borderColor: palette.danger }]}>
                <Text style={[styles.badgeText, { color: palette.danger }]}>Imposible</Text>
              </View>
           ) : (
-             <View style={[styles.badge, { backgroundColor: palette.elevated, borderColor: palette.borderGlow }]}>
+             <View style={[styles.badge, { backgroundColor: palette.elevated, borderColor: palette.border }]}>
                <Text style={[styles.badgeText, { color: palette.textSecondary }]}>En curso</Text>
              </View>
           )}
           {current !== null && (
             <View style={[styles.badge, isApproved
-              ? { backgroundColor: palette.successDim, borderColor: palette.successGlow }
-              : { backgroundColor: palette.dangerDim,  borderColor: palette.dangerGlow }]}>
+              ? { backgroundColor: palette.successDim, borderColor: palette.success }
+              : { backgroundColor: palette.dangerDim,  borderColor: palette.danger }]}>
               <Text style={[styles.badgeText, { color: isApproved ? palette.success : palette.danger }]}>
                 {isApproved ? 'Aprobado' : 'Suspenso'}
               </Text>
@@ -384,6 +387,16 @@ const GradeRow = React.memo(function GradeRow({ part, index, subjectId, updateGr
   const flashAnim  = useRef(new Animated.Value(0)).current;
   const gradeScale = useRef(new Animated.Value(1)).current;
   const shakeAnim  = useRef(new Animated.Value(0)).current;
+  const entranceAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(entranceAnim, {
+      toValue:  1,
+      duration: 280,
+      delay:    index * 55,     // 55ms entre cada fila
+      useNativeDriver: true,
+    }).start();
+  }, []);
 
   const springGrade = () => {
     Animated.sequence([
@@ -427,6 +440,10 @@ const GradeRow = React.memo(function GradeRow({ part, index, subjectId, updateGr
   const hasGrade    = part.grade !== null && part.grade !== undefined;
 
   return (
+  <Animated.View style={{
+    opacity: entranceAnim,
+    transform: [{ translateY: entranceAnim.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }],
+  }}>
     <Animated.View style={[styles.gradeRow, { borderColor, transform: [{ translateX: shakeAnim }] }]}>
       <View style={[styles.gradeAccent, { backgroundColor: subjectColor }]} />
       <View style={styles.gradeContent}>
@@ -479,7 +496,8 @@ const GradeRow = React.memo(function GradeRow({ part, index, subjectId, updateGr
         )}
       </View>
     </Animated.View>
-  );
+  </Animated.View>
+);
 });
 
 // ─── NOTAS ───────────────────────────────────────────────────────────────────
@@ -724,6 +742,135 @@ const menuModalStyles = StyleSheet.create({
   },
   cancelText: {
     fontSize: 17, fontWeight: '600', color: palette.textPrimary,
+  },
+});
+
+function ArchiveModal({ visible, onClose, subjectName, isArchived, isShared, onConfirm }) {
+  const actionLabel = isArchived ? 'Desarchivar' : 'Archivar';
+  const desc = isShared
+    ? `"${subjectName}" existe en todos los bloques. ¿A cuáles afecta?`
+    : isArchived
+      ? `Volver a activar "${subjectName}" en la media.`
+      : `"${subjectName}" quedará guardada pero no contará en la media.`;
+ 
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <TouchableOpacity style={archiveStyles.overlay} activeOpacity={1} onPress={onClose}>
+        <TouchableOpacity activeOpacity={1} style={archiveStyles.card}>
+          <Text style={archiveStyles.title}>{actionLabel} asignatura</Text>
+          <Text style={archiveStyles.desc}>{desc}</Text>
+ 
+          {isShared ? (
+            // Shared: tres opciones
+            <>
+              <TouchableOpacity style={archiveStyles.optionBtn} onPress={() => onConfirm(false)}>
+                <Text style={archiveStyles.optionText}>Solo este bloque</Text>
+              </TouchableOpacity>
+              <View style={archiveStyles.divider} />
+              <TouchableOpacity style={archiveStyles.optionBtn} onPress={() => onConfirm(true)}>
+                <Text style={[archiveStyles.optionText, { color: palette.warning }]}>
+                  Todos los bloques
+                </Text>
+              </TouchableOpacity>
+              <View style={archiveStyles.divider} />
+              <TouchableOpacity style={archiveStyles.optionBtn} onPress={onClose}>
+                <Text style={[archiveStyles.optionText, { color: palette.textTertiary }]}>Cancelar</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            // Normal: confirmar o cancelar
+            <View style={archiveStyles.actions}>
+              <TouchableOpacity style={archiveStyles.btnCancel} onPress={onClose}>
+                <Text style={archiveStyles.btnCancelText}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  archiveStyles.btnConfirm,
+                  { backgroundColor: isArchived ? palette.accent : palette.warning },
+                ]}
+                onPress={() => onConfirm(false)}
+              >
+                <Text style={archiveStyles.btnConfirmText}>{actionLabel}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </TouchableOpacity>
+      </TouchableOpacity>
+    </Modal>
+  );
+}
+ 
+const archiveStyles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  card: {
+    backgroundColor: palette.elevated,
+    borderRadius: 20,
+    borderWidth: 0.5,
+    borderColor: palette.border,
+    padding: 24,
+    width: '100%',
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.3,
+    marginBottom: 10,
+  },
+  desc: {
+    fontSize: 14,
+    color: palette.textSecondary,
+    lineHeight: 21,
+    marginBottom: 24,
+  },
+  // Para el caso shared (lista de opciones)
+  optionBtn: {
+    paddingVertical: 16,
+    alignItems: 'center',
+  },
+  optionText: {
+    fontSize: 16,
+    color: palette.accent,
+    fontWeight: '500',
+  },
+  divider: {
+    height: 0.5,
+    backgroundColor: palette.border,
+  },
+  // Para el caso normal (dos botones)
+  actions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  btnCancel: {
+    flex: 1,
+    paddingVertical: 13,
+    borderRadius: 12,
+    alignItems: 'center',
+    borderWidth: 0.5,
+    borderColor: palette.border,
+  },
+  btnCancelText: {
+    fontSize: 15,
+    color: palette.textSecondary,
+    fontWeight: '500',
+  },
+  btnConfirm: {
+    flex: 1,
+    paddingVertical: 13,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  btnConfirmText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: palette.black,
   },
 });
 // ─── ESTILOS ─────────────────────────────────────────────────────────────────

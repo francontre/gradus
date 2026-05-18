@@ -122,6 +122,10 @@ export default function DashboardScreen({ navigation }) {
   const [showComplete,    setShowComplete]    = useState(false);
   const [collapsedBlocks, setCollapsedBlocks] = useState(new Set());
   const [activeTag,       setActiveTag]       = useState(null);
+  // I-2: contador animado de media
+  const avgScaleAnim  = useRef(new Animated.Value(1)).current;
+  const prevBlockAvg  = useRef(blockAvg);
+  const [avgDisplay,  setAvgDisplay] = useState(blockAvg);
 
   useEffect(() => {
     AsyncStorage.getItem('@gradus_collapsed_blocks').then(raw => {
@@ -164,6 +168,36 @@ export default function DashboardScreen({ navigation }) {
   useEffect(() => {
     Animated.timing(headerAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
   }, []);
+  useEffect(() => {
+  if (blockAvg === null) { setAvgDisplay(null); return; }
+
+  const from = prevBlockAvg.current ?? blockAvg;
+  prevBlockAvg.current = blockAvg;
+  if (from === blockAvg) return;
+
+  // Contador numérico suavizado
+  const duration  = 400;
+  const startTime = Date.now();
+  const diff      = blockAvg - from;
+  const timer = setInterval(() => {
+    const t       = Math.min((Date.now() - startTime) / duration, 1);
+    const eased   = 1 - Math.pow(1 - t, 3);          // ease-out cubic
+    setAvgDisplay(parseFloat((from + diff * eased).toFixed(2)));
+    if (t >= 1) clearInterval(timer);
+  }, 16);
+
+  // Pulse spring sobre el número
+  Animated.sequence([
+    Animated.spring(avgScaleAnim, {
+      toValue: 1.14, damping: 6, stiffness: 250, useNativeDriver: true,
+    }),
+    Animated.spring(avgScaleAnim, {
+      toValue: 1, damping: 14, stiffness: 200, useNativeDriver: true,
+    }),
+  ]).start();
+
+  return () => clearInterval(timer);
+}, [blockAvg]);
 
   const toggleSearch = () => {
     if (searchOpen) {
@@ -287,16 +321,17 @@ export default function DashboardScreen({ navigation }) {
         <Animated.View style={[styles.avgCard, { opacity: headerAnim }]}>
           <View style={styles.avgLeft}>
             <Text style={styles.avgLabel}>MEDIA DEL BLOQUE</Text>
-            <Text style={[
+            <Animated.Text style={[
               styles.avgValue,
-              blockAvg !== null && blockAvg >= passGrade
+              { transform: [{ scale: avgScaleAnim }] },
+              avgDisplay !== null && avgDisplay >= passGrade
                 ? { color: palette.success }
-                : blockAvg !== null
+                : avgDisplay !== null
                   ? { color: palette.danger }
                   : { color: palette.textTertiary },
             ]}>
-              {blockAvg !== null ? blockAvg.toFixed(2) : '—'}
-            </Text>
+              {avgDisplay !== null ? avgDisplay.toFixed(2) : '—'}
+            </Animated.Text>
           </View>
           <View style={styles.avgRight}>
             <Text style={styles.avgStat}>
