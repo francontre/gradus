@@ -15,6 +15,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { calcCurrentGrade, calcNeededGrade, getGradeColor } from '../utils/gradeCalc';
 import palette from '../theme/colors';
+import BackButton from '../components/BackButton';
+
 
 export default function SimulatorScreen({ route, navigation }) {
   const { subjectId }                           = route.params;
@@ -79,9 +81,7 @@ export default function SimulatorScreen({ route, navigation }) {
       >
         {/* Cabecera */}
         <View style={[styles.header, { borderBottomColor: `${subjectColor}40` }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backText}>← Volver</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
           <TouchableOpacity onPress={resetSim} style={styles.resetBtn}>
             <Text style={styles.resetText}>Resetear</Text>
           </TouchableOpacity>

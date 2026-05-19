@@ -9,6 +9,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { daysUntil, formatExamDate } from '../utils/notifications';
 import palette from '../theme/colors';
+import BackButton from '../components/BackButton';
+
 
 const DAYS   = ['L','M','X','J','V','S','D'];
 const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -100,9 +102,7 @@ export default function CalendarScreen({ navigation }) {
 
       {/* Cabecera fija */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backText}>Volver</Text>
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>Calendario</Text>
         <View style={{ width: 60 }} />
       </View>

@@ -5,6 +5,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
   TextInput, KeyboardAvoidingView, Platform, Animated, Alert, Modal,
 } from 'react-native';
+import BackButton from '../components/BackButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '../context/AppContext';
@@ -97,9 +98,7 @@ export default function SubjectDetailScreen({ route, navigation }) {
 
         {/* Cabecera limpia */}
         <View style={[styles.header, { borderBottomColor: `${subjectColor}30` }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backText}>Volver</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
 
           <View style={styles.headerActions}>
             <TouchableOpacity

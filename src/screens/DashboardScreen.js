@@ -8,6 +8,7 @@ import {
   Alert, Animated, TextInput, Modal, LayoutAnimation,
   Platform, UIManager,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -18,6 +19,8 @@ import { calcCurrentGrade, calcNeededGrade, getGradeColor } from '../utils/grade
 import { getDailyPhrase } from '../utils/dailyPhrases';
 import { daysUntil } from '../utils/notifications';
 import palette from '../theme/colors';
+import BackButton from '../components/BackButton';
+
 
 const BLOCK_LABELS = {
   trimestres:    { short: 'T', name: 'Trimestre'    },
@@ -270,13 +273,17 @@ export default function DashboardScreen({ navigation }) {
           </View>
           <View style={styles.headerPrimary}>
             <TouchableOpacity onPress={toggleSearch} style={styles.iconBtn}>
-              <Text style={styles.iconBtnText}>{searchOpen ? '✕' : '⌕'}</Text>
+              <Ionicons
+                name={searchOpen ? 'close' : 'search-outline'}
+                size={18}
+                color={palette.textSecondary}
+              />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => navigation.navigate('Stats')} style={styles.iconBtn}>
-              <Text style={styles.iconBtnText}>↗</Text>
+              <Ionicons name="stats-chart-outline" size={18} color={palette.textSecondary} />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={styles.iconBtn}>
-              <Text style={styles.iconBtnText}>⚙</Text>
+              <Ionicons name="settings-outline" size={18} color={palette.textSecondary} />
             </TouchableOpacity>
           </View>
         </View>

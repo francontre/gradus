@@ -10,6 +10,8 @@ import { useApp } from '../context/AppContext';
 import { exportBackup, importBackup, shareBlockSummary, exportPDF, exportCSVTemplate, parseCSV } from '../utils/exportData';
 import ShareCardModal from '../components/ShareCard';
 import palette from '../theme/colors';
+import BackButton from '../components/BackButton';
+
 
 const LEVEL_LABELS = {
   primaria:     'Primaria',
@@ -153,9 +155,7 @@ export default function SettingsScreen({ navigation }) {
 
       {/* Cabecera */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backText}>Volver</Text>
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>Ajustes</Text>
         <View style={{ width: 60 }} />
       </View>

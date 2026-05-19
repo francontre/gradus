@@ -22,6 +22,8 @@ import {
   superaCorte,
 } from '../utils/selectividadCalc';
 import palette from '../theme/colors';
+import BackButton from '../components/BackButton';
+
 
 // ─── ASIGNATURAS FASE GENERAL ─────────────────────────────────────────────────
 
@@ -97,9 +99,7 @@ export default function SelectividadScreen({ navigation }) {
       >
         {/* Cabecera */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backText}>← Volver</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
           <Text style={styles.headerTitle}>Selectividad</Text>
           <View style={{ width: 60 }} />
         </View>

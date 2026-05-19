@@ -11,6 +11,8 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useApp } from '../context/AppContext';
 import { formatExamDate } from '../utils/notifications';
 import palette from '../theme/colors';
+import BackButton from '../components/BackButton';
+
 
 const MAX_PARTS = 6;
 const TAGS = [
@@ -144,9 +146,7 @@ export default function AddSubjectScreen({ navigation, route }) {
 
         {/* Cabecera */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backText}>Cancelar</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
           <View style={styles.headerCenter}>
             {!isEditing && templates.length > 0 && (
               <TouchableOpacity onPress={() => setShowTemplates(true)} style={styles.templateBtn}>

@@ -13,6 +13,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { calcCurrentGrade } from '../utils/gradeCalc';
 import palette from '../theme/colors';
+import BackButton from '../components/BackButton';
+
 
 const { width } = Dimensions.get('window');
 const CHART_WIDTH = width - 48;
@@ -70,9 +72,7 @@ export default function StatsScreen({ navigation }) {
 
       {/* Cabecera */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backText}>← Volver</Text>
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>Estadísticas</Text>
         <View style={{ width: 60 }} />
       </View>

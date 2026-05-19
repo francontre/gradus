@@ -8,6 +8,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import palette from '../theme/colors';
+import BackButton from '../components/BackButton';
 
 // ─── CONFIGURACIÓN ────────────────────────────────────────────────────────────
 
@@ -159,9 +160,7 @@ export default function StudyScreen({ navigation }) {
     <SafeAreaView style={styles.container}>
 
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backText}>Volver</Text>
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>Modo estudio</Text>
         <View style={{ width: 60 }} />
       </View>

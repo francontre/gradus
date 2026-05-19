@@ -1,0 +1,30 @@
+// src/components/BackButton.js
+
+import React from 'react';
+import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import palette from '../theme/colors';
+
+export default function BackButton({ onPress, label = 'Volver', style }) {
+  return (
+    <TouchableOpacity onPress={onPress} style={[styles.container, style]} activeOpacity={0.7}>
+      <Ionicons name="chevron-back" size={20} color={palette.accent} />
+      <Text style={styles.label}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+    paddingRight: 12,
+    minWidth: 70,
+  },
+  label: {
+    fontSize: 15,
+    color: palette.accent,
+    marginLeft: 1,
+  },
+});

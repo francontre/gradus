@@ -16,6 +16,8 @@ import { saveData, loadData } from '../hooks/useStorage';
 import { useApp } from '../context/AppContext';
 import { calcCurrentGrade } from '../utils/gradeCalc';
 import palette from '../theme/colors';
+import BackButton from '../components/BackButton';
+
 
 const BLOCK_LABELS = {
   trimestres:    { short: 'T', name: 'Trimestre'    },
@@ -102,9 +104,7 @@ export default function GraduationScreen({ navigation }) {
       >
         {/* Cabecera */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backText}>← Volver</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
           <Text style={styles.headerTitle}>Graduación</Text>
           <TouchableOpacity onPress={() => { setEditVal(totalCredits); setShowEdit(!showEdit); }}>
             <Text style={styles.editBtn}>Editar</Text>
