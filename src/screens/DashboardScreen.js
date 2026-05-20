@@ -99,7 +99,144 @@ function BlockCompleteModal({ visible, onClose, blockLabel, activeBlock, average
     </Modal>
   );
 }
+// ─── WIDGET DE RESUMEN ────────────────────────────────────────────────────────
 
+function SummaryWidget({
+  subjects, allSubjects, activeBlock, blockAvg,
+  avgDisplay, avgScaleAnim, headerAnim,
+  blockLabel, passGrade, weighted,
+}) {
+  const nonOptional = subjects.filter(s => !s.optional);
+
+  const atRisk = nonOptional.filter(s => {
+    const g = calcCurrentGrade(s.parts, weighted);
+    return g !== null && g < passGrade;
+  });
+
+  const passed = nonOptional.filter(s => {
+    const g = calcCurrentGrade(s.parts, weighted);
+    return g !== null && g >= passGrade;
+  }).length;
+
+  const prevAvg = (() => {
+    if (activeBlock <= 1) return null;
+    const prevSubs = allSubjects.filter(s => s.block === activeBlock - 1 && !s.archived);
+    return calcBlockAverage(prevSubs, passGrade, weighted);
+  })();
+
+  const diff = blockAvg !== null && prevAvg !== null
+    ? parseFloat((blockAvg - prevAvg).toFixed(2))
+    : null;
+
+  const isGood = blockAvg !== null && blockAvg >= passGrade;
+
+  return (
+    <Animated.View style={[swStyles.container, { opacity: headerAnim }]}>
+      {/* Fila superior: media + chips */}
+      <View style={swStyles.top}>
+        <View>
+          <Text style={swStyles.label}>MEDIA DEL BLOQUE</Text>
+          <Animated.Text style={[
+            swStyles.grade,
+            { transform: [{ scale: avgScaleAnim }] },
+            { color: blockAvg === null ? palette.textTertiary : isGood ? palette.success : palette.danger },
+          ]}>
+            {avgDisplay !== null ? avgDisplay.toFixed(2) : '—'}
+          </Animated.Text>
+        </View>
+        <View style={swStyles.chips}>
+          <View style={swStyles.chip}>
+            <Text style={swStyles.chipText}>{blockLabel.name} {activeBlock}</Text>
+          </View>
+          {diff !== null && (
+            <View style={[swStyles.chip, {
+              backgroundColor: diff >= 0 ? palette.successDim : palette.dangerDim,
+              borderColor:     diff >= 0 ? palette.success    : palette.danger,
+            }]}>
+              <Text style={[swStyles.chipText, { color: diff >= 0 ? palette.success : palette.danger }]}>
+                {diff >= 0 ? '+' : ''}{diff}
+              </Text>
+            </View>
+          )}
+        </View>
+      </View>
+
+      {/* Separador */}
+      <View style={swStyles.divider} />
+
+      {/* Fila inferior: stats */}
+      <View style={swStyles.stats}>
+        <View style={swStyles.stat}>
+          <Text style={swStyles.statNum}>{nonOptional.length}</Text>
+          <Text style={swStyles.statLabel}>total</Text>
+        </View>
+        <View style={swStyles.statDivider} />
+        <View style={swStyles.stat}>
+          <Text style={[swStyles.statNum, { color: palette.success }]}>{passed}</Text>
+          <Text style={swStyles.statLabel}>aprobadas</Text>
+        </View>
+        {atRisk.length > 0 && (
+          <>
+            <View style={swStyles.statDivider} />
+            <View style={swStyles.stat}>
+              <Text style={[swStyles.statNum, { color: palette.danger }]}>{atRisk.length}</Text>
+              <Text style={[swStyles.statLabel, { color: palette.danger }]}>
+                en riesgo
+              </Text>
+            </View>
+          </>
+        )}
+      </View>
+    </Animated.View>
+  );
+}
+
+const swStyles = StyleSheet.create({
+  container: {
+    marginHorizontal: 20,
+    marginBottom: 10,
+    backgroundColor: palette.surface,
+    borderWidth: 0.5,
+    borderColor: palette.border,
+    borderRadius: 18,
+    padding: 18,
+  },
+  top: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 14,
+  },
+  label: {
+    fontSize: 11,
+    fontWeight: '500',
+    letterSpacing: 1.2,
+    color: palette.textTertiary,
+    marginBottom: 4,
+  },
+  grade: {
+    fontSize: 38,
+    fontWeight: '600',
+    letterSpacing: -1.5,
+    lineHeight: 42,
+  },
+  chips: { alignItems: 'flex-end', gap: 6 },
+  chip: {
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    borderWidth: 0.5,
+    borderColor: palette.border,
+    backgroundColor: palette.elevated,
+  },
+  chipText: { fontSize: 12, fontWeight: '500', color: palette.textSecondary },
+  divider: { height: 0.5, backgroundColor: palette.border, marginBottom: 14 },
+  stats: { flexDirection: 'row', alignItems: 'center' },
+  stat:  { flex: 1, alignItems: 'center' },
+  statDivider: { width: 0.5, height: 28, backgroundColor: palette.border },
+  statNum:   { fontSize: 20, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.5 },
+  statLabel: { fontSize: 11, color: palette.textTertiary, marginTop: 2 },
+});
 // ─── COMPONENTE PRINCIPAL ────────────────────────────────────────────────────
 
 export default function DashboardScreen({ navigation }) {
@@ -132,7 +269,16 @@ export default function DashboardScreen({ navigation }) {
 
   useEffect(() => {
     AsyncStorage.getItem('@gradus_collapsed_blocks').then(raw => {
-      if (raw) setCollapsedBlocks(new Set(JSON.parse(raw)));
+      if (raw) {
+        setCollapsedBlocks(new Set(JSON.parse(raw)));
+      } else {
+        // Primera vez: colapsar todos excepto el bloque activo
+        const defaultCollapsed = new Set(
+          Array.from({ length: totalBlocks }, (_, i) => i + 1)
+            .filter(n => n !== activeBlock)
+        );
+        setCollapsedBlocks(defaultCollapsed);
+      }
     }).catch(() => {});
   }, []);
 
@@ -325,40 +471,18 @@ export default function DashboardScreen({ navigation }) {
       )}
 
       {activeSubjectsByBlock.length > 0 && !searchOpen && (
-        <Animated.View style={[styles.avgCard, { opacity: headerAnim }]}>
-          <View style={styles.avgLeft}>
-            <Text style={styles.avgLabel}>MEDIA DEL BLOQUE</Text>
-            <Animated.Text style={[
-              styles.avgValue,
-              { transform: [{ scale: avgScaleAnim }] },
-              avgDisplay !== null && avgDisplay >= passGrade
-                ? { color: palette.success }
-                : avgDisplay !== null
-                  ? { color: palette.danger }
-                  : { color: palette.textTertiary },
-            ]}>
-              {avgDisplay !== null ? avgDisplay.toFixed(2) : '—'}
-            </Animated.Text>
-          </View>
-          <View style={styles.avgRight}>
-            <Text style={styles.avgStat}>
-              {activeSubjectsByBlock.filter(s => !s.optional).length} asignatura
-              {activeSubjectsByBlock.filter(s => !s.optional).length !== 1 ? 's' : ''}
-            </Text>
-            {blockAvg !== null && (
-              <View style={[
-                styles.avgBadge,
-                blockAvg >= passGrade
-                  ? { backgroundColor: palette.successDim, borderColor: palette.success }
-                  : { backgroundColor: palette.dangerDim,  borderColor: palette.danger  },
-              ]}>
-                <Text style={[styles.avgBadgeText, { color: blockAvg >= passGrade ? palette.success : palette.danger }]}>
-                  {blockAvg >= passGrade ? '✓ Aprobado' : '✗ Suspendido'}
-                </Text>
-              </View>
-            )}
-          </View>
-        </Animated.View>
+        <SummaryWidget
+          subjects={activeSubjectsByBlock}
+          allSubjects={subjects}
+          activeBlock={activeBlock}
+          blockAvg={blockAvg}
+          avgDisplay={avgDisplay}
+          avgScaleAnim={avgScaleAnim}
+          headerAnim={headerAnim}
+          blockLabel={blockLabel}
+          passGrade={passGrade}
+          weighted={weighted}
+        />
       )}
 
       <TagFilterBar
@@ -480,78 +604,97 @@ const BlockSection = React.memo(function BlockSection({
   average, isCollapsed, onToggle, onPress, onDelete,
   onActivate, passGrade, scale, weighted, isSearch, isActive,
 }) {
-  const chevronAnim  = useRef(new Animated.Value(isCollapsed ? 0 : 1)).current;
+  const chevronAnim = useRef(new Animated.Value(isCollapsed ? 0 : 1)).current;
   const [showArchived, setShowArchived] = useState(false);
 
   useEffect(() => {
     Animated.spring(chevronAnim, {
-      toValue: isCollapsed ? 0 : 1,
-      damping: 18, stiffness: 200, useNativeDriver: true,
+      toValue:         isCollapsed ? 0 : 1,
+      damping:         18,
+      stiffness:       200,
+      useNativeDriver: true,
     }).start();
   }, [isCollapsed]);
 
   const chevronRotate = chevronAnim.interpolate({
-    inputRange: [0, 1], outputRange: ['0deg', '90deg'],
+    inputRange: [0, 1], outputRange: ['0deg', '180deg'],
   });
 
-  const isGood      = average !== null && average >= passGrade;
-  const totalParts  = subjects.reduce((a, s) => a + s.parts.length, 0);
-  const doneParts   = subjects.reduce((a, s) => a + s.parts.filter(p => p.grade !== null).length, 0);
-  const progressPct = totalParts > 0 ? doneParts / totalParts : 0;
+  const isGood     = average !== null && average >= passGrade;
+  const totalParts = subjects.reduce((a, s) => a + s.parts.length, 0);
+  const doneParts  = subjects.reduce((a, s) => a + s.parts.filter(p => p.grade !== null).length, 0);
 
   return (
     <View style={blockStyles.section}>
 
-      {/* Cabecera */}
-      <TouchableOpacity style={blockStyles.header} onPress={onToggle} activeOpacity={0.7}>
-        {/* Mini gauge */}
-        <View style={blockStyles.gaugeWrap}>
-          <View style={[blockStyles.gaugeTrack, { borderColor: palette.elevated }]} />
-          <View style={[blockStyles.gaugeFill, {
-            borderColor: isGood ? palette.success : average !== null ? palette.danger : palette.accent,
-            opacity: progressPct > 0 ? 1 : 0.25,
-            transform: [{ rotate: `${-90 + progressPct * 360}deg` }],
-          }]} />
-          <View style={blockStyles.gaugeCenter}>
-            <Text style={[blockStyles.gaugePct, { color: isGood ? palette.success : palette.textTertiary }]}>
-              {Math.round(progressPct * 100)}
-            </Text>
-          </View>
-        </View>
-
+      {/* Header */}
+      <TouchableOpacity
+        style={blockStyles.header}
+        onPress={onToggle}
+        activeOpacity={0.7}
+      >
+        {/* Bloque info */}
         <View style={{ flex: 1 }}>
-          <Text style={blockStyles.blockName}>{blockLabel.name} {blockNum}</Text>
-          <Text style={blockStyles.blockSub}>
-            {subjects.length} asignatura{subjects.length !== 1 ? 's' : ''}
-            {archivedSubjects.length > 0 ? `  ·  ${archivedSubjects.length} archivada${archivedSubjects.length !== 1 ? 's' : ''}` : ''}
-          </Text>
+          <View style={blockStyles.headerTop}>
+            <Text style={blockStyles.blockName}>
+              {blockLabel.name} {blockNum}
+            </Text>
+            {isActive ? (
+              <View style={blockStyles.activeBadge}>
+                <Text style={blockStyles.activeBadgeText}>ACTIVO</Text>
+              </View>
+            ) : (
+              <TouchableOpacity
+                style={blockStyles.activateBtn}
+                onPress={(e) => { e.stopPropagation?.(); onActivate(); }}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Text style={blockStyles.activateBtnText}>Activar</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {/* Mini dots — visibles cuando colapsado */}
+          {isCollapsed && subjects.length > 0 && (
+            <View style={blockStyles.dotsRow}>
+              {subjects.slice(0, 8).map(s => (
+                <View
+                  key={s.id}
+                  style={[blockStyles.subjectDot, { backgroundColor: s.color || palette.accent }]}
+                />
+              ))}
+              {subjects.length > 8 && (
+                <Text style={blockStyles.dotsMore}>+{subjects.length - 8}</Text>
+              )}
+            </View>
+          )}
+
+          {/* Info expandida — visible cuando abierto */}
+          {!isCollapsed && (
+            <Text style={blockStyles.blockSub}>
+              {subjects.length} asignatura{subjects.length !== 1 ? 's' : ''}
+              {archivedSubjects.length > 0
+                ? `  ·  ${archivedSubjects.length} archivada${archivedSubjects.length !== 1 ? 's' : ''}`
+                : ''}
+              {totalParts > 0 ? `  ·  ${doneParts}/${totalParts} notas` : ''}
+            </Text>
+          )}
         </View>
 
-        {/* Badge activo / botón Activar */}
-        {isActive ? (
-          <View style={blockStyles.activeBadge}>
-            <Text style={blockStyles.activeBadgeText}>ACTIVO</Text>
-          </View>
-        ) : (
-          <TouchableOpacity
-            style={blockStyles.activateBtn}
-            onPress={(e) => { e.stopPropagation?.(); onActivate(); }}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Text style={blockStyles.activateBtnText}>Activar</Text>
-          </TouchableOpacity>
-        )}
-
-        <Text style={[
-          blockStyles.average,
-          { color: average !== null ? (isGood ? palette.success : palette.danger) : palette.textTertiary },
-        ]}>
-          {average !== null ? average.toFixed(2) : '—'}
-        </Text>
-
-        <Animated.Text style={[blockStyles.chevron, { transform: [{ rotate: chevronRotate }] }]}>
-          ›
-        </Animated.Text>
+        {/* Media + chevron */}
+        <View style={blockStyles.headerRight}>
+          <Text style={[
+            blockStyles.average,
+            { color: average !== null
+                ? (isGood ? palette.success : palette.danger)
+                : palette.textTertiary },
+          ]}>
+            {average !== null ? average.toFixed(2) : '—'}
+          </Text>
+          <Animated.View style={{ transform: [{ rotate: chevronRotate }] }}>
+            <Ionicons name="chevron-down" size={16} color={palette.textTertiary} />
+          </Animated.View>
+        </View>
       </TouchableOpacity>
 
       {/* Contenido */}
@@ -560,15 +703,22 @@ const BlockSection = React.memo(function BlockSection({
           {subjects.length === 0 ? (
             <View style={blockStyles.emptyBlock}>
               <Text style={blockStyles.emptyBlockText}>
-                {isSearch ? 'Sin resultados en este bloque' : 'Sin asignaturas activas'}
+                {isSearch
+                  ? 'Sin resultados en este bloque'
+                  : 'Sin asignaturas activas'}
               </Text>
             </View>
           ) : (
             subjects.map((subject, index) => (
               <AnimatedCard
-                key={subject.id} subject={subject} index={index}
-                onDelete={() => onDelete(subject)} onPress={() => onPress(subject.id)}
-                scale={scale} passGrade={passGrade} weighted={weighted}
+                key={subject.id}
+                subject={subject}
+                index={index}
+                onDelete={() => onDelete(subject)}
+                onPress={() => onPress(subject.id)}
+                scale={scale}
+                passGrade={passGrade}
+                weighted={weighted}
               />
             ))
           )}
@@ -584,16 +734,24 @@ const BlockSection = React.memo(function BlockSection({
                   ? 'Ocultar archivadas'
                   : `Ver ${archivedSubjects.length} archivada${archivedSubjects.length !== 1 ? 's' : ''}`}
               </Text>
-              <Text style={blockStyles.archivedToggleArrow}>{showArchived ? '↑' : '↓'}</Text>
+              <Ionicons
+                name={showArchived ? 'chevron-up' : 'chevron-down'}
+                size={13}
+                color={palette.textTertiary}
+              />
             </TouchableOpacity>
           )}
 
-          {/* Asignaturas archivadas */}
           {showArchived && archivedSubjects.map((subject, index) => (
             <AnimatedCard
-              key={subject.id} subject={subject} index={index}
-              onDelete={() => onDelete(subject)} onPress={() => onPress(subject.id)}
-              scale={scale} passGrade={passGrade} weighted={weighted}
+              key={subject.id}
+              subject={subject}
+              index={index}
+              onDelete={() => onDelete(subject)}
+              onPress={() => onPress(subject.id)}
+              scale={scale}
+              passGrade={passGrade}
+              weighted={weighted}
             />
           ))}
         </View>
@@ -604,19 +762,58 @@ const BlockSection = React.memo(function BlockSection({
 
 // ─── TARJETA ANIMADA ─────────────────────────────────────────────────────────
 
-const AnimatedCard = React.memo(function AnimatedCard({ subject, index, onPress, onDelete, scale, passGrade, weighted }) {
-  const anim = useRef(new Animated.Value(0)).current;
+const AnimatedCard = React.memo(function AnimatedCard({
+  subject, index, onPress, onDelete, scale, passGrade, weighted,
+}) {
+  const anim       = useRef(new Animated.Value(0)).current;
+  const pressScale = useRef(new Animated.Value(1)).current;
+
   useEffect(() => {
-    Animated.timing(anim, { toValue: 1, duration: 300, delay: index * 40, useNativeDriver: true }).start();
+    Animated.spring(anim, {
+      toValue:         1,
+      delay:           index * 55,
+      damping:         18,
+      stiffness:       200,
+      mass:            0.8,
+      useNativeDriver: true,
+    }).start();
   }, []);
+
+  const handlePressIn = () => {
+    Animated.spring(pressScale, {
+      toValue:         0.97,
+      damping:         20,
+      stiffness:       400,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(pressScale, {
+      toValue:         1,
+      damping:         15,
+      stiffness:       300,
+      useNativeDriver: true,
+    }).start();
+  };
+
   return (
     <Animated.View style={{
-      opacity: anim,
-      transform: [{ translateY: anim.interpolate({ inputRange: [0,1], outputRange: [15,0] }) }],
+      opacity:   anim,
+      transform: [
+        { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) },
+        { scale: pressScale },
+      ],
     }}>
       <SubjectCard
-        subject={subject} onPress={onPress} onDelete={onDelete}
-        scale={scale} passGrade={passGrade} weighted={weighted}
+        subject={subject}
+        onPress={onPress}
+        onDelete={onDelete}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        scale={scale}
+        passGrade={passGrade}
+        weighted={weighted}
       />
     </Animated.View>
   );
@@ -624,7 +821,7 @@ const AnimatedCard = React.memo(function AnimatedCard({ subject, index, onPress,
 
 // ─── TARJETA DE ASIGNATURA ───────────────────────────────────────────────────
 
-const SubjectCard = React.memo(function SubjectCard({ subject, onPress, onDelete, scale, passGrade, weighted }) {
+const SubjectCard = React.memo(function SubjectCard({ subject, onPress, onDelete, onPressIn, onPressOut, scale, passGrade, weighted }) {
   const subjectColor   = subject.color || palette.accent;
   const current        = calcCurrentGrade(subject.parts, weighted);
   const result         = calcNeededGrade(subject.parts, subject.objective, scale, weighted);
@@ -652,10 +849,14 @@ const SubjectCard = React.memo(function SubjectCard({ subject, onPress, onDelete
   const rippleOpacity = rippleAnim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0.18, 0.08, 0] });
 
   return (
-    <TouchableOpacity
-      style={[styles.card, isArchived && styles.cardArchived]}
-      onPress={handlePress} onLongPress={onDelete} activeOpacity={0.6}
-    >
+      <TouchableOpacity
+        style={[styles.card, isArchived && styles.cardArchived]}
+        onPress={handlePress}
+        onLongPress={onDelete}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        activeOpacity={1}
+      >
       <Animated.View
         pointerEvents="none"
         style={{
@@ -877,51 +1078,128 @@ const styles = StyleSheet.create({
 
 const blockStyles = StyleSheet.create({
   section: {
-    marginBottom: 12, backgroundColor: palette.surface,
-    borderWidth: 0.5, borderColor: palette.border, borderRadius: 18, overflow: 'hidden',
+    marginBottom: 10,
+    backgroundColor: palette.surface,
+    borderWidth: 0.5,
+    borderColor: palette.border,
+    borderRadius: 18,
+    overflow: 'hidden',
   },
-  header:  { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 12 },
-  gaugeWrap:  { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
-  gaugeTrack: { position: 'absolute', width: 36, height: 36, borderRadius: 18, borderWidth: 3 },
-  gaugeFill:  {
-    position: 'absolute', width: 36, height: 36, borderRadius: 18, borderWidth: 3,
-    borderTopColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: 'transparent',
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    gap: 12,
   },
-  gaugeCenter: { alignItems: 'center', justifyContent: 'center' },
-  gaugePct:    { fontSize: 10, fontWeight: '700' },
-  blockName:   { fontSize: 15, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3, marginBottom: 2 },
-  blockSub:    { fontSize: 12, color: palette.textTertiary },
-  average:     { fontSize: 22, fontWeight: '700', letterSpacing: -0.8, minWidth: 48, textAlign: 'right' },
-  chevron:     { fontSize: 22, color: palette.textTertiary, marginLeft: 4 },
-  body: {
-    paddingHorizontal: 12, paddingBottom: 12,
-    borderTopWidth: 0.5, borderTopColor: palette.border, paddingTop: 12,
+  headerTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 6,
   },
-  emptyBlock:     { paddingVertical: 20, alignItems: 'center' },
-  emptyBlockText: { fontSize: 13, color: palette.textTertiary },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  blockName: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.3,
+  },
+  blockSub: {
+    fontSize: 12,
+    color: palette.textTertiary,
+  },
+  average: {
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: -0.8,
+    minWidth: 48,
+    textAlign: 'right',
+  },
 
-  // Badge ACTIVO
+  // Mini dots (estado colapsado)
+  dotsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    flexWrap: 'wrap',
+  },
+  subjectDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  dotsMore: {
+    fontSize: 10,
+    color: palette.textTertiary,
+    marginLeft: 2,
+  },
+
+  // Badges
   activeBadge: {
-    backgroundColor: palette.accentDim, borderWidth: 0.5, borderColor: palette.accent,
-    borderRadius: 6, paddingVertical: 3, paddingHorizontal: 8, marginRight: 4,
+    backgroundColor: palette.accentDim,
+    borderWidth: 0.5,
+    borderColor: palette.accent,
+    borderRadius: 6,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
   },
-  activeBadgeText: { fontSize: 9, fontWeight: '700', color: palette.accent, letterSpacing: 1 },
-
-  // Botón Activar (bloques no activos)
+  activeBadgeText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: palette.accent,
+    letterSpacing: 1,
+  },
   activateBtn: {
-    backgroundColor: palette.elevated, borderWidth: 0.5, borderColor: palette.border,
-    borderRadius: 6, paddingVertical: 4, paddingHorizontal: 10, marginRight: 4,
+    backgroundColor: palette.elevated,
+    borderWidth: 0.5,
+    borderColor: palette.border,
+    borderRadius: 6,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
   },
-  activateBtnText: { fontSize: 11, fontWeight: '600', color: palette.textSecondary, letterSpacing: 0.3 },
+  activateBtnText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: palette.textSecondary,
+    letterSpacing: 0.3,
+  },
 
-  // Toggle archivadas
-  archivedToggle: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    marginTop: 8, paddingVertical: 10,
-    borderTopWidth: 0.5, borderTopColor: palette.border,
+  // Body
+  body: {
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+    borderTopWidth: 0.5,
+    borderTopColor: palette.border,
+    paddingTop: 12,
   },
-  archivedToggleText: { fontSize: 12, color: palette.textTertiary, fontWeight: '500' },
-  archivedToggleArrow:{ fontSize: 12, color: palette.textTertiary },
+  emptyBlock: {
+    paddingVertical: 20,
+    alignItems: 'center',
+  },
+  emptyBlockText: {
+    fontSize: 13,
+    color: palette.textTertiary,
+  },
+  archivedToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 8,
+    paddingVertical: 10,
+    borderTopWidth: 0.5,
+    borderTopColor: palette.border,
+  },
+  archivedToggleText: {
+    fontSize: 12,
+    color: palette.textTertiary,
+    fontWeight: '500',
+  },
 });
 
 const examStyles = StyleSheet.create({

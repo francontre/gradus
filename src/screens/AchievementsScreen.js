@@ -7,6 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { ACHIEVEMENTS } from '../utils/achievements';
 import palette from '../theme/colors';
+import BackButton from '../components/BackButton';
+
 
 const { width } = Dimensions.get('window');
 const CARD_SIZE = (width - 48 - 12) / 2;

@@ -25,17 +25,16 @@ const Stack = createNativeStackNavigator();
 export default function AppNavigator() {
   const [initialRoute, setInitialRoute] = useState(null);
 
-  // Tema forzado para React Navigation (Soluciona colores en pestañas)
   const GradusTheme = React.useMemo(() => ({
-    ...DarkTheme, // Hereda fonts y propiedades internas para evitar el crash
+    ...DarkTheme,
     dark: true,
     colors: {
-      ...DarkTheme.colors, // Hereda colores por defecto
-      primary: palette.accent,
-      background: palette.black,
-      card: palette.black,
-      text: palette.textPrimary,
-      border: palette.border,
+      ...DarkTheme.colors,
+      primary:      palette.accent,
+      background:   palette.black,
+      card:         palette.black,
+      text:         palette.textPrimary,
+      border:       palette.border,
       notification: palette.danger,
     },
   }), []);
@@ -59,21 +58,38 @@ export default function AppNavigator() {
         screenOptions={{
           headerShown:  false,
           contentStyle: { backgroundColor: palette.black },
-          animation:    'fade_from_bottom',
+          animation:    'slide_from_right',
+          gestureEnabled: true,
         }}
       >
         <Stack.Screen name="Onboarding"   component={OnboardingScreen} />
         <Stack.Screen name="Dashboard"    component={DashboardScreen} />
-        <Stack.Screen name="AddSubject"   component={AddSubjectScreen}    options={{ animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="SubjectDetail" component={SubjectDetailScreen} options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="Settings"     component={SettingsScreen}      options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="Simulator"    component={SimulatorScreen}     options={{ animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="Stats"        component={StatsScreen}         options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="Achievements" component={AchievementsScreen}  options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="Selectividad" component={SelectividadScreen}  options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="Study"        component={StudyScreen}         options={{ animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="Graduation"   component={GraduationScreen}    options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="Calendar"     component={CalendarScreen}      options={{ animation: 'slide_from_right' }} />
+
+        {/* Modales: suben desde abajo */}
+        <Stack.Screen
+          name="AddSubject"
+          component={AddSubjectScreen}
+          options={{ animation: 'slide_from_bottom', gestureEnabled: true }}
+        />
+        <Stack.Screen
+          name="Study"
+          component={StudyScreen}
+          options={{ animation: 'slide_from_bottom', gestureEnabled: true }}
+        />
+        <Stack.Screen
+          name="Simulator"
+          component={SimulatorScreen}
+          options={{ animation: 'slide_from_bottom', gestureEnabled: true }}
+        />
+
+        {/* Navegación push: derecha */}
+        <Stack.Screen name="SubjectDetail" component={SubjectDetailScreen} />
+        <Stack.Screen name="Settings"      component={SettingsScreen} />
+        <Stack.Screen name="Stats"         component={StatsScreen} />
+        <Stack.Screen name="Achievements"  component={AchievementsScreen} />
+        <Stack.Screen name="Selectividad"  component={SelectividadScreen} />
+        <Stack.Screen name="Graduation"    component={GraduationScreen} />
+        <Stack.Screen name="Calendar"      component={CalendarScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
