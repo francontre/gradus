@@ -23,13 +23,35 @@ function notifyUser(title, message) {
   Alert.alert(title, message);
 }
 
+// Claves que no se pudieron LEER: mientras tanto no se escribe encima, o un guardado
+// posterior borraría para siempre los datos reales que siguen en el móvil.
+const unreadableKeys = new Set();
+export const isUnreadable = (key) => unreadableKeys.has(key);
+
+// Texto -> número corto, para que la copia de un dato dañado tenga siempre el mismo
+// nombre y no se acumulen copias idénticas en cada arranque.
+function hashText(text) {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
 // Solo para pruebas.
 export const resetStorageAlerts = () => {
   lastAlertAt = 0;
+  unreadableKeys.clear();
 };
 
 // Devuelve true si se guardó y false si falló.
 export const saveData = async (key, value) => {
+  if (unreadableKeys.has(key)) {
+    console.error('No se guarda sobre un dato que no se pudo leer:', key);
+    notifyUser(
+      'No se guardó para proteger tus datos',
+      'Al abrir la app no se pudieron leer tus datos, así que no se guarda nada encima para no perderlos. Cierra la app y vuelve a abrirla.',
+    );
+    return false;
+  }
   try {
     const json = JSON.stringify(value);
     await AsyncStorage.setItem(key, json);
@@ -48,8 +70,10 @@ export const loadData = async (key) => {
   let json;
   try {
     json = await AsyncStorage.getItem(key);
+    unreadableKeys.delete(key);
   } catch (e) {
     console.error('Error leyendo datos:', key, e);
+    unreadableKeys.add(key);
     notifyUser(
       'No se pudieron leer tus datos',
       'Cierra la app y vuelve a abrirla. Si el problema sigue, no hagas cambios todavía.',
@@ -66,7 +90,7 @@ export const loadData = async (key) => {
     // Se guarda el texto original aparte para que no se pierda aunque luego se
     // guarden datos nuevos con la misma clave.
     try {
-      await AsyncStorage.setItem(`${CORRUPT_PREFIX}${key}_${Date.now()}`, json);
+      await AsyncStorage.setItem(`${CORRUPT_PREFIX}${key}_${hashText(json)}`, json);
     } catch (copyError) {
       console.error('No se pudo conservar el dato dañado:', key, copyError);
     }

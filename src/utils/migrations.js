@@ -15,7 +15,7 @@
 // ─────────────────────────────────────────────
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { saveData, loadData } from '../hooks/useStorage';
+import { saveData, loadData, isUnreadable } from '../hooks/useStorage';
 
 const SCHEMA_VERSION_KEY = '@gradus_schema_version';
 export const BACKUP_KEY = '@gradus_migration_backup';
@@ -39,14 +39,24 @@ const DATA_KEYS = [
 // Guarda el texto original de cada dato (sin interpretarlo, así sirve aunque
 // alguno esté dañado). Devuelve true si la copia quedó guardada.
 
-async function backupBeforeMigration() {
+async function backupBeforeMigration(fromVersion) {
   try {
+    // Si ya hay una copia hecha desde esta misma versión (un intento anterior que falló),
+    // se conserva: es la ORIGINAL. Rehacerla podría guardar datos ya a medio migrar.
+    const existing = await AsyncStorage.getItem(BACKUP_KEY);
+    if (existing) {
+      try {
+        if (JSON.parse(existing).fromVersion === fromVersion) return true;
+      } catch {
+        // copia ilegible: se vuelve a crear
+      }
+    }
     const pairs = await AsyncStorage.multiGet(DATA_KEYS);
     const data = {};
     for (const [key, raw] of pairs) {
       if (raw != null) data[key] = raw;
     }
-    const backup = { backedUpAt: new Date().toISOString(), raw: true, data };
+    const backup = { backedUpAt: new Date().toISOString(), fromVersion, raw: true, data };
     await AsyncStorage.setItem(BACKUP_KEY, JSON.stringify(backup));
     console.log('[Migrations] Backup creado:', backup.backedUpAt);
     return true;
@@ -69,7 +79,11 @@ const MIGRATIONS = {
 
     // Sin datos (o ilegibles) no hay nada que migrar. Si estaban dañados,
     // loadData ya guardó una copia aparte y avisó. Nunca se sobrescribe.
-    if (subjects == null) return;
+    if (subjects == null) {
+      // Si no se pudo LEER, no es "nada que migrar": se reintenta en el próximo arranque.
+      if (isUnreadable('subjects')) throw new Error('No se pudieron leer las asignaturas');
+      return;
+    }
     if (!Array.isArray(subjects)) throw new Error('subjects no es una lista');
 
     const migrated = subjects.map((s) => ({
@@ -118,7 +132,7 @@ export async function runMigrations() {
     console.log(`[Migrations] Migrando v${from} → v${CURRENT_VERSION}...`);
 
     // Backup antes de tocar nada: sin copia, no se migra
-    const backedUp = await backupBeforeMigration();
+    const backedUp = await backupBeforeMigration(from);
     if (!backedUp) return { ok: false, from, to: from };
 
     // Ejecutar migraciones pendientes en orden ascendente; parar en la primera que falle

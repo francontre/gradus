@@ -105,4 +105,11 @@ describe('restoreFromBackup', () => {
     await expect(restoreFromBackup(goodBackup())).rejects.toThrow(/no se han tocado/);
     expect(JSON.parse(await AsyncStorage.getItem('userProfile')).name).toBe('Viejo');
   });
+
+  it('rechaza partes con peso o nota que no son números', () => {
+    const weird = (part) => ({ profile: {}, subjects: [{ name: 'A', parts: [part] }] });
+    expect(validateBackup(weird({ name: 'E', weight: '50', grade: 7 })).ok).toBe(false);
+    expect(validateBackup(weird({ name: 'E', weight: 50, grade: '7' })).ok).toBe(false);
+    expect(validateBackup(weird({ name: 'E', weight: 50, grade: null })).ok).toBe(true);
+  });
 });

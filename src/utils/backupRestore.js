@@ -39,7 +39,13 @@ export function validateBackup(backup) {
     if (typeof s.name !== 'string' || s.name.trim() === '') {
       return { ok: false, error: `La asignatura ${i + 1} no tiene nombre.` };
     }
-    if (!Array.isArray(s.parts) || !s.parts.every(isObject)) {
+    const partsOk =
+      Array.isArray(s.parts) &&
+      s.parts.every(
+        (p) =>
+          isObject(p) && Number.isFinite(p.weight) && (p.grade == null || Number.isFinite(p.grade)),
+      );
+    if (!partsOk) {
       return { ok: false, error: `Las partes de la asignatura "${s.name}" están dañadas.` };
     }
     if (s.grade != null && !Number.isFinite(s.grade)) {

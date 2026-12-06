@@ -65,4 +65,28 @@ describe('useStorage', () => {
     expect(await loadData('no-existe')).toBeNull();
     expect(alertSpy).not.toHaveBeenCalled();
   });
+
+  it('si una clave no se pudo leer, NO se escribe encima hasta que se lea bien', async () => {
+    await AsyncStorage.setItem('subjects', JSON.stringify([{ id: 'real' }]));
+    AsyncStorage.getItem.mockImplementationOnce(() => Promise.reject(new Error('fallo')));
+    expect(await loadData('subjects')).toBeNull();
+
+    expect(await saveData('subjects', [])).toBe(false); // protegido
+    expect(JSON.parse(await AsyncStorage.getItem('subjects'))).toEqual([{ id: 'real' }]);
+
+    // al volver a leerse bien, se puede guardar otra vez
+    expect(await loadData('subjects')).toEqual([{ id: 'real' }]);
+    expect(await saveData('subjects', [{ id: 'nuevo' }])).toBe(true);
+  });
+
+  it('un dato dañado deja UNA sola copia aunque se abra la app varias veces', async () => {
+    await AsyncStorage.setItem('subjects', '{roto');
+    await loadData('subjects');
+    await loadData('subjects');
+    await loadData('subjects');
+    const copies = (await AsyncStorage.getAllKeys()).filter((k) =>
+      k.startsWith(CORRUPT_PREFIX + 'subjects_'),
+    );
+    expect(copies).toHaveLength(1);
+  });
 });

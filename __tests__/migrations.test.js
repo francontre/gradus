@@ -96,4 +96,42 @@ describe('runMigrations', () => {
     expect(result).toEqual({ ok: true, from: CURRENT_VERSION, to: CURRENT_VERSION });
     expect(await AsyncStorage.getItem(BACKUP_KEY)).toBeNull();
   });
+
+  it('si no se pudieron LEER las asignaturas, no marca la versión y reintenta después', async () => {
+    await AsyncStorage.setItem('subjects', JSON.stringify(oldSubjects));
+    // 1ª lectura de 'subjects' (la de la migración) falla; el resto va bien
+    const realGet = AsyncStorage.getItem.getMockImplementation();
+    AsyncStorage.getItem.mockImplementation((key) =>
+      key === 'subjects' ? Promise.reject(new Error('fallo')) : realGet(key),
+    );
+
+    const result = await runMigrations();
+    AsyncStorage.getItem.mockImplementation(realGet);
+
+    expect(result.ok).toBe(false);
+    expect(await AsyncStorage.getItem(VERSION_KEY)).toBeNull();
+
+    const retry = await runMigrations();
+    expect(retry.ok).toBe(true);
+    expect(JSON.parse(await AsyncStorage.getItem('subjects'))[0].archived).toBe(false);
+  });
+
+  it('en un reintento se conserva la copia ORIGINAL, no una rehecha', async () => {
+    const original = JSON.stringify(oldSubjects);
+    await AsyncStorage.setItem('subjects', original);
+    const realSetItem = AsyncStorage.setItem.getMockImplementation();
+    // copia (pasa) y guardado de subjects migrados (falla)
+    AsyncStorage.setItem
+      .mockImplementationOnce(realSetItem)
+      .mockImplementationOnce(() => Promise.reject(new Error('disco lleno')));
+    await runMigrations();
+    const firstBackup = await getLastMigrationBackup();
+
+    // el dato cambia entre intentos; la copia original no debe reescribirse
+    await AsyncStorage.setItem('subjects', JSON.stringify([{ id: 'otro', name: 'X', parts: [] }]));
+    await runMigrations();
+    const secondBackup = await getLastMigrationBackup();
+    expect(secondBackup.backedUpAt).toBe(firstBackup.backedUpAt);
+    expect(secondBackup.data.subjects).toBe(original);
+  });
 });
