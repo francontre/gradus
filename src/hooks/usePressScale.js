@@ -11,12 +11,13 @@
 
 import { useRef } from 'react';
 import { Animated } from 'react-native';
+import { animSpring } from '../utils/motion';
 
 export default function usePressScale(scaleTo = 0.97) {
   const scale = useRef(new Animated.Value(1)).current;
 
   const animateTo = (toValue) => {
-    Animated.spring(scale, {
+    animSpring(scale, {
       toValue,
       speed: 50,
       bounciness: 0,

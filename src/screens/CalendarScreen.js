@@ -144,17 +144,31 @@ export default function CalendarScreen({ navigation }) {
             )}
 
             {!isCurrentMonth && (
-              <TouchableOpacity onPress={goToday} style={styles.todayBtn}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={goToday}
+                style={styles.todayBtn}
+              >
                 <Text style={styles.todayBtnText}>Hoy</Text>
               </TouchableOpacity>
             )}
 
             <View style={styles.navArrows}>
-              <TouchableOpacity onPress={prevMonth} style={styles.navBtn}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Mes anterior"
+                onPress={prevMonth}
+                style={styles.navBtn}
+              >
                 <Text style={styles.navArrowText}>‹</Text>
               </TouchableOpacity>
               <View style={styles.navDivider} />
-              <TouchableOpacity onPress={nextMonth} style={styles.navBtn}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Mes siguiente"
+                onPress={nextMonth}
+                style={styles.navBtn}
+              >
                 <Text style={styles.navArrowText}>›</Text>
               </TouchableOpacity>
             </View>
@@ -186,6 +200,7 @@ export default function CalendarScreen({ navigation }) {
 
               return (
                 <TouchableOpacity
+                  accessibilityRole="button"
                   key={i}
                   style={[
                     styles.cell,
@@ -239,6 +254,7 @@ export default function CalendarScreen({ navigation }) {
             const urgent = exam.days !== null && exam.days <= 3;
             return (
               <TouchableOpacity
+                accessibilityRole="button"
                 key={i}
                 style={styles.examRow}
                 onPress={() => navigation.navigate('SubjectDetail', { subjectId: exam.subjectId })}

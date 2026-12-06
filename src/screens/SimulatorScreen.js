@@ -85,7 +85,7 @@ export default function SimulatorScreen({ route, navigation }) {
         {/* Cabecera */}
         <View style={[styles.header, { borderBottomColor: `${subjectColor}40` }]}>
           <BackButton onPress={() => navigation.goBack()} />
-          <TouchableOpacity onPress={resetSim} style={styles.resetBtn}>
+          <TouchableOpacity accessibilityRole="button" onPress={resetSim} style={styles.resetBtn}>
             <Text style={styles.resetText}>Resetear</Text>
           </TouchableOpacity>
         </View>
@@ -223,6 +223,7 @@ export default function SimulatorScreen({ route, navigation }) {
                 </View>
 
                 <TextInput
+                  accessibilityLabel={`Nota simulada de ${part.name}`}
                   style={[
                     styles.simInput,
                     part.simGrade !== '' && { borderColor: subjectColor, color: subjectColor },

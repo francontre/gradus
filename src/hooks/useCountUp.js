@@ -6,6 +6,7 @@
 // repintaba ~25 veces por cada nota guardada).
 
 import { useEffect, useRef, useState } from 'react';
+import { isReduceMotion } from '../utils/motion';
 
 const TICK_MS = 16;
 
@@ -31,9 +32,10 @@ export default function useCountUp(target, duration = 400) {
     if (from === null || from === target) return undefined;
 
     const diff = target - from;
+    const span = isReduceMotion() ? 0 : duration; // sin animación si el usuario pidió reducir movimiento
     const startTime = Date.now();
     const timer = setInterval(() => {
-      const t = Math.min((Date.now() - startTime) / duration, 1);
+      const t = span === 0 ? 1 : Math.min((Date.now() - startTime) / span, 1);
       const eased = 1 - Math.pow(1 - t, 3); // ease-out cúbico
       setShown(t >= 1 ? target : parseFloat((from + diff * eased).toFixed(2)));
       if (t >= 1) clearInterval(timer);

@@ -114,6 +114,7 @@ export default function SelectividadScreen({ navigation }) {
         {/* Tabs */}
         <View style={styles.tabBar}>
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => setActiveTab('calc')}
             style={[styles.tab, activeTab === 'calc' && styles.tabActive]}
           >
@@ -122,6 +123,7 @@ export default function SelectividadScreen({ navigation }) {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => setActiveTab('info')}
             style={[styles.tab, activeTab === 'info' && styles.tabActive]}
           >
@@ -152,6 +154,7 @@ export default function SelectividadScreen({ navigation }) {
               <Text style={styles.sectionHint}>Tu expediente académico de 1º y 2º de Bach.</Text>
               <View style={styles.bigInputRow}>
                 <TextInput
+                  accessibilityLabel="Nota media de Bachillerato"
                   style={styles.bigInput}
                   placeholder="0.00"
                   placeholderTextColor={palette.textTertiary}
@@ -189,6 +192,7 @@ export default function SelectividadScreen({ navigation }) {
                     {m.label}
                   </Text>
                   <TextInput
+                    accessibilityLabel={`Nota de ${m.label}`}
                     style={styles.examInput}
                     placeholder="—"
                     placeholderTextColor={palette.textTertiary}
@@ -225,6 +229,7 @@ export default function SelectividadScreen({ navigation }) {
               {faseEsp.map((m, i) => (
                 <View key={m.id} style={styles.espCard}>
                   <TextInput
+                    accessibilityLabel={`Nombre de la materia ${i + 1}`}
                     style={styles.espNameInput}
                     placeholder={`Materia ${i + 1} (ej: Matemáticas II)`}
                     placeholderTextColor={palette.textTertiary}
@@ -239,6 +244,7 @@ export default function SelectividadScreen({ navigation }) {
                     <View style={styles.espGradeBox}>
                       <Text style={styles.espSmallLabel}>Nota</Text>
                       <TextInput
+                        accessibilityLabel={`Nota de la materia ${i + 1}`}
                         style={styles.espGradeInput}
                         placeholder="—"
                         placeholderTextColor={palette.textTertiary}
@@ -259,6 +265,7 @@ export default function SelectividadScreen({ navigation }) {
                       <View style={styles.alphaRow}>
                         {ALPHA_OPTIONS.map((a) => (
                           <TouchableOpacity
+                            accessibilityRole="button"
                             key={a}
                             onPress={() =>
                               setFaseEsp((prev) =>
@@ -298,6 +305,7 @@ export default function SelectividadScreen({ navigation }) {
               </Text>
               <View style={styles.corteRow}>
                 <TextInput
+                  accessibilityLabel="Nota de corte de tu carrera objetivo"
                   style={styles.corteInput}
                   placeholder="Nota de corte"
                   placeholderTextColor={palette.textTertiary}
@@ -319,6 +327,7 @@ export default function SelectividadScreen({ navigation }) {
               </Text>
               <View style={styles.corteRow}>
                 <TextInput
+                  accessibilityLabel="Tu nota objetivo personal"
                   style={styles.corteInput}
                   placeholder="Ej: 8.5"
                   placeholderTextColor={palette.textTertiary}

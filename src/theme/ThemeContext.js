@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { animTiming } from '../utils/motion';
 import { ACCENTS, PALETTES, buildColors } from './colors';
 import { setCurrentColors } from './palette';
 
@@ -45,7 +46,7 @@ export function ThemeProvider({ children }) {
       const targetAccent = newAccentId ?? accentId;
 
       await new Promise((resolve) =>
-        Animated.timing(fadeAnim, {
+        animTiming(fadeAnim, {
           toValue: 1,
           duration: FADE_OUT_MS,
           useNativeDriver: true,
@@ -60,7 +61,7 @@ export function ThemeProvider({ children }) {
         JSON.stringify({ paletteId: targetPalette, accentId: targetAccent }),
       ).catch(() => {});
 
-      Animated.timing(fadeAnim, {
+      animTiming(fadeAnim, {
         toValue: 0,
         duration: FADE_IN_MS,
         useNativeDriver: true,

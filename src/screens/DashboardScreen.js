@@ -12,7 +12,6 @@ import {
   Animated,
   TextInput,
   Modal,
-  LayoutAnimation,
   Platform,
   UIManager,
 } from 'react-native';
@@ -27,6 +26,7 @@ import { useTheme } from '../theme/ThemeContext';
 import themedStyles from '../theme/themedStyles';
 import usePressScale from '../hooks/usePressScale';
 import useCountUp from '../hooks/useCountUp';
+import { animTiming, animSpring, animateLayout } from '../utils/motion';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -72,13 +72,13 @@ function BlockCompleteModal({ visible, onClose, blockLabel, activeBlock, average
   useEffect(() => {
     if (visible) {
       Animated.parallel([
-        Animated.spring(scaleAnim, {
+        animSpring(scaleAnim, {
           toValue: 1,
           damping: 14,
           stiffness: 150,
           useNativeDriver: true,
         }),
-        Animated.timing(fadeAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
+        animTiming(fadeAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
       ]).start();
     } else {
       scaleAnim.setValue(0);
@@ -126,7 +126,7 @@ function BlockCompleteModal({ visible, onClose, blockLabel, activeBlock, average
               </Text>
             </View>
           )}
-          <TouchableOpacity style={styles.modalBtn} onPress={onClose}>
+          <TouchableOpacity accessibilityRole="button" style={styles.modalBtn} onPress={onClose}>
             <Text style={styles.modalBtnText}>Cerrar</Text>
           </TouchableOpacity>
         </Animated.View>
@@ -181,7 +181,7 @@ function CollapsibleSummaryHeader({
       if (shouldBeCompact === prevCompact.current) return;
       prevCompact.current = shouldBeCompact;
 
-      LayoutAnimation.configureNext({
+      animateLayout({
         duration: 220,
         create: { type: 'easeInEaseOut', property: 'opacity' },
         update: { type: 'easeInEaseOut' },
@@ -189,12 +189,12 @@ function CollapsibleSummaryHeader({
       setIsCompact(shouldBeCompact);
 
       Animated.parallel([
-        Animated.timing(fullOpacity, {
+        animTiming(fullOpacity, {
           toValue: shouldBeCompact ? 0 : 1,
           duration: 180,
           useNativeDriver: true,
         }),
-        Animated.timing(compactOpacity, {
+        animTiming(compactOpacity, {
           toValue: shouldBeCompact ? 1 : 0,
           duration: 180,
           useNativeDriver: true,
@@ -473,7 +473,7 @@ export default function DashboardScreen({ navigation }) {
   }, []);
 
   const toggleBlock = (blockNum) => {
-    LayoutAnimation.configureNext({
+    animateLayout({
       duration: 280,
       create: { type: 'easeInEaseOut', property: 'opacity' },
       update: { type: 'spring', springDamping: 0.7 },
@@ -508,7 +508,7 @@ export default function DashboardScreen({ navigation }) {
   }, [activeSubjectsByBlock]);
 
   useEffect(() => {
-    Animated.timing(headerAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
+    animTiming(headerAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
   }, [headerAnim]);
   useEffect(() => {
     const from = prevBlockAvg.current;
@@ -517,13 +517,13 @@ export default function DashboardScreen({ navigation }) {
 
     // Pulse spring sobre el número (el contador numérico vive en useCountUp)
     Animated.sequence([
-      Animated.spring(avgScaleAnim, {
+      animSpring(avgScaleAnim, {
         toValue: 1.14,
         damping: 6,
         stiffness: 250,
         useNativeDriver: true,
       }),
-      Animated.spring(avgScaleAnim, {
+      animSpring(avgScaleAnim, {
         toValue: 1,
         damping: 14,
         stiffness: 200,
@@ -535,12 +535,12 @@ export default function DashboardScreen({ navigation }) {
   const toggleSearch = () => {
     if (searchOpen) {
       setSearch('');
-      Animated.timing(searchAnim, { toValue: 0, duration: 200, useNativeDriver: true }).start(() =>
+      animTiming(searchAnim, { toValue: 0, duration: 200, useNativeDriver: true }).start(() =>
         setSearchOpen(false),
       );
     } else {
       setSearchOpen(true);
-      Animated.timing(searchAnim, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+      animTiming(searchAnim, { toValue: 1, duration: 200, useNativeDriver: true }).start();
     }
   };
 
@@ -619,6 +619,8 @@ export default function DashboardScreen({ navigation }) {
           </View>
           <View style={styles.headerPrimary}>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={searchOpen ? 'Cerrar búsqueda' : 'Buscar asignatura'}
               onPress={toggleSearch}
               style={styles.iconBtn}
               hitSlop={{ top: 4, bottom: 4, left: 3, right: 3 }}
@@ -630,6 +632,8 @@ export default function DashboardScreen({ navigation }) {
               />
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Ver estadísticas"
               onPress={() => navigation.navigate('Stats')}
               style={styles.iconBtn}
               hitSlop={{ top: 4, bottom: 4, left: 3, right: 3 }}
@@ -637,6 +641,8 @@ export default function DashboardScreen({ navigation }) {
               <Ionicons name="stats-chart-outline" size={18} color={palette.textSecondary} />
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Abrir ajustes"
               onPress={() => navigation.navigate('Settings')}
               style={styles.iconBtn}
               hitSlop={{ top: 4, bottom: 4, left: 3, right: 3 }}
@@ -648,12 +654,14 @@ export default function DashboardScreen({ navigation }) {
 
         <View style={styles.headerSecondary}>
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => navigation.navigate('Calendar')}
             style={styles.secondaryBtn}
           >
             <Text style={styles.secondaryBtnText}>Calendario</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => navigation.navigate('Study')}
             style={styles.secondaryBtn}
           >
@@ -661,6 +669,7 @@ export default function DashboardScreen({ navigation }) {
           </TouchableOpacity>
           {(profile?.level === 'universidad' || profile?.level === 'fp') && (
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => navigation.navigate('Graduation')}
               style={[styles.secondaryBtn, styles.secondaryBtnAccent]}
             >
@@ -669,6 +678,7 @@ export default function DashboardScreen({ navigation }) {
           )}
           {profile?.level === 'bachillerato' && (
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => navigation.navigate('Selectividad')}
               style={[styles.secondaryBtn, styles.secondaryBtnAccent]}
             >
@@ -681,6 +691,7 @@ export default function DashboardScreen({ navigation }) {
       {searchOpen && (
         <Animated.View style={[styles.searchBar, { opacity: searchAnim }]}>
           <TextInput
+            accessibilityLabel="Buscar asignatura"
             style={styles.searchInput}
             placeholder="Buscar asignatura..."
             placeholderTextColor={palette.textTertiary}
@@ -689,7 +700,12 @@ export default function DashboardScreen({ navigation }) {
             autoFocus
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')} style={styles.searchClear}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Borrar búsqueda"
+              onPress={() => setSearch('')}
+              style={styles.searchClear}
+            >
               <Text style={styles.searchClearText}>✕</Text>
             </TouchableOpacity>
           )}
@@ -769,6 +785,7 @@ export default function DashboardScreen({ navigation }) {
         })}
 
         <TouchableOpacity
+          accessibilityRole="button"
           style={[styles.addBtn, addPress.scaleStyle]}
           onPress={() => navigation.navigate('AddSubject')}
           onPressIn={addPress.onPressIn}
@@ -806,6 +823,7 @@ function TagFilterBar({ subjects, activeTag, onSelect }) {
       contentContainerStyle={tagStyles.content}
     >
       <TouchableOpacity
+        accessibilityRole="button"
         onPress={() => onSelect(null)}
         style={[tagStyles.chip, activeTag === null && tagStyles.chipActive]}
       >
@@ -817,6 +835,7 @@ function TagFilterBar({ subjects, activeTag, onSelect }) {
         const active = activeTag === tag.id;
         return (
           <TouchableOpacity
+            accessibilityRole="button"
             key={tag.id}
             onPress={() => onSelect(tag.id)}
             style={[tagStyles.chip, active && tagStyles.chipActive]}
@@ -871,7 +890,7 @@ const BlockSection = React.memo(function BlockSection({
   const [showArchived, setShowArchived] = useState(false);
 
   useEffect(() => {
-    Animated.spring(chevronAnim, {
+    animSpring(chevronAnim, {
       toValue: isCollapsed ? 0 : 1,
       damping: 18,
       stiffness: 200,
@@ -894,7 +913,12 @@ const BlockSection = React.memo(function BlockSection({
   return (
     <View style={blockStyles.section}>
       {/* Header */}
-      <TouchableOpacity style={blockStyles.header} onPress={onToggle} activeOpacity={0.7}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        style={blockStyles.header}
+        onPress={onToggle}
+        activeOpacity={0.7}
+      >
         {/* Bloque info */}
         <View style={{ flex: 1 }}>
           <View style={blockStyles.headerTop}>
@@ -907,6 +931,7 @@ const BlockSection = React.memo(function BlockSection({
               </View>
             ) : (
               <TouchableOpacity
+                accessibilityRole="button"
                 style={blockStyles.activateBtn}
                 onPress={(e) => {
                   e.stopPropagation?.();
@@ -996,6 +1021,7 @@ const BlockSection = React.memo(function BlockSection({
           {/* Toggle archivadas */}
           {archivedSubjects.length > 0 && (
             <TouchableOpacity
+              accessibilityRole="button"
               style={blockStyles.archivedToggle}
               onPress={() => setShowArchived((v) => !v)}
             >
@@ -1047,7 +1073,7 @@ const AnimatedCard = React.memo(function AnimatedCard({
   const pressScale = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    Animated.spring(anim, {
+    animSpring(anim, {
       toValue: 1,
       delay: index * 55,
       damping: 18,
@@ -1058,7 +1084,7 @@ const AnimatedCard = React.memo(function AnimatedCard({
   }, []);
 
   const handlePressIn = () => {
-    Animated.spring(pressScale, {
+    animSpring(pressScale, {
       toValue: 0.97,
       damping: 20,
       stiffness: 400,
@@ -1067,7 +1093,7 @@ const AnimatedCard = React.memo(function AnimatedCard({
   };
 
   const handlePressOut = () => {
-    Animated.spring(pressScale, {
+    animSpring(pressScale, {
       toValue: 1,
       damping: 15,
       stiffness: 300,
@@ -1130,7 +1156,7 @@ const SubjectCard = React.memo(function SubjectCard({
     const { locationX, locationY } = evt.nativeEvent;
     setRipplePos({ x: locationX, y: locationY });
     rippleAnim.setValue(0);
-    Animated.timing(rippleAnim, { toValue: 1, duration: 400, useNativeDriver: true }).start();
+    animTiming(rippleAnim, { toValue: 1, duration: 400, useNativeDriver: true }).start();
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     onPress();
   };
@@ -1143,6 +1169,7 @@ const SubjectCard = React.memo(function SubjectCard({
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       style={[styles.card, isArchived && styles.cardArchived]}
       onPress={handlePress}
       onLongPress={onDelete}
@@ -1280,6 +1307,7 @@ function UpcomingExams({ subjects, navigation }) {
       <Text style={examStyles.title}>PRÓXIMOS EXÁMENES</Text>
       {upcoming.map((exam, index) => (
         <TouchableOpacity
+          accessibilityRole="button"
           key={index}
           style={examStyles.row}
           onPress={() => navigation.navigate('SubjectDetail', { subjectId: exam.subjectId })}

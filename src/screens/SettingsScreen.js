@@ -351,7 +351,12 @@ export default function SettingsScreen({ navigation }) {
             Esto borrará completamente tu perfil, asignaturas y notas registradas. Esta acción no se
             puede deshacer.
           </Text>
-          <TouchableOpacity style={styles.dangerBtn} onPress={handleReset} activeOpacity={0.8}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={styles.dangerBtn}
+            onPress={handleReset}
+            activeOpacity={0.8}
+          >
             <Text style={styles.dangerBtnText}>Resetear toda la app</Text>
           </TouchableOpacity>
         </View>
@@ -413,21 +418,35 @@ function BlockPickerModal({ visible, onClose, profile, onShare }) {
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <TouchableOpacity style={darkModal.overlay} activeOpacity={1} onPress={onClose}>
-        <TouchableOpacity activeOpacity={1} style={darkModal.sheet}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        style={darkModal.overlay}
+        activeOpacity={1}
+        onPress={onClose}
+      >
+        <TouchableOpacity accessibilityRole="button" activeOpacity={1} style={darkModal.sheet}>
           <View style={darkModal.handle} />
           <Text style={darkModal.title}>Seleccionar bloque</Text>
           <Text style={darkModal.subtitle}>¿Qué bloque quieres compartir?</Text>
 
           {Array.from({ length: totalBlocks }, (_, i) => i + 1).map((num) => (
-            <TouchableOpacity key={num} style={darkModal.option} onPress={() => onShare(num)}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              key={num}
+              style={darkModal.option}
+              onPress={() => onShare(num)}
+            >
               <Text style={darkModal.optionText}>
                 {blockLabel} {num}
               </Text>
             </TouchableOpacity>
           ))}
 
-          <TouchableOpacity style={darkModal.cancelBtn} onPress={onClose}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={darkModal.cancelBtn}
+            onPress={onClose}
+          >
             <Text style={darkModal.cancelText}>Cancelar</Text>
           </TouchableOpacity>
         </TouchableOpacity>
@@ -441,17 +460,34 @@ function BlockPickerModal({ visible, onClose, profile, onShare }) {
 function ImportConfirmModal({ visible, onClose, onConfirm }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity style={darkModal.overlayCenter} activeOpacity={1} onPress={onClose}>
-        <TouchableOpacity activeOpacity={1} style={darkModal.confirmCard}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        style={darkModal.overlayCenter}
+        activeOpacity={1}
+        onPress={onClose}
+      >
+        <TouchableOpacity
+          accessibilityRole="button"
+          activeOpacity={1}
+          style={darkModal.confirmCard}
+        >
           <Text style={darkModal.confirmTitle}>Importar backup</Text>
           <Text style={darkModal.confirmDesc}>
             Esto reemplazará todos tus datos actuales con los del archivo. ¿Continuar?
           </Text>
           <View style={darkModal.confirmActions}>
-            <TouchableOpacity style={darkModal.confirmBtnCancel} onPress={onClose}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={darkModal.confirmBtnCancel}
+              onPress={onClose}
+            >
               <Text style={darkModal.confirmBtnCancelText}>Cancelar</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={darkModal.confirmBtnAction} onPress={onConfirm}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={darkModal.confirmBtnAction}
+              onPress={onConfirm}
+            >
               <Text style={darkModal.confirmBtnActionText}>Importar</Text>
             </TouchableOpacity>
           </View>
@@ -473,7 +509,11 @@ function CSVPreviewModal({ subjects, importing, onConfirm, onCancel }) {
             <Text style={csvStyles.title}>
               Vista previa — {subjects.length} asignatura{subjects.length !== 1 ? 's' : ''}
             </Text>
-            <TouchableOpacity onPress={onCancel}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar"
+              onPress={onCancel}
+            >
               <Text style={{ fontSize: size.title, color: palette.textSecondary, padding: 4 }}>
                 ✕
               </Text>
@@ -500,12 +540,14 @@ function CSVPreviewModal({ subjects, importing, onConfirm, onCancel }) {
           </ScrollView>
           <View style={csvStyles.actions}>
             <TouchableOpacity
+              accessibilityRole="button"
               style={[csvStyles.btn, { borderWidth: 0.5, borderColor: palette.border }]}
               onPress={onCancel}
             >
               <Text style={{ fontSize: size.body, color: palette.textSecondary }}>Cancelar</Text>
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="button"
               style={[csvStyles.btn, { backgroundColor: palette.accent }]}
               onPress={onConfirm}
               disabled={importing}
@@ -535,6 +577,7 @@ function StatCard({ value, label }) {
 function MenuRow({ title, subtitle, onPress, grouped }) {
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       style={[styles.menuRow, grouped && styles.menuRowGrouped]}
       onPress={onPress}
       activeOpacity={0.7}

@@ -17,6 +17,7 @@ import { useApp } from '../context/AppContext';
 import palette from '../theme/palette';
 import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
+import { animTiming } from '../utils/motion';
 
 const STEPS = [
   {
@@ -91,14 +92,14 @@ export default function OnboardingScreen({ navigation }) {
 
   const animate = (cb) => {
     Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 0, duration: 160, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: -24, duration: 160, useNativeDriver: true }),
+      animTiming(fadeAnim, { toValue: 0, duration: 160, useNativeDriver: true }),
+      animTiming(slideAnim, { toValue: -24, duration: 160, useNativeDriver: true }),
     ]).start(() => {
       cb();
       slideAnim.setValue(24);
       Animated.parallel([
-        Animated.timing(fadeAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
-        Animated.timing(slideAnim, { toValue: 0, duration: 200, useNativeDriver: true }),
+        animTiming(fadeAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
+        animTiming(slideAnim, { toValue: 0, duration: 200, useNativeDriver: true }),
       ]).start();
     });
   };
@@ -133,6 +134,7 @@ export default function OnboardingScreen({ navigation }) {
       >
         <View style={styles.header}>
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={handleBack}
             style={[styles.backBtn, currentStep === 0 && { opacity: 0 }]}
             disabled={currentStep === 0}
@@ -162,6 +164,7 @@ export default function OnboardingScreen({ navigation }) {
 
           {step.type === 'input' && (
             <TextInput
+              accessibilityLabel={step.title}
               style={styles.input}
               placeholder={step.placeholder}
               placeholderTextColor={palette.textTertiary}
@@ -179,6 +182,7 @@ export default function OnboardingScreen({ navigation }) {
                 const isSelected = profile[step.field] === opt.value;
                 return (
                   <TouchableOpacity
+                    accessibilityRole="button"
                     key={opt.value}
                     style={[styles.optionCard, isSelected && styles.optionCardActive]}
                     onPress={() => handleSelect(step.field, opt.value)}
@@ -200,6 +204,7 @@ export default function OnboardingScreen({ navigation }) {
 
         <View style={styles.footer}>
           <TouchableOpacity
+            accessibilityRole="button"
             style={[styles.btn, !canContinue() && styles.btnDisabled]}
             onPress={handleNext}
             disabled={!canContinue()}

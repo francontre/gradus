@@ -110,6 +110,7 @@ export default function GraduationScreen({ navigation }) {
           <BackButton onPress={() => navigation.goBack()} />
           <Text style={styles.headerTitle}>Graduación</Text>
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => {
               setEditVal(totalCredits);
               setShowEdit(!showEdit);
@@ -131,6 +132,7 @@ export default function GraduationScreen({ navigation }) {
               <Text style={styles.editLabel}>CRÉDITOS TOTALES DE LA CARRERA</Text>
               <View style={styles.editRow}>
                 <TextInput
+                  accessibilityLabel="Créditos totales de la carrera"
                   style={styles.editInput}
                   value={editVal}
                   onChangeText={setEditVal}
@@ -139,6 +141,7 @@ export default function GraduationScreen({ navigation }) {
                   autoFocus
                 />
                 <TouchableOpacity
+                  accessibilityRole="button"
                   onPress={() => {
                     setTotalCredits(editVal);
                     setShowEdit(false);

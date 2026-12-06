@@ -225,6 +225,7 @@ export default function StudyScreen({ navigation }) {
         <View style={styles.modeRow}>
           {Object.entries(MODES).map(([key, val]) => (
             <TouchableOpacity
+              accessibilityRole="button"
               key={key}
               onPress={() => !running && switchMode(key)}
               style={[
@@ -266,12 +267,18 @@ export default function StudyScreen({ navigation }) {
           {/* ─── Controles rediseñados ─── */}
           <View style={styles.controls}>
             {/* Reset */}
-            <TouchableOpacity onPress={resetTimer} style={styles.controlBtnSecondary}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Reiniciar temporizador"
+              onPress={resetTimer}
+              style={styles.controlBtnSecondary}
+            >
               <Text style={styles.controlBtnSecondaryText}>↺</Text>
             </TouchableOpacity>
 
             {/* Play / Pausa — pill button con texto */}
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={running ? pauseTimer : startTimer}
               style={[
                 styles.controlBtnPrimary,
@@ -292,6 +299,8 @@ export default function StudyScreen({ navigation }) {
 
             {/* Saltar */}
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={mode === 'work' ? 'Saltar al descanso' : 'Saltar al trabajo'}
               onPress={() => switchMode(mode === 'work' ? 'shortBreak' : 'work')}
               style={styles.controlBtnSecondary}
             >
@@ -309,6 +318,7 @@ export default function StudyScreen({ navigation }) {
           contentContainerStyle={styles.subjectScrollContent}
         >
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => selectSubject(null)} // ← cambia setSelectedSubj por selectSubject
             style={[styles.subjectChip, selectedSubj === null && styles.subjectChipActive]}
           >
@@ -323,6 +333,7 @@ export default function StudyScreen({ navigation }) {
           </TouchableOpacity>
           {activeSubjectsByBlock.map((s) => (
             <TouchableOpacity
+              accessibilityRole="button"
               key={s.id}
               onPress={() => selectSubject(s.id)} // ← cambia setSelectedSubj por selectSubject
               style={[
@@ -352,7 +363,10 @@ export default function StudyScreen({ navigation }) {
         <View style={styles.goalCard}>
           <View style={styles.goalHeader}>
             <Text style={styles.sectionLabel}>RETO SEMANAL</Text>
-            <TouchableOpacity onPress={() => setShowGoalPicker(!showGoalPicker)}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => setShowGoalPicker(!showGoalPicker)}
+            >
               <Text style={styles.goalEdit}>Cambiar</Text>
             </TouchableOpacity>
           </View>
@@ -361,6 +375,7 @@ export default function StudyScreen({ navigation }) {
             <View style={styles.goalPicker}>
               {WEEKLY_GOALS.map((g) => (
                 <TouchableOpacity
+                  accessibilityRole="button"
                   key={g}
                   onPress={() => {
                     setWeeklyGoalValue(g);

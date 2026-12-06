@@ -10,6 +10,7 @@ import themedStyles from '../theme/themedStyles';
 export default function BackButton({ onPress, label = 'Volver', style }) {
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={onPress}
       style={[styles.container, style]}
       activeOpacity={0.7}

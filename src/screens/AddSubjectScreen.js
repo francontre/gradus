@@ -22,6 +22,7 @@ import palette from '../theme/palette';
 import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
+import { animTiming } from '../utils/motion';
 
 const MAX_PARTS = 6;
 const TAGS = [
@@ -160,8 +161,8 @@ export default function AddSubjectScreen({ navigation, route }) {
 
     // Animación check
     Animated.sequence([
-      Animated.timing(saveAnim, { toValue: 0.9, duration: 100, useNativeDriver: true }),
-      Animated.timing(saveAnim, { toValue: 1, duration: 100, useNativeDriver: true }),
+      animTiming(saveAnim, { toValue: 0.9, duration: 100, useNativeDriver: true }),
+      animTiming(saveAnim, { toValue: 1, duration: 100, useNativeDriver: true }),
     ]).start();
 
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -216,13 +217,18 @@ export default function AddSubjectScreen({ navigation, route }) {
           <BackButton onPress={() => navigation.goBack()} />
           <View style={styles.headerCenter}>
             {!isEditing && templates.length > 0 && (
-              <TouchableOpacity onPress={() => setShowTemplates(true)} style={styles.templateBtn}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => setShowTemplates(true)}
+                style={styles.templateBtn}
+              >
                 <Text style={styles.templateBtnText}>Plantillas</Text>
               </TouchableOpacity>
             )}
           </View>
           <Animated.View style={{ transform: [{ scale: saveAnim }] }}>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={handleSave}
               disabled={!canSave || saving}
               style={[
@@ -259,6 +265,7 @@ export default function AddSubjectScreen({ navigation, route }) {
           {/* Banner de plantillas — visible y accesible */}
           {!isEditing && templates.length > 0 && (
             <TouchableOpacity
+              accessibilityRole="button"
               style={styles.templatesBanner}
               onPress={() => setShowTemplates(true)}
               activeOpacity={0.7}
@@ -280,6 +287,7 @@ export default function AddSubjectScreen({ navigation, route }) {
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>NOMBRE</Text>
             <TextInput
+              accessibilityLabel="Nombre de la asignatura"
               style={[styles.mainInput, { borderBottomColor: color }]}
               placeholder="Ej: Matematicas, Historia..."
               placeholderTextColor={palette.textTertiary}
@@ -295,6 +303,7 @@ export default function AddSubjectScreen({ navigation, route }) {
             <View style={styles.colorGrid}>
               {SUBJECT_COLORS.map((c) => (
                 <TouchableOpacity
+                  accessibilityRole="button"
                   key={c}
                   onPress={() => setColor(c)}
                   hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
@@ -332,6 +341,7 @@ export default function AddSubjectScreen({ navigation, route }) {
               <Text style={styles.sectionLabel}>CREDITOS ECTS</Text>
               <View style={styles.objectiveRow}>
                 <TextInput
+                  accessibilityLabel="Créditos ECTS"
                   style={[styles.objectiveInput, { color, minWidth: 60, fontSize: size.xlarge }]}
                   placeholder="6"
                   placeholderTextColor={palette.textTertiary}
@@ -351,6 +361,7 @@ export default function AddSubjectScreen({ navigation, route }) {
             <Text style={styles.sectionHint}>Escala actual: 0 – {maxGrade}</Text>
             <View style={styles.objectiveRow}>
               <TextInput
+                accessibilityLabel="Nota objetivo"
                 style={[styles.objectiveInput, { color }]}
                 placeholder={`0 – ${maxGrade}`}
                 placeholderTextColor={palette.textTertiary}
@@ -373,6 +384,7 @@ export default function AddSubjectScreen({ navigation, route }) {
                 const active = tags.includes(tag.id);
                 return (
                   <TouchableOpacity
+                    accessibilityRole="button"
                     key={tag.id}
                     onPress={() => toggleTag(tag.id)}
                     style={[
@@ -407,6 +419,7 @@ export default function AddSubjectScreen({ navigation, route }) {
               <View key={index} style={styles.partCard}>
                 <View style={styles.partRow}>
                   <TextInput
+                    accessibilityLabel="Nombre de la parte de evaluación"
                     style={styles.partNameInput}
                     placeholder="Nombre de la parte"
                     placeholderTextColor={palette.textTertiary}
@@ -415,6 +428,7 @@ export default function AddSubjectScreen({ navigation, route }) {
                   />
                   <View style={styles.partWeightRow}>
                     <TextInput
+                      accessibilityLabel="Peso de la parte en porcentaje"
                       style={styles.partWeightInput}
                       placeholder="0"
                       placeholderTextColor={palette.textTertiary}
@@ -426,13 +440,19 @@ export default function AddSubjectScreen({ navigation, route }) {
                     <Text style={styles.partWeightSymbol}>%</Text>
                   </View>
                 </View>
-                <TouchableOpacity onPress={() => openDatePicker(index)} style={styles.dateBtn}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => openDatePicker(index)}
+                  style={styles.dateBtn}
+                >
                   <Text style={styles.dateBtnIcon}>📅</Text>
                   <Text style={[styles.dateBtnText, part.examDate && { color }]}>
                     {part.examDate ? formatExamDate(part.examDate) : 'Añadir fecha (opcional)'}
                   </Text>
                   {part.examDate && (
                     <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel="Quitar la fecha del examen"
                       onPress={() => updatePart(index, 'examDate', null)}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
@@ -446,7 +466,11 @@ export default function AddSubjectScreen({ navigation, route }) {
                   </Text>
                 )}
                 {parts.length > 1 && (
-                  <TouchableOpacity onPress={() => removePart(index)} style={styles.removeBtn}>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    onPress={() => removePart(index)}
+                    style={styles.removeBtn}
+                  >
                     <Text style={styles.removeBtnText}>Eliminar parte</Text>
                   </TouchableOpacity>
                 )}
@@ -455,6 +479,7 @@ export default function AddSubjectScreen({ navigation, route }) {
 
             {parts.length < MAX_PARTS && (
               <TouchableOpacity
+                accessibilityRole="button"
                 onPress={addPart}
                 style={[styles.addPartBtn, { borderColor: color }]}
               >
@@ -523,6 +548,7 @@ function ConvocatoriasConfig({
       <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
         {[2, 4, 6].map((n) => (
           <TouchableOpacity
+            accessibilityRole="button"
             key={n}
             onPress={() => setMaxConvocatorias(n)}
             style={[
@@ -543,6 +569,7 @@ function ConvocatoriasConfig({
         { value: 'best', title: 'Cuenta la mejor', desc: 'Se conserva la nota mas alta' },
       ].map((m) => (
         <TouchableOpacity
+          accessibilityRole="button"
           key={m.value}
           onPress={() => setCountMode(m.value)}
           style={[
@@ -581,7 +608,11 @@ function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
         <View style={tmStyles.sheet}>
           <View style={tmStyles.header}>
             <Text style={tmStyles.title}>Plantillas guardadas</Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar plantillas"
+              onPress={onClose}
+            >
               <Text style={tmStyles.close}>✕</Text>
             </TouchableOpacity>
           </View>
@@ -591,6 +622,7 @@ function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
             {templates.map((t) => (
               <View key={t.id}>
                 <TouchableOpacity
+                  accessibilityRole="button"
                   style={[tmStyles.card, { borderLeftColor: t.color || palette.accent }]}
                   onPress={() => {
                     if (confirmDelete === t.id) setConfirmDelete(null);
@@ -608,6 +640,8 @@ function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
                     </View>
                   </View>
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel="Eliminar plantilla"
                     onPress={() => setConfirmDelete(confirmDelete === t.id ? null : t.id)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
@@ -623,6 +657,7 @@ function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
                     <Text style={tmStyles.confirmText}>¿Eliminar “{t.name}”?</Text>
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                       <TouchableOpacity
+                        accessibilityRole="button"
                         style={tmStyles.confirmBtnCancel}
                         onPress={() => setConfirmDelete(null)}
                       >
@@ -631,6 +666,7 @@ function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
+                        accessibilityRole="button"
                         style={tmStyles.confirmBtnDelete}
                         onPress={() => {
                           onDelete(t.id);

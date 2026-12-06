@@ -30,6 +30,7 @@ import { size } from '../theme/typography';
 import { useTheme } from '../theme/ThemeContext';
 import themedStyles from '../theme/themedStyles';
 import { daysUntil, formatExamDate } from '../utils/notifications';
+import { animTiming, animSpring } from '../utils/motion';
 
 export default function SubjectDetailScreen({ route, navigation }) {
   const { subjectId } = route.params;
@@ -135,6 +136,7 @@ export default function SubjectDetailScreen({ route, navigation }) {
 
           <View style={styles.headerActions}>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => navigation.navigate('AddSubject', { subjectId })}
               style={[styles.editBtn, { borderColor: subjectColor }]}
             >
@@ -142,6 +144,8 @@ export default function SubjectDetailScreen({ route, navigation }) {
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Más opciones"
               onPress={handleMenu}
               style={styles.menuBtn}
               hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
@@ -376,13 +380,13 @@ function SummaryCard({
   const scaleAnim = useRef(new Animated.Value(1)).current;
   React.useEffect(() => {
     Animated.sequence([
-      Animated.spring(scaleAnim, {
+      animSpring(scaleAnim, {
         toValue: 1.025,
         damping: 6,
         stiffness: 220,
         useNativeDriver: true,
       }),
-      Animated.spring(scaleAnim, {
+      animSpring(scaleAnim, {
         toValue: 1,
         damping: 14,
         stiffness: 180,
@@ -540,7 +544,7 @@ const GradeRow = React.memo(function GradeRow({
   const entranceAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(entranceAnim, {
+    animTiming(entranceAnim, {
       toValue: 1,
       duration: 280,
       delay: index * 55, // 55ms entre cada fila
@@ -550,13 +554,13 @@ const GradeRow = React.memo(function GradeRow({
 
   const springGrade = () => {
     Animated.sequence([
-      Animated.spring(gradeScale, {
+      animSpring(gradeScale, {
         toValue: 1.18,
         damping: 6,
         stiffness: 300,
         useNativeDriver: true,
       }),
-      Animated.spring(gradeScale, {
+      animSpring(gradeScale, {
         toValue: 1,
         damping: 10,
         stiffness: 200,
@@ -567,11 +571,11 @@ const GradeRow = React.memo(function GradeRow({
 
   const shakeRow = () => {
     Animated.sequence([
-      Animated.timing(shakeAnim, { toValue: 6, duration: 50, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: -6, duration: 50, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: 4, duration: 50, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: -4, duration: 50, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: 0, duration: 50, useNativeDriver: true }),
+      animTiming(shakeAnim, { toValue: 6, duration: 50, useNativeDriver: true }),
+      animTiming(shakeAnim, { toValue: -6, duration: 50, useNativeDriver: true }),
+      animTiming(shakeAnim, { toValue: 4, duration: 50, useNativeDriver: true }),
+      animTiming(shakeAnim, { toValue: -4, duration: 50, useNativeDriver: true }),
+      animTiming(shakeAnim, { toValue: 0, duration: 50, useNativeDriver: true }),
     ]).start();
   };
 
@@ -585,8 +589,8 @@ const GradeRow = React.memo(function GradeRow({
       onGradeSaved(parsed);
       springGrade();
       Animated.sequence([
-        Animated.timing(flashAnim, { toValue: 1, duration: 200, useNativeDriver: false }),
-        Animated.timing(flashAnim, { toValue: 0, duration: 600, useNativeDriver: false }),
+        animTiming(flashAnim, { toValue: 1, duration: 200, useNativeDriver: false }),
+        animTiming(flashAnim, { toValue: 0, duration: 600, useNativeDriver: false }),
       ]).start();
     } else {
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -624,6 +628,7 @@ const GradeRow = React.memo(function GradeRow({
             <View style={{ alignItems: 'flex-end' }}>
               {editing ? (
                 <TextInput
+                  accessibilityLabel={`Nota de ${part.name}`}
                   style={[styles.gradeInput, { color: subjectColor }]}
                   value={value}
                   onChangeText={(v) => setValue(v.replace(',', '.'))}
@@ -634,7 +639,11 @@ const GradeRow = React.memo(function GradeRow({
                   selectTextOnFocus
                 />
               ) : (
-                <TouchableOpacity onPress={() => setEditing(true)} style={styles.gradeTap}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => setEditing(true)}
+                  style={styles.gradeTap}
+                >
                   {hasGrade ? (
                     <Animated.Text
                       style={[
@@ -660,6 +669,7 @@ const GradeRow = React.memo(function GradeRow({
           {editing && (
             <View style={styles.commentRow}>
               <TextInput
+                accessibilityLabel="Comentario sobre la nota"
                 style={styles.commentInput}
                 placeholder="Comentario (opcional)..."
                 placeholderTextColor={palette.textTertiary}
@@ -670,6 +680,8 @@ const GradeRow = React.memo(function GradeRow({
                 maxLength={80}
               />
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Guardar nota"
                 onPress={handleSave}
                 style={[styles.saveGradeBtn, { backgroundColor: subjectColor }]}
                 hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
@@ -699,17 +711,17 @@ function NotesSection({ notes, setNotes, editing, setEditing, saved, onSave, sub
           <Text style={[noteStyles.action, { color: palette.success }]}>Guardado</Text>
         ) : editing ? (
           <View style={{ flexDirection: 'row', gap: 16 }}>
-            <TouchableOpacity onPress={() => setEditing(false)}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setEditing(false)}>
               <Text style={noteStyles.action}>Cancelar</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={onSave}>
+            <TouchableOpacity accessibilityRole="button" onPress={onSave}>
               <Text style={[noteStyles.action, { color: subjectColor, fontWeight: '600' }]}>
                 Guardar
               </Text>
             </TouchableOpacity>
           </View>
         ) : (
-          <TouchableOpacity onPress={() => setEditing(true)}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => setEditing(true)}>
             <Text style={[noteStyles.action, { color: subjectColor }]}>
               {notes ? 'Editar' : '+ Añadir'}
             </Text>
@@ -718,6 +730,7 @@ function NotesSection({ notes, setNotes, editing, setEditing, saved, onSave, sub
       </View>
       {editing ? (
         <TextInput
+          accessibilityLabel="Apuntes de la asignatura"
           style={[noteStyles.input, { borderColor: subjectColor }]}
           value={notes}
           onChangeText={setNotes}
@@ -728,11 +741,19 @@ function NotesSection({ notes, setNotes, editing, setEditing, saved, onSave, sub
           textAlignVertical="top"
         />
       ) : notes ? (
-        <TouchableOpacity onPress={() => setEditing(true)} activeOpacity={0.7}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => setEditing(true)}
+          activeOpacity={0.7}
+        >
           <Text style={noteStyles.noteText}>{notes}</Text>
         </TouchableOpacity>
       ) : (
-        <TouchableOpacity onPress={() => setEditing(true)} style={noteStyles.emptyBtn}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => setEditing(true)}
+          style={noteStyles.emptyBtn}
+        >
           <Text style={noteStyles.emptyText}>Toca para añadir apuntes sobre esta asignatura.</Text>
         </TouchableOpacity>
       )}
@@ -880,6 +901,8 @@ function ConvocatoriasSection({
                 {c.grade.toFixed(2)}
               </Text>
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Eliminar convocatoria"
                 onPress={() =>
                   Alert.alert('Eliminar', '¿Eliminar esta convocatoria?', [
                     { text: 'Cancelar', style: 'cancel' },
@@ -905,6 +928,7 @@ function ConvocatoriasSection({
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
             {CONVOC_TYPES.map((t) => (
               <TouchableOpacity
+                accessibilityRole="button"
                 key={t.value}
                 onPress={() => setTypeVal(t.value)}
                 style={[
@@ -928,6 +952,7 @@ function ConvocatoriasSection({
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 12 }}>
             <TextInput
+              accessibilityLabel="Nota de la convocatoria"
               style={[cStyles.gradeInput, { color: subjectColor }]}
               placeholder={`0–${maxGrade}`}
               placeholderTextColor={palette.textTertiary}
@@ -940,6 +965,7 @@ function ConvocatoriasSection({
             <Text style={{ fontSize: size.title, color: palette.textTertiary }}>/ {maxGrade}</Text>
           </View>
           <TextInput
+            accessibilityLabel="Comentario sobre la convocatoria"
             style={cStyles.noteInput}
             placeholder="Comentario (opcional)..."
             placeholderTextColor={palette.textTertiary}
@@ -949,6 +975,7 @@ function ConvocatoriasSection({
           />
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => {
                 setShowForm(false);
                 setGradeVal('');
@@ -959,6 +986,7 @@ function ConvocatoriasSection({
               <Text style={{ fontSize: size.body, color: palette.textSecondary }}>Cancelar</Text>
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={handleAdd}
               disabled={gradeVal === ''}
               style={[
@@ -981,6 +1009,7 @@ function ConvocatoriasSection({
       ) : (
         remainingConvoc > 0 && (
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => setShowForm(true)}
             style={[cStyles.addBtn, { borderColor: subjectColor }]}
           >
@@ -1004,33 +1033,58 @@ function SubjectMenuModal({
 }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <TouchableOpacity style={menuModalStyles.overlay} activeOpacity={1} onPress={onClose}>
-        <TouchableOpacity activeOpacity={1} style={menuModalStyles.sheet}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        style={menuModalStyles.overlay}
+        activeOpacity={1}
+        onPress={onClose}
+      >
+        <TouchableOpacity
+          accessibilityRole="button"
+          activeOpacity={1}
+          style={menuModalStyles.sheet}
+        >
           <View style={menuModalStyles.handle} />
 
           <Text style={menuModalStyles.sheetTitle} numberOfLines={1}>
             {subjectName}
           </Text>
 
-          <TouchableOpacity style={menuModalStyles.option} onPress={onSimulate}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={menuModalStyles.option}
+            onPress={onSimulate}
+          >
             <Text style={menuModalStyles.optionText}>Simular notas</Text>
           </TouchableOpacity>
 
           <View style={menuModalStyles.divider} />
 
-          <TouchableOpacity style={menuModalStyles.option} onPress={onSaveTemplate}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={menuModalStyles.option}
+            onPress={onSaveTemplate}
+          >
             <Text style={menuModalStyles.optionText}>Guardar como plantilla</Text>
           </TouchableOpacity>
 
           <View style={menuModalStyles.divider} />
 
-          <TouchableOpacity style={menuModalStyles.option} onPress={onArchive}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={menuModalStyles.option}
+            onPress={onArchive}
+          >
             <Text style={[menuModalStyles.optionText, { color: palette.warning }]}>
               {isArchived ? 'Activar asignatura' : 'Archivar asignatura'}
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={menuModalStyles.cancelBtn} onPress={onClose}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={menuModalStyles.cancelBtn}
+            onPress={onClose}
+          >
             <Text style={menuModalStyles.cancelText}>Cancelar</Text>
           </TouchableOpacity>
         </TouchableOpacity>
@@ -1111,25 +1165,42 @@ function ArchiveModal({ visible, onClose, subjectName, isArchived, isShared, onC
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity style={archiveStyles.overlay} activeOpacity={1} onPress={onClose}>
-        <TouchableOpacity activeOpacity={1} style={archiveStyles.card}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        style={archiveStyles.overlay}
+        activeOpacity={1}
+        onPress={onClose}
+      >
+        <TouchableOpacity accessibilityRole="button" activeOpacity={1} style={archiveStyles.card}>
           <Text style={archiveStyles.title}>{actionLabel} asignatura</Text>
           <Text style={archiveStyles.desc}>{desc}</Text>
 
           {isShared ? (
             // Shared: tres opciones
             <>
-              <TouchableOpacity style={archiveStyles.optionBtn} onPress={() => onConfirm(false)}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={archiveStyles.optionBtn}
+                onPress={() => onConfirm(false)}
+              >
                 <Text style={archiveStyles.optionText}>Solo este bloque</Text>
               </TouchableOpacity>
               <View style={archiveStyles.divider} />
-              <TouchableOpacity style={archiveStyles.optionBtn} onPress={() => onConfirm(true)}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={archiveStyles.optionBtn}
+                onPress={() => onConfirm(true)}
+              >
                 <Text style={[archiveStyles.optionText, { color: palette.warning }]}>
                   Todos los bloques
                 </Text>
               </TouchableOpacity>
               <View style={archiveStyles.divider} />
-              <TouchableOpacity style={archiveStyles.optionBtn} onPress={onClose}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={archiveStyles.optionBtn}
+                onPress={onClose}
+              >
                 <Text style={[archiveStyles.optionText, { color: palette.textTertiary }]}>
                   Cancelar
                 </Text>
@@ -1138,10 +1209,15 @@ function ArchiveModal({ visible, onClose, subjectName, isArchived, isShared, onC
           ) : (
             // Normal: confirmar o cancelar
             <View style={archiveStyles.actions}>
-              <TouchableOpacity style={archiveStyles.btnCancel} onPress={onClose}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={archiveStyles.btnCancel}
+                onPress={onClose}
+              >
                 <Text style={archiveStyles.btnCancelText}>Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
+                accessibilityRole="button"
                 style={[
                   archiveStyles.btnConfirm,
                   { backgroundColor: isArchived ? palette.accent : palette.warning },

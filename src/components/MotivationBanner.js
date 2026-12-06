@@ -5,6 +5,7 @@ import { Animated, Text, TouchableOpacity } from 'react-native';
 import palette from '../theme/palette';
 import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
+import { animTiming, animSpring } from '../utils/motion';
 
 export default function MotivationBanner({ message, onHide }) {
   const translateY = useRef(new Animated.Value(-120)).current;
@@ -12,12 +13,12 @@ export default function MotivationBanner({ message, onHide }) {
 
   const hide = () => {
     Animated.parallel([
-      Animated.timing(translateY, {
+      animTiming(translateY, {
         toValue: -120,
         duration: 280,
         useNativeDriver: true,
       }),
-      Animated.timing(opacity, {
+      animTiming(opacity, {
         toValue: 0,
         duration: 280,
         useNativeDriver: true,
@@ -32,13 +33,13 @@ export default function MotivationBanner({ message, onHide }) {
 
     // Entrar
     Animated.parallel([
-      Animated.spring(translateY, {
+      animSpring(translateY, {
         toValue: 0,
         damping: 18,
         stiffness: 180,
         useNativeDriver: true,
       }),
-      Animated.timing(opacity, {
+      animTiming(opacity, {
         toValue: 1,
         duration: 200,
         useNativeDriver: true,
@@ -65,7 +66,12 @@ export default function MotivationBanner({ message, onHide }) {
         },
       ]}
     >
-      <TouchableOpacity style={styles.inner} onPress={hide} activeOpacity={0.9}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        style={styles.inner}
+        onPress={hide}
+        activeOpacity={0.9}
+      >
         {/* Línea de acento izquierda */}
         <Animated.View style={styles.accentLine} />
 

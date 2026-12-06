@@ -76,6 +76,7 @@ export default function StatsScreen({ navigation }) {
           if (tab === 'evolucion' && !isShared) return null;
           return (
             <TouchableOpacity
+              accessibilityRole="button"
               key={tab}
               onPress={() => setActiveTab(tab)}
               style={[styles.tab, activeTab === tab && styles.tabActive]}
@@ -159,6 +160,7 @@ export default function StatsScreen({ navigation }) {
                 <View style={styles.blockRow}>
                   {Array.from({ length: totalBlocks }, (_, i) => i + 1).map((num) => (
                     <TouchableOpacity
+                      accessibilityRole="button"
                       key={num}
                       onPress={() => setSelectedBlock(num)}
                       style={[styles.blockChip, selectedBlock === num && styles.blockChipActive]}
@@ -473,6 +475,7 @@ function RadarView({
           <View style={[styles.blockRow, { marginBottom: 16 }]}>
             {Array.from({ length: totalBlocks }, (_, i) => i + 1).map((num) => (
               <TouchableOpacity
+                accessibilityRole="button"
                 key={num}
                 onPress={() => setSelectedBlock(num)}
                 style={[styles.blockChip, selectedBlock === num && styles.blockChipActive]}
