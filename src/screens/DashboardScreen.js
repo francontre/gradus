@@ -26,6 +26,7 @@ import { size } from '../theme/typography';
 import { useTheme } from '../theme/ThemeContext';
 import themedStyles from '../theme/themedStyles';
 import usePressScale from '../hooks/usePressScale';
+import useCountUp from '../hooks/useCountUp';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -157,12 +158,13 @@ function CollapsibleSummaryHeader({
   allSubjects,
   activeBlock,
   blockAvg,
-  avgDisplay,
   avgScaleAnim,
   blockLabel,
   passGrade,
   weighted,
 }) {
+  // Contador animado: solo se repinta esta cabecera, no la pantalla entera
+  const avgDisplay = useCountUp(blockAvg);
   // Se monta de nuevo al cerrar la búsqueda: parte del scroll actual
   const initialCompact = useRef(
     shouldCollapse(scrollY.__getValue(), false, metrics.current),
@@ -450,7 +452,6 @@ export default function DashboardScreen({ navigation }) {
   // I-2: contador animado de media
   const avgScaleAnim = useRef(new Animated.Value(1)).current;
   const prevBlockAvg = useRef(blockAvg);
-  const [avgDisplay, setAvgDisplay] = useState(blockAvg);
   const scrollY = useRef(new Animated.Value(0)).current;
   const scrollMetrics = useRef({ content: 0, viewport: 0 });
   const addPress = usePressScale();
@@ -510,27 +511,11 @@ export default function DashboardScreen({ navigation }) {
     Animated.timing(headerAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
   }, [headerAnim]);
   useEffect(() => {
-    if (blockAvg === null) {
-      setAvgDisplay(null);
-      return;
-    }
-
-    const from = prevBlockAvg.current ?? blockAvg;
+    const from = prevBlockAvg.current;
     prevBlockAvg.current = blockAvg;
-    if (from === blockAvg) return;
+    if (blockAvg === null || from === null || from === blockAvg) return;
 
-    // Contador numérico suavizado
-    const duration = 400;
-    const startTime = Date.now();
-    const diff = blockAvg - from;
-    const timer = setInterval(() => {
-      const t = Math.min((Date.now() - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
-      setAvgDisplay(parseFloat((from + diff * eased).toFixed(2)));
-      if (t >= 1) clearInterval(timer);
-    }, 16);
-
-    // Pulse spring sobre el número
+    // Pulse spring sobre el número (el contador numérico vive en useCountUp)
     Animated.sequence([
       Animated.spring(avgScaleAnim, {
         toValue: 1.14,
@@ -545,19 +530,17 @@ export default function DashboardScreen({ navigation }) {
         useNativeDriver: true,
       }),
     ]).start();
-
-    return () => clearInterval(timer);
   }, [blockAvg, avgScaleAnim]);
 
   const toggleSearch = () => {
     if (searchOpen) {
       setSearch('');
-      Animated.timing(searchAnim, { toValue: 0, duration: 200, useNativeDriver: false }).start(() =>
+      Animated.timing(searchAnim, { toValue: 0, duration: 200, useNativeDriver: true }).start(() =>
         setSearchOpen(false),
       );
     } else {
       setSearchOpen(true);
-      Animated.timing(searchAnim, { toValue: 1, duration: 200, useNativeDriver: false }).start();
+      Animated.timing(searchAnim, { toValue: 1, duration: 200, useNativeDriver: true }).start();
     }
   };
 
@@ -721,7 +704,6 @@ export default function DashboardScreen({ navigation }) {
           allSubjects={subjects}
           activeBlock={activeBlock}
           blockAvg={blockAvg}
-          avgDisplay={avgDisplay}
           avgScaleAnim={avgScaleAnim}
           blockLabel={blockLabel}
           passGrade={passGrade}

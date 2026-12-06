@@ -380,33 +380,19 @@ function SummaryCard({
         toValue: 1.025,
         damping: 6,
         stiffness: 220,
-        useNativeDriver: false,
+        useNativeDriver: true,
       }),
       Animated.spring(scaleAnim, {
         toValue: 1,
         damping: 14,
         stiffness: 180,
-        useNativeDriver: false,
+        useNativeDriver: true,
       }),
     ]).start();
   }, [current, scaleAnim]);
 
   const isApproved = isPassedByConvoc || (current !== null && current >= passGrade);
   const isRed = result.needed !== null && result.needed > maxGrade * 0.9;
-  const pulseAnim = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    if (isRed && !result.achieved && !result.impossible) {
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulseAnim, { toValue: 1.2, duration: 800, useNativeDriver: false }),
-          Animated.timing(pulseAnim, { toValue: 1, duration: 800, useNativeDriver: false }),
-        ]),
-      ).start();
-    } else {
-      pulseAnim.setValue(1);
-    }
-  }, [isRed, result.achieved, result.impossible, pulseAnim]);
 
   return (
     <Animated.View
