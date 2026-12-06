@@ -1,12 +1,10 @@
 // src/components/MotivationBanner.js
 
 import React, { useEffect, useRef } from 'react';
-import { Animated, Text, Dimensions, TouchableOpacity } from 'react-native';
+import { Animated, Text, TouchableOpacity } from 'react-native';
 import palette from '../theme/palette';
 import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
-
-const { width } = Dimensions.get('window');
 
 export default function MotivationBanner({ message, onHide }) {
   const translateY = useRef(new Animated.Value(-120)).current;

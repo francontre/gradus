@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Alert, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
 import { useApp } from '../context/AppContext';
 import {
   exportBackup,
@@ -12,7 +13,6 @@ import {
   exportCSVTemplate,
   parseCSV,
 } from '../utils/exportData';
-import * as Haptics from 'expo-haptics';
 import ShareCardModal from '../components/ShareCard';
 import { useTheme } from '../theme/ThemeContext';
 import palette from '../theme/palette';
@@ -58,7 +58,6 @@ export default function SettingsScreen({ navigation }) {
   const {
     profile,
     subjects,
-    activeBlock,
     resetAll,
     unlockedIds,
     restoreBackup,
@@ -408,7 +407,7 @@ export default function SettingsScreen({ navigation }) {
 
 // ─── MODAL: Selector de bloque ────────────────────────────────────────────────
 
-function BlockPickerModal({ visible, onClose, profile, subjects, onShare }) {
+function BlockPickerModal({ visible, onClose, profile, onShare }) {
   const totalBlocks = TOTAL_BLOCKS[profile?.blocks] || 3;
   const blockLabel = BLOCK_SHORT[profile?.blocks] || 'Bloque';
 

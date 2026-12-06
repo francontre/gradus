@@ -13,9 +13,9 @@ import {
   Alert,
   Modal,
 } from 'react-native';
-import BackButton from '../components/BackButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
+import BackButton from '../components/BackButton';
 import { useApp } from '../context/AppContext';
 import {
   calcCurrentGrade,
@@ -368,7 +368,6 @@ function SummaryCard({
   neededColor,
   objective,
   subjectColor,
-  scale,
   maxGrade,
   passGrade,
   weighted,
@@ -390,7 +389,7 @@ function SummaryCard({
         useNativeDriver: false,
       }),
     ]).start();
-  }, [current]);
+  }, [current, scaleAnim]);
 
   const isApproved = isPassedByConvoc || (current !== null && current >= passGrade);
   const isRed = result.needed !== null && result.needed > maxGrade * 0.9;
@@ -407,7 +406,7 @@ function SummaryCard({
     } else {
       pulseAnim.setValue(1);
     }
-  }, [isRed, result.achieved, result.impossible]);
+  }, [isRed, result.achieved, result.impossible, pulseAnim]);
 
   return (
     <Animated.View
@@ -695,7 +694,7 @@ const GradeRow = React.memo(function GradeRow({
           )}
 
           {!editing && hasGrade && part.comment && (
-            <Text style={styles.savedComment}>"{part.comment}"</Text>
+            <Text style={styles.savedComment}>“{part.comment}”</Text>
           )}
         </View>
       </Animated.View>
@@ -765,7 +764,6 @@ const CONVOC_TYPES = [
 
 function ConvocatoriasSection({
   convocatorias,
-  maxConvocatorias,
   countMode,
   remainingConvoc,
   activeGrade,

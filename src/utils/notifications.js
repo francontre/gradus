@@ -9,9 +9,9 @@
 
 export const requestNotificationPermissions = async () => false;
 
-export const scheduleExamNotification = async (subjectName, partName, examDate) => null;
+export const scheduleExamNotification = async (_subjectName, _partName, _examDate) => null;
 
-export const cancelNotification = async (notificationId) => {};
+export const cancelNotification = async (_notificationId) => {};
 
 export const cancelAllNotifications = async () => {};
 

@@ -11,7 +11,6 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { saveData, loadData } from '../hooks/useStorage';
 import { useApp } from '../context/AppContext';
 import { calcCurrentGrade } from '../utils/gradeCalc';
 import palette from '../theme/palette';
@@ -34,7 +33,7 @@ const TOTAL_BLOCKS = {
 };
 
 export default function GraduationScreen({ navigation }) {
-  const { profile, subjects, passGrade, scale, weighted } = useApp();
+  const { profile, subjects, passGrade, weighted } = useApp();
 
   const blockType = profile?.blocks || 'semestres';
   const blockLabel = BLOCK_LABELS[blockType] || BLOCK_LABELS.semestres;

@@ -17,7 +17,7 @@ import {
   cancelNotification,
   cancelAllNotifications,
 } from '../utils/notifications';
-import { passThreshold, calcCurrentGrade } from '../utils/gradeCalc';
+import { passThreshold } from '../utils/gradeCalc';
 import { runMigrations } from '../utils/migrations';
 import { restoreFromBackup } from '../utils/backupRestore';
 
@@ -35,7 +35,7 @@ export function AppProvider({ children }) {
   const [activeBlock, setActiveBlock] = useState(1);
   const [loading, setLoading] = useState(true);
   const [streak, setStreak] = useState(1);
-  const [accessDates, setAccessDates] = useState([]);
+  const [, setAccessDates] = useState([]);
   const [unlockedIds, setUnlockedIds] = useState([]);
   const [studySessions, setStudySessions] = useState([]);
   const [weeklyGoal, setWeeklyGoal] = useState(5);

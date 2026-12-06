@@ -1,4 +1,5 @@
 // src/utils/migrations.js
+/* eslint-disable no-console -- los registros de migración son intencionados (diagnóstico al arrancar) */
 // ─────────────────────────────────────────────
 // GRADUS · Sistema de migraciones de AsyncStorage
 // Cada versión nueva añade una función aquí.

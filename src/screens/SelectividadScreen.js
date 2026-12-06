@@ -481,7 +481,7 @@ function InfoTab() {
         </Text>
         <Text style={styles.infoText}>
           Encuéntrala en la web de tu universidad buscando{' '}
-          <Text style={styles.infoHighlight}>"notas de corte"</Text> junto al nombre de tu grado.
+          <Text style={styles.infoHighlight}>“notas de corte”</Text> junto al nombre de tu grado.
         </Text>
       </InfoCard>
 

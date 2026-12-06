@@ -11,7 +11,6 @@ import {
   Platform,
   Switch,
   Animated,
-  Alert,
   Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -58,7 +57,6 @@ export default function AddSubjectScreen({ navigation, route }) {
     subjects,
     templates,
     deleteTemplate,
-    scale,
     maxGrade,
   } = useApp();
 
@@ -100,7 +98,6 @@ export default function AddSubjectScreen({ navigation, route }) {
 
   // Animación del botón Guardar
   const saveAnim = useRef(new Animated.Value(1)).current;
-  const checkAnim = useRef(new Animated.Value(0)).current;
 
   // ── Partes ───────────────────────────────────────────────────
   const addPart = () => {
@@ -207,7 +204,6 @@ export default function AddSubjectScreen({ navigation, route }) {
     : totalWeight > 100
       ? palette.danger
       : palette.warning;
-  const checkOpacity = checkAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -624,7 +620,7 @@ function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
                 {/* Confirmación inline (dark, sin Alert) */}
                 {confirmDelete === t.id && (
                   <View style={tmStyles.confirmRow}>
-                    <Text style={tmStyles.confirmText}>¿Eliminar "{t.name}"?</Text>
+                    <Text style={tmStyles.confirmText}>¿Eliminar “{t.name}”?</Text>
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                       <TouchableOpacity
                         style={tmStyles.confirmBtnCancel}

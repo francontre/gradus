@@ -6,7 +6,6 @@ import {
   Text,
   TouchableOpacity,
   Animated,
-  Dimensions,
   TextInput,
   KeyboardAvoidingView,
   Platform,

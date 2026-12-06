@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { View, Text, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, ScrollView, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { ACHIEVEMENTS } from '../utils/achievements';

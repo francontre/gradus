@@ -27,7 +27,7 @@ const TOTAL_BLOCKS = {
   anual: 1,
 };
 
-function getBlockAverage(subjects, blockNum, weighted, passGrade) {
+function getBlockAverage(subjects, blockNum, weighted) {
   const blockSubjects = subjects.filter((s) => s.block === blockNum && !s.archived && !s.optional);
   const withGrades = blockSubjects.filter((s) => calcCurrentGrade(s.parts, weighted) !== null);
   if (withGrades.length === 0) return null;
@@ -257,7 +257,7 @@ export default function StatsScreen({ navigation }) {
 
 // ─── VISTA ANUAL ──────────────────────────────────────────────────────────────
 
-function AnnualView({ subjects, blockAverages, blockLabel, totalBlocks, weighted, passGrade }) {
+function AnnualView({ subjects, blockAverages, blockLabel, weighted, passGrade }) {
   // Deduplicar por groupId: si una asignatura es compartida entre bloques,
   // contarla solo una vez (usando el bloque con nota más reciente o el primero)
   const deduplicate = (list) => {
@@ -464,17 +464,6 @@ function RadarView({
   });
 
   const gridLevels = [2, 4, 6, 8, 10];
-  const polyPoints = points.map((p) => `${p.x},${p.y}`).join(' ');
-
-  // Grid lines
-  const gridPolygons = gridLevels.map((level) => {
-    const pts = subjectsWithGrades.map((_, i) => {
-      const angle = (2 * Math.PI * i) / n - Math.PI / 2;
-      const r = (level / maxGrade) * maxR;
-      return `${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`;
-    });
-    return pts.join(' ');
-  });
 
   return (
     <>
@@ -762,7 +751,7 @@ function SubjectDetailRow({ subject, weighted, passGrade }) {
 }
 // ─── VISTA EVOLUCIÓN ──────────────────────────────────────────────────────────
 
-function EvolucionView({ subjects, blockAverages, blockLabel, totalBlocks, weighted, passGrade }) {
+function EvolucionView({ subjects, blockAverages, blockLabel, totalBlocks, weighted }) {
   // Agrupar asignaturas por groupId (compartidas entre bloques)
   const groupMap = {};
   subjects

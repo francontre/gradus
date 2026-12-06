@@ -17,21 +17,19 @@ import {
   UIManager,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { calcCurrentGrade, calcNeededGrade, getGradeColor } from '../utils/gradeCalc';
-import { getDailyPhrase } from '../utils/dailyPhrases';
 import { daysUntil } from '../utils/notifications';
 import palette from '../theme/palette';
 import { size } from '../theme/typography';
 import { useTheme } from '../theme/ThemeContext';
 import themedStyles from '../theme/themedStyles';
-import BackButton from '../components/BackButton';
 import usePressScale from '../hooks/usePressScale';
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 const BLOCK_LABELS = {
   trimestres: { short: 'T', name: 'Trimestre' },
@@ -85,7 +83,7 @@ function BlockCompleteModal({ visible, onClose, blockLabel, activeBlock, average
       scaleAnim.setValue(0);
       fadeAnim.setValue(0);
     }
-  }, [visible]);
+  }, [visible, fadeAnim, scaleAnim]);
 
   const isGood = average !== null && average >= passGrade;
 
@@ -425,7 +423,6 @@ export default function DashboardScreen({ navigation }) {
     profile,
     subjects,
     activeSubjectsByBlock,
-    archivedSubjectsByBlock,
     activeBlock,
     changeBlock,
     deleteSubject,
@@ -439,7 +436,6 @@ export default function DashboardScreen({ navigation }) {
   const blockType = profile?.blocks || 'trimestres';
   const blockLabel = BLOCK_LABELS[blockType] || BLOCK_LABELS.trimestres;
   const totalBlocks = TOTAL_BLOCKS[blockType] || 3;
-  const phrase = getDailyPhrase();
 
   const blockAvg = useMemo(
     () => calcBlockAverage(activeSubjectsByBlock, passGrade, weighted),
@@ -512,7 +508,7 @@ export default function DashboardScreen({ navigation }) {
 
   useEffect(() => {
     Animated.timing(headerAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
-  }, []);
+  }, [headerAnim]);
   useEffect(() => {
     if (blockAvg === null) {
       setAvgDisplay(null);
@@ -551,7 +547,7 @@ export default function DashboardScreen({ navigation }) {
     ]).start();
 
     return () => clearInterval(timer);
-  }, [blockAvg]);
+  }, [blockAvg, avgScaleAnim]);
 
   const toggleSearch = () => {
     if (searchOpen) {
@@ -899,7 +895,7 @@ const BlockSection = React.memo(function BlockSection({
       stiffness: 200,
       useNativeDriver: true,
     }).start();
-  }, [isCollapsed]);
+  }, [isCollapsed, chevronAnim]);
 
   const chevronRotate = chevronAnim.interpolate({
     inputRange: [0, 1],
@@ -1326,24 +1322,6 @@ function UpcomingExams({ subjects, navigation }) {
           </Text>
         </TouchableOpacity>
       ))}
-    </View>
-  );
-}
-
-function EmptyState({ blockLabel, activeBlock, isArchived, isSearch }) {
-  return (
-    <View style={styles.emptyState}>
-      <Text style={styles.emptyIcon}>{isArchived ? '↓' : isSearch ? '⌕' : '◎'}</Text>
-      <Text style={styles.emptyTitle}>
-        {isSearch ? 'Sin resultados' : isArchived ? 'Sin archivadas' : 'Sin asignaturas'}
-      </Text>
-      <Text style={styles.emptyText}>
-        {isSearch
-          ? 'No hay asignaturas que coincidan con tu búsqueda.'
-          : isArchived
-            ? 'No tienes asignaturas archivadas en este bloque.'
-            : `Añade tus asignaturas del ${blockLabel.name} ${activeBlock} para empezar.`}
-      </Text>
     </View>
   );
 }
