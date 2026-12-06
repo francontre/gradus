@@ -4,6 +4,7 @@ import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Print from 'expo-print';
 import { File, Paths } from 'expo-file-system/next';
+import { validateBackup } from './backupRestore';
 const BACKUP_VERSION = '1.0';
 
 // ─── BACKUP JSON ─────────────────────────────────────────────────────────────
@@ -45,8 +46,14 @@ export const importBackup = async () => {
     });
     if (result.canceled) return { success: false, canceled: true };
     const content = await (await fetch(result.assets[0].uri)).text();
-    const backup = JSON.parse(content);
-    if (!backup.profile || !backup.subjects) throw new Error('Archivo no valido de Gradus.');
+    let backup;
+    try {
+      backup = JSON.parse(content);
+    } catch {
+      throw new Error('El archivo no es una copia de Gradus (no se puede leer).');
+    }
+    const check = validateBackup(backup);
+    if (!check.ok) throw new Error(check.error);
     return { success: true, data: backup };
   } catch (e) {
     return { success: false, error: e.message };

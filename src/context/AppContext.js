@@ -11,6 +11,7 @@ import {
 } from '../utils/notifications';
 import { passThreshold, calcCurrentGrade } from '../utils/gradeCalc';
 import { runMigrations } from '../utils/migrations';
+import { restoreFromBackup } from '../utils/backupRestore';
 
 const AppContext = createContext();
 
@@ -364,6 +365,27 @@ export function AppProvider({ children }) {
     await saveData('subjects', newSubjects);
   };
 
+  // ─── RESTAURAR COPIA DE SEGURIDAD ────────────────────────────
+  // Si algo falla, restoreFromBackup deja los datos como estaban y lanza un error.
+
+  const restoreBackup = async (backup) => {
+    const restored = await restoreFromBackup(backup);
+    try {
+      await cancelAllNotifications();
+    } catch (e) {
+      console.error('No se pudieron cancelar los avisos antiguos:', e);
+    }
+    setProfile(restored.profile);
+    setSubjects(restored.subjects);
+    setActiveBlock(1);
+    setStreak(1);
+    setAccessDates([]);
+    setUnlockedIds([]);
+    setStudySessions([]);
+    setWeeklyGoal(5);
+    setTemplates([]);
+  };
+
   // ─── VALORES DERIVADOS ────────────────────────────────────────
 
   const scale = profile?.scale || '10';
@@ -408,6 +430,7 @@ export function AppProvider({ children }) {
       saveTemplate,
       deleteTemplate,
       importSubjects,
+      restoreBackup,
       resetAll,
     }),
     [

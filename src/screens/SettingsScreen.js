@@ -60,7 +60,7 @@ export default function SettingsScreen({ navigation }) {
     activeBlock,
     resetAll,
     unlockedIds,
-    updateProfile,
+    restoreBackup,
     importSubjects,
     passGrade,
     weighted,
@@ -142,10 +142,12 @@ export default function SettingsScreen({ navigation }) {
       Alert.alert('Error', result.error || 'No se pudo importar el backup.');
       return;
     }
-    const { data } = result;
-    await resetAll();
-    await updateProfile(data.profile);
-    await importSubjects(data.subjects);
+    try {
+      await restoreBackup(result.data);
+    } catch (e) {
+      Alert.alert('No se pudo restaurar', e.message);
+      return;
+    }
     Alert.alert('Backup restaurado', 'Todos tus datos han sido restaurados correctamente.', [
       { text: 'OK', onPress: () => navigation.replace('Dashboard') },
     ]);
