@@ -22,19 +22,21 @@ export default function SimulatorScreen({ route, navigation }) {
   const { subjects, scale, maxGrade, passGrade, weighted } = useApp();
 
   const subject = subjects.find((s) => s.id === subjectId);
+
+  // Los hooks van antes del return anticipado (reglas de los hooks)
+  const [simParts, setSimParts] = useState(() =>
+    (subject?.parts ?? []).map((p) => ({
+      ...p,
+      simGrade: p.grade !== null && p.grade !== undefined ? p.grade.toString() : '',
+    })),
+  );
+
   if (!subject) {
     navigation.goBack();
     return null;
   }
 
   const subjectColor = subject.color || palette.accent;
-
-  const [simParts, setSimParts] = useState(
-    subject.parts.map((p) => ({
-      ...p,
-      simGrade: p.grade !== null && p.grade !== undefined ? p.grade.toString() : '',
-    })),
-  );
 
   const updateSimGrade = (index, value) => {
     setSimParts((prev) => prev.map((p, i) => (i === index ? { ...p, simGrade: value } : p)));

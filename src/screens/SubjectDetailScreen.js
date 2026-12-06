@@ -55,13 +55,15 @@ export default function SubjectDetailScreen({ route, navigation }) {
   const [savedNotes, setSavedNotes] = useState(false);
 
   const subject = subjects.find((s) => s.id === subjectId);
+
+  // Estado local de notas sincronizado con subject.
+  // Va antes del return anticipado (reglas de los hooks).
+  const [notes, setNotes] = useState(subject?.notes || '');
+
   if (!subject) {
     navigation.goBack();
     return null;
   }
-
-  // Estado local de notas sincronizado con subject
-  const [notes, setNotes] = useState(subject.notes || '');
 
   const subjectColor = subject.color || palette.accent;
   const current = calcCurrentGrade(subject.parts, weighted);

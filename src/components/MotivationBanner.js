@@ -10,6 +10,23 @@ export default function MotivationBanner({ message, onHide }) {
   const translateY = useRef(new Animated.Value(-120)).current;
   const opacity = useRef(new Animated.Value(0)).current;
 
+  const hide = () => {
+    Animated.parallel([
+      Animated.timing(translateY, {
+        toValue: -120,
+        duration: 280,
+        useNativeDriver: true,
+      }),
+      Animated.timing(opacity, {
+        toValue: 0,
+        duration: 280,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      onHide && onHide();
+    });
+  };
+
   useEffect(() => {
     if (!message) return;
 
@@ -35,23 +52,6 @@ export default function MotivationBanner({ message, onHide }) {
 
     return () => clearTimeout(timer);
   }, [message]);
-
-  const hide = () => {
-    Animated.parallel([
-      Animated.timing(translateY, {
-        toValue: -120,
-        duration: 280,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 280,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      onHide && onHide();
-    });
-  };
 
   if (!message) return null;
 
