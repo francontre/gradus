@@ -43,7 +43,8 @@
           "color": "#C8C6F0",
           "sounds": []
         }
-      ]
+      ],
+      "expo-asset"
     ]
   }
 }
