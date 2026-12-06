@@ -47,6 +47,8 @@ export function AppProvider({ children }) {
   // empezó. Por eso las listas viven también en una referencia que se actualiza al
   // momento, y cada cambio se calcula sobre ella.
   const latest = useRef({ subjects: [], templates: [], studySessions: [] });
+  // Última lista de logros guardada: evita repintar y escribir en disco si no cambia
+  const lastUnlocked = useRef(null);
 
   // Sustituye la lista entera (carga inicial, importar, restaurar, reset).
   const replaceList = useCallback((key, list) => {
@@ -71,14 +73,26 @@ export function AppProvider({ children }) {
   useEffect(() => {
     const loadAll = async () => {
       await runMigrations();
-      const savedProfile = await loadData('userProfile');
-      const savedSubjects = await loadData('subjects');
-      const savedBlock = await loadData('activeBlock');
-      const savedDates = await loadData('accessDates');
-      const savedUnlocked = await loadData('unlockedAchievements');
-      const savedSessions = await loadData('studySessions');
-      const savedGoal = await loadData('weeklyGoal');
-      const savedTemplates = await loadData('templates');
+      // Las 8 lecturas a la vez (antes iban una tras otra y alargaban el arranque)
+      const [
+        savedProfile,
+        savedSubjects,
+        savedBlock,
+        savedDates,
+        savedUnlocked,
+        savedSessions,
+        savedGoal,
+        savedTemplates,
+      ] = await Promise.all([
+        loadData('userProfile'),
+        loadData('subjects'),
+        loadData('activeBlock'),
+        loadData('accessDates'),
+        loadData('unlockedAchievements'),
+        loadData('studySessions'),
+        loadData('weeklyGoal'),
+        loadData('templates'),
+      ]);
 
       if (savedProfile) setProfile(savedProfile);
       if (savedSubjects) replaceList('subjects', savedSubjects);
@@ -96,7 +110,10 @@ export function AppProvider({ children }) {
       const currentStreak = calcStreak(newDates);
       setStreak(currentStreak);
 
-      if (savedUnlocked) setUnlockedIds(savedUnlocked);
+      if (savedUnlocked) {
+        lastUnlocked.current = savedUnlocked;
+        setUnlockedIds(savedUnlocked);
+      }
       setLoading(false);
     };
     loadAll();
@@ -110,6 +127,9 @@ export function AppProvider({ children }) {
   useEffect(() => {
     if (loading) return;
     const newUnlocked = calcUnlockedAchievements(subjects, streak);
+    const previous = lastUnlocked.current;
+    if (previous && [...previous].sort().join() === [...newUnlocked].sort().join()) return;
+    lastUnlocked.current = newUnlocked;
     setUnlockedIds(newUnlocked);
     saveData('unlockedAchievements', newUnlocked);
   }, [subjects, streak, loading]);
@@ -360,6 +380,7 @@ export function AppProvider({ children }) {
     await cancelAllNotifications();
     await AsyncStorage.clear();
     setProfile(null);
+    lastUnlocked.current = null;
     replaceList('subjects', []);
     setActiveBlock(1);
     setStreak(1);
@@ -396,6 +417,7 @@ export function AppProvider({ children }) {
     } catch (e) {
       console.error('No se pudieron cancelar los avisos antiguos:', e);
     }
+    lastUnlocked.current = null;
     setProfile(restored.profile);
     replaceList('subjects', restored.subjects);
     setActiveBlock(1);

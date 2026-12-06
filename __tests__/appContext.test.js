@@ -79,3 +79,65 @@ describe('AppContext: cambios simultáneos', () => {
     expect(saved.find((s) => s.id === 's3').parts[0].grade).toBe(9);
   });
 });
+
+describe('AppContext: logros', () => {
+  let logSpy;
+  beforeEach(() => {
+    logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  });
+  afterEach(() => logSpy.mockRestore());
+
+  const setupWith = async (subjects) => {
+    await AsyncStorage.setItem('@gradus_schema_version', '2');
+    await AsyncStorage.setItem(
+      'userProfile',
+      JSON.stringify({ name: 'Ana', level: 'universidad' }),
+    );
+    await AsyncStorage.setItem('subjects', JSON.stringify(subjects));
+    const hook = await renderHook(() => useApp(), { wrapper });
+    await waitFor(() => expect(hook.result.current.loading).toBe(false));
+    return hook;
+  };
+
+  const unlockedWrites = () =>
+    AsyncStorage.setItem.mock.calls.filter(([key]) => key === 'unlockedAchievements').length;
+
+  it('calcula y guarda los logros al arrancar, y solo vuelve a guardar si cambian', async () => {
+    AsyncStorage.setItem.mockClear();
+    const { result } = await setupWith([subject('s1', 'Mates')]);
+    await waitFor(() => expect(unlockedWrites()).toBe(1));
+    expect(result.current.unlockedIds).toContain('first_subject');
+
+    // Cambio que NO altera los logros: no debe escribir de nuevo
+    await act(async () => {
+      await result.current.updateSubject('s1', { notes: 'apuntes' });
+    });
+    expect(unlockedWrites()).toBe(1);
+
+    // Cambio que SÍ desbloquea uno nuevo (primera nota): escribe otra vez
+    await act(async () => {
+      await result.current.updateGrade('s1', 0, '6');
+    });
+    await waitFor(() => expect(unlockedWrites()).toBe(2));
+    expect(result.current.unlockedIds).toContain('first_grade');
+  });
+
+  it('tras restaurar una copia, los logros se recalculan y se guardan', async () => {
+    const { result } = await setupWith([subject('s1', 'Mates')]);
+    await waitFor(() => expect(result.current.unlockedIds).toContain('first_subject'));
+    AsyncStorage.setItem.mockClear();
+
+    await act(async () => {
+      await result.current.restoreBackup({
+        profile: { name: 'Ana' },
+        subjects: [subject('s9', 'Física')],
+      });
+    });
+
+    await waitFor(() => expect(result.current.unlockedIds).toContain('first_subject'));
+    await waitFor(() => expect(unlockedWrites()).toBeGreaterThanOrEqual(1));
+    expect(JSON.parse(await AsyncStorage.getItem('unlockedAchievements'))).toContain(
+      'first_subject',
+    );
+  });
+});
