@@ -99,20 +99,72 @@ function BlockCompleteModal({ visible, onClose, blockLabel, activeBlock, average
     </Modal>
   );
 }
-// ─── WIDGET DE RESUMEN ────────────────────────────────────────────────────────
 
-function SummaryWidget({
-  subjects, allSubjects, activeBlock, blockAvg,
-  avgDisplay, avgScaleAnim, headerAnim,
+// ─── HEADER COLAPSABLE ────────────────────────────────────────────────────────
+
+const FULL_HEIGHT    = 168;
+const COMPACT_HEIGHT = 52;
+const THRESHOLD      = 55;
+const EXPAND_AT      = 10; // histéresis: se expande solo por debajo de este offset
+
+// Colapsa por encima de THRESHOLD y solo si, tras encoger la cabecera (el
+// ScrollView crece), todavía queda recorrido de scroll. Si no, el offset se
+// recortaría a 0 y la cabecera se expandiría de nuevo en bucle.
+const shouldCollapse = (value, wasCompact, metrics) => {
+  if (wasCompact) return value > EXPAND_AT;
+  const room = metrics.content - metrics.viewport;
+  return value > THRESHOLD && room > THRESHOLD + (FULL_HEIGHT - COMPACT_HEIGHT);
+};
+
+function CollapsibleSummaryHeader({
+  scrollY, metrics, subjects, allSubjects, activeBlock,
+  blockAvg, avgDisplay, avgScaleAnim,
   blockLabel, passGrade, weighted,
 }) {
-  const nonOptional = subjects.filter(s => !s.optional);
+  // Se monta de nuevo al cerrar la búsqueda: parte del scroll actual
+  const initialCompact = useRef(
+    shouldCollapse(scrollY.__getValue(), false, metrics.current)
+  ).current;
+  const [isCompact, setIsCompact]   = useState(initialCompact);
+  const fullOpacity    = useRef(new Animated.Value(initialCompact ? 0 : 1)).current;
+  const compactOpacity = useRef(new Animated.Value(initialCompact ? 1 : 0)).current;
+  const prevCompact    = useRef(initialCompact);
 
+  // Escuchar scrollY y cambiar estado
+  useEffect(() => {
+    const listener = scrollY.addListener(({ value }) => {
+      const shouldBeCompact = shouldCollapse(value, prevCompact.current, metrics.current);
+      if (shouldBeCompact === prevCompact.current) return;
+      prevCompact.current = shouldBeCompact;
+
+      LayoutAnimation.configureNext({
+        duration: 220,
+        create: { type: 'easeInEaseOut', property: 'opacity' },
+        update: { type: 'easeInEaseOut' },
+      });
+      setIsCompact(shouldBeCompact);
+
+      Animated.parallel([
+        Animated.timing(fullOpacity, {
+          toValue:         shouldBeCompact ? 0 : 1,
+          duration:        180,
+          useNativeDriver: true,
+        }),
+        Animated.timing(compactOpacity, {
+          toValue:         shouldBeCompact ? 1 : 0,
+          duration:        180,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    });
+    return () => scrollY.removeListener(listener);
+  }, []);
+
+  const nonOptional = subjects.filter(s => !s.optional);
   const atRisk = nonOptional.filter(s => {
     const g = calcCurrentGrade(s.parts, weighted);
     return g !== null && g < passGrade;
   });
-
   const passed = nonOptional.filter(s => {
     const g = calcCurrentGrade(s.parts, weighted);
     return g !== null && g >= passGrade;
@@ -120,88 +172,130 @@ function SummaryWidget({
 
   const prevAvg = (() => {
     if (activeBlock <= 1) return null;
-    const prevSubs = allSubjects.filter(s => s.block === activeBlock - 1 && !s.archived);
+    const prevSubs = allSubjects.filter(
+      s => s.block === activeBlock - 1 && !s.archived
+    );
     return calcBlockAverage(prevSubs, passGrade, weighted);
   })();
 
-  const diff = blockAvg !== null && prevAvg !== null
-    ? parseFloat((blockAvg - prevAvg).toFixed(2))
-    : null;
+  const diff =
+    blockAvg !== null && prevAvg !== null
+      ? parseFloat((blockAvg - prevAvg).toFixed(2))
+      : null;
 
-  const isGood = blockAvg !== null && blockAvg >= passGrade;
+  const isGood     = blockAvg !== null && blockAvg >= passGrade;
+  const gradeColor = blockAvg === null
+    ? palette.textTertiary
+    : isGood ? palette.success : palette.danger;
 
   return (
-    <Animated.View style={[swStyles.container, { opacity: headerAnim }]}>
-      {/* Fila superior: media + chips */}
-      <View style={swStyles.top}>
-        <View>
-          <Text style={swStyles.label}>MEDIA DEL BLOQUE</Text>
-          <Animated.Text style={[
-            swStyles.grade,
-            { transform: [{ scale: avgScaleAnim }] },
-            { color: blockAvg === null ? palette.textTertiary : isGood ? palette.success : palette.danger },
-          ]}>
-            {avgDisplay !== null ? avgDisplay.toFixed(2) : '—'}
-          </Animated.Text>
-        </View>
-        <View style={swStyles.chips}>
-          <View style={swStyles.chip}>
-            <Text style={swStyles.chipText}>{blockLabel.name} {activeBlock}</Text>
+    <View style={[
+      chStyles.container,
+      { height: isCompact ? COMPACT_HEIGHT : FULL_HEIGHT },
+    ]}>
+
+      {/* ── Estado expandido ── */}
+      <Animated.View
+        style={[chStyles.full, { opacity: fullOpacity }]}
+        pointerEvents={isCompact ? 'none' : 'auto'}
+      >
+        <View style={chStyles.fullTop}>
+          <View>
+            <Text style={chStyles.label}>MEDIA DEL BLOQUE</Text>
+            <Animated.Text style={[
+              chStyles.grade,
+              { color: gradeColor, transform: [{ scale: avgScaleAnim }] },
+            ]}>
+              {avgDisplay !== null ? avgDisplay.toFixed(2) : '—'}
+            </Animated.Text>
           </View>
-          {diff !== null && (
-            <View style={[swStyles.chip, {
-              backgroundColor: diff >= 0 ? palette.successDim : palette.dangerDim,
-              borderColor:     diff >= 0 ? palette.success    : palette.danger,
-            }]}>
-              <Text style={[swStyles.chipText, { color: diff >= 0 ? palette.success : palette.danger }]}>
-                {diff >= 0 ? '+' : ''}{diff}
+          <View style={chStyles.chips}>
+            <View style={chStyles.chip}>
+              <Text style={chStyles.chipText}>
+                {blockLabel.name} {activeBlock}
               </Text>
             </View>
+            {diff !== null && (
+              <View style={[chStyles.chip, {
+                backgroundColor: diff >= 0 ? palette.successDim : palette.dangerDim,
+                borderColor:     diff >= 0 ? palette.success    : palette.danger,
+              }]}>
+                <Text style={[chStyles.chipText, {
+                  color: diff >= 0 ? palette.success : palette.danger,
+                }]}>
+                  {diff >= 0 ? '+' : ''}{diff}
+                </Text>
+              </View>
+            )}
+          </View>
+        </View>
+
+        <View style={chStyles.divider} />
+
+        <View style={chStyles.stats}>
+          <View style={chStyles.stat}>
+            <Text style={chStyles.statNum}>{nonOptional.length}</Text>
+            <Text style={chStyles.statLabel}>total</Text>
+          </View>
+          <View style={chStyles.statDivider} />
+          <View style={chStyles.stat}>
+            <Text style={[chStyles.statNum, { color: palette.success }]}>
+              {passed}
+            </Text>
+            <Text style={chStyles.statLabel}>aprobadas</Text>
+          </View>
+          {atRisk.length > 0 && (
+            <>
+              <View style={chStyles.statDivider} />
+              <View style={chStyles.stat}>
+                <Text style={[chStyles.statNum, { color: palette.danger }]}>
+                  {atRisk.length}
+                </Text>
+                <Text style={[chStyles.statLabel, { color: palette.danger }]}>
+                  en riesgo
+                </Text>
+              </View>
+            </>
           )}
         </View>
-      </View>
+      </Animated.View>
 
-      {/* Separador */}
-      <View style={swStyles.divider} />
+      {/* ── Estado compacto ── */}
+      <Animated.View
+        style={[chStyles.compact, { opacity: compactOpacity }]}
+        pointerEvents={isCompact ? 'auto' : 'none'}
+      >
+        <Text style={chStyles.compactLabel}>Media del bloque</Text>
+        <View style={chStyles.compactRight}>
+          {atRisk.length > 0 && (
+            <View style={chStyles.riskDot} />
+          )}
+          <Text style={[chStyles.compactGrade, { color: gradeColor }]}>
+            {avgDisplay !== null ? avgDisplay.toFixed(2) : '—'}
+          </Text>
+        </View>
+      </Animated.View>
 
-      {/* Fila inferior: stats */}
-      <View style={swStyles.stats}>
-        <View style={swStyles.stat}>
-          <Text style={swStyles.statNum}>{nonOptional.length}</Text>
-          <Text style={swStyles.statLabel}>total</Text>
-        </View>
-        <View style={swStyles.statDivider} />
-        <View style={swStyles.stat}>
-          <Text style={[swStyles.statNum, { color: palette.success }]}>{passed}</Text>
-          <Text style={swStyles.statLabel}>aprobadas</Text>
-        </View>
-        {atRisk.length > 0 && (
-          <>
-            <View style={swStyles.statDivider} />
-            <View style={swStyles.stat}>
-              <Text style={[swStyles.statNum, { color: palette.danger }]}>{atRisk.length}</Text>
-              <Text style={[swStyles.statLabel, { color: palette.danger }]}>
-                en riesgo
-              </Text>
-            </View>
-          </>
-        )}
-      </View>
-    </Animated.View>
+    </View>
   );
 }
 
-const swStyles = StyleSheet.create({
+const chStyles = StyleSheet.create({
   container: {
     marginHorizontal: 20,
-    marginBottom: 10,
+    marginBottom: 8,
     backgroundColor: palette.surface,
     borderWidth: 0.5,
     borderColor: palette.border,
     borderRadius: 18,
+    overflow: 'hidden',
+  },
+  full: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0,
     padding: 18,
   },
-  top: {
+  fullTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
@@ -212,15 +306,15 @@ const swStyles = StyleSheet.create({
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
-    marginBottom: 4,
+    marginBottom: 6,
   },
   grade: {
-    fontSize: 38,
+    fontSize: 40,
     fontWeight: '600',
     letterSpacing: -1.5,
-    lineHeight: 42,
+    lineHeight: 44,
   },
-  chips: { alignItems: 'flex-end', gap: 6 },
+  chips:   { alignItems: 'flex-end', gap: 6, paddingTop: 4 },
   chip: {
     paddingVertical: 4,
     paddingHorizontal: 10,
@@ -229,13 +323,56 @@ const swStyles = StyleSheet.create({
     borderColor: palette.border,
     backgroundColor: palette.elevated,
   },
-  chipText: { fontSize: 12, fontWeight: '500', color: palette.textSecondary },
-  divider: { height: 0.5, backgroundColor: palette.border, marginBottom: 14 },
-  stats: { flexDirection: 'row', alignItems: 'center' },
-  stat:  { flex: 1, alignItems: 'center' },
+  chipText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: palette.textSecondary,
+  },
+  divider: {
+    height: 0.5,
+    backgroundColor: palette.border,
+    marginBottom: 14,
+  },
+  stats:       { flexDirection: 'row', alignItems: 'center' },
+  stat:        { flex: 1, alignItems: 'center' },
   statDivider: { width: 0.5, height: 28, backgroundColor: palette.border },
-  statNum:   { fontSize: 20, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.5 },
+  statNum: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.5,
+  },
   statLabel: { fontSize: 11, color: palette.textTertiary, marginTop: 2 },
+
+  compact: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0, bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 18,
+  },
+  compactLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: palette.textSecondary,
+  },
+  compactRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  compactGrade: {
+    fontSize: 22,
+    fontWeight: '600',
+    letterSpacing: -0.8,
+  },
+  riskDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: palette.danger,
+  },
 });
 // ─── COMPONENTE PRINCIPAL ────────────────────────────────────────────────────
 
@@ -266,6 +403,8 @@ export default function DashboardScreen({ navigation }) {
   const avgScaleAnim  = useRef(new Animated.Value(1)).current;
   const prevBlockAvg  = useRef(blockAvg);
   const [avgDisplay,  setAvgDisplay] = useState(blockAvg);
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollMetrics = useRef({ content: 0, viewport: 0 });
 
   useEffect(() => {
     AsyncStorage.getItem('@gradus_collapsed_blocks').then(raw => {
@@ -471,14 +610,15 @@ export default function DashboardScreen({ navigation }) {
       )}
 
       {activeSubjectsByBlock.length > 0 && !searchOpen && (
-        <SummaryWidget
+        <CollapsibleSummaryHeader
+          scrollY={scrollY}
+          metrics={scrollMetrics}
           subjects={activeSubjectsByBlock}
           allSubjects={subjects}
           activeBlock={activeBlock}
           blockAvg={blockAvg}
           avgDisplay={avgDisplay}
           avgScaleAnim={avgScaleAnim}
-          headerAnim={headerAnim}
           blockLabel={blockLabel}
           passGrade={passGrade}
           weighted={weighted}
@@ -491,10 +631,17 @@ export default function DashboardScreen({ navigation }) {
         onSelect={(id) => setActiveTag(prev => prev === id ? null : id)}
       />
 
-      <ScrollView
+      <Animated.ScrollView
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        scrollEventThrottle={16}
+        onLayout={(e) => { scrollMetrics.current.viewport = e.nativeEvent.layout.height; }}
+        onContentSizeChange={(_w, h) => { scrollMetrics.current.content = h; }}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: false }
+        )}
       >
         {!searchOpen && (
           <UpcomingExams subjects={activeSubjectsByBlock} navigation={navigation} />
@@ -540,7 +687,7 @@ export default function DashboardScreen({ navigation }) {
         </TouchableOpacity>
 
         <View style={{ height: 32 }} />
-      </ScrollView>
+      </Animated.ScrollView>
     </SafeAreaView>
   );
 }
