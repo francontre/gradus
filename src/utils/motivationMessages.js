@@ -3,39 +3,39 @@
 const messages = {
   // Nota muy alta (>= 9)
   excellent: [
-    { title: '¡Sobresaliente!',     body: 'Eso es dedicación de verdad. Sigue así.' },
-    { title: '¡Máquina!',           body: 'Una nota así no es suerte. Es trabajo.' },
-    { title: '¡Brutal!',            body: 'Ese resultado habla por sí solo.' },
-    { title: '¡Perfecto!',          body: 'Difícil hacerlo mejor. Enhorabuena.' },
+    { title: '¡Sobresaliente!', body: 'Eso es dedicación de verdad. Sigue así.' },
+    { title: '¡Máquina!', body: 'Una nota así no es suerte. Es trabajo.' },
+    { title: '¡Brutal!', body: 'Ese resultado habla por sí solo.' },
+    { title: '¡Perfecto!', body: 'Difícil hacerlo mejor. Enhorabuena.' },
   ],
 
   // Nota buena (>= 7)
   good: [
-    { title: '¡Muy bien!',          body: 'Estás en el buen camino. No pares.' },
-    { title: '¡Genial!',            body: 'Una nota para estar orgulloso.' },
-    { title: 'Vas muy bien',        body: 'Sigue con esta energía hasta el final.' },
-    { title: '¡Buen trabajo!',      body: 'Cada nota así te acerca más al objetivo.' },
+    { title: '¡Muy bien!', body: 'Estás en el buen camino. No pares.' },
+    { title: '¡Genial!', body: 'Una nota para estar orgulloso.' },
+    { title: 'Vas muy bien', body: 'Sigue con esta energía hasta el final.' },
+    { title: '¡Buen trabajo!', body: 'Cada nota así te acerca más al objetivo.' },
   ],
 
   // Objetivo alcanzado
   achieved: [
     { title: '¡Objetivo conseguido!', body: 'Lo que te propusiste, lo lograste.' },
-    { title: '¡Meta cumplida!',       body: 'Este resultado no es casualidad.' },
-    { title: '¡Lo conseguiste!',      body: 'Objetivo en el bolsillo. A por más.' },
+    { title: '¡Meta cumplida!', body: 'Este resultado no es casualidad.' },
+    { title: '¡Lo conseguiste!', body: 'Objetivo en el bolsillo. A por más.' },
   ],
 
   // Muy cerca del objetivo (diferencia <= 0.5)
   almostThere: [
-    { title: 'Casi lo tienes',      body: 'Te falta muy poco para llegar al objetivo.' },
-    { title: '¡A un paso!',         body: 'Un empujón más y lo alcanzas.' },
-    { title: 'Tan cerca...',        body: 'El objetivo está al alcance de la mano.' },
+    { title: 'Casi lo tienes', body: 'Te falta muy poco para llegar al objetivo.' },
+    { title: '¡A un paso!', body: 'Un empujón más y lo alcanzas.' },
+    { title: 'Tan cerca...', body: 'El objetivo está al alcance de la mano.' },
   ],
 
   // Primera nota de la asignatura
   firstGrade: [
-    { title: '¡Primer paso!',       body: 'Ya tienes la primera nota. A seguir sumando.' },
-    { title: '¡Comenzamos!',        body: 'El primer registro siempre es el más especial.' },
-    { title: 'En marcha',           body: 'Primera nota anotada. Vamos a por todas.' },
+    { title: '¡Primer paso!', body: 'Ya tienes la primera nota. A seguir sumando.' },
+    { title: '¡Comenzamos!', body: 'El primer registro siempre es el más especial.' },
+    { title: 'En marcha', body: 'Primera nota anotada. Vamos a por todas.' },
   ],
 };
 

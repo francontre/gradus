@@ -17,47 +17,47 @@ import { calcCurrentGrade, calcNeededGrade, getGradeColor } from '../utils/grade
 import palette from '../theme/colors';
 import BackButton from '../components/BackButton';
 
-
 export default function SimulatorScreen({ route, navigation }) {
-  const { subjectId }                           = route.params;
+  const { subjectId } = route.params;
   const { subjects, scale, maxGrade, passGrade, weighted } = useApp();
 
-  const subject = subjects.find(s => s.id === subjectId);
-  if (!subject) { navigation.goBack(); return null; }
+  const subject = subjects.find((s) => s.id === subjectId);
+  if (!subject) {
+    navigation.goBack();
+    return null;
+  }
 
   const subjectColor = subject.color || palette.accent;
 
   const [simParts, setSimParts] = useState(
-    subject.parts.map(p => ({
+    subject.parts.map((p) => ({
       ...p,
       simGrade: p.grade !== null && p.grade !== undefined ? p.grade.toString() : '',
-    }))
+    })),
   );
 
   const updateSimGrade = (index, value) => {
-    setSimParts(prev =>
-      prev.map((p, i) => i === index ? { ...p, simGrade: value } : p)
-    );
+    setSimParts((prev) => prev.map((p, i) => (i === index ? { ...p, simGrade: value } : p)));
   };
 
-  const computedParts = simParts.map(p => ({
+  const computedParts = simParts.map((p) => ({
     ...p,
     grade: p.simGrade === '' ? null : parseFloat(p.simGrade.replace(',', '.')),
   }));
 
-  const current     = calcCurrentGrade(computedParts, weighted);
-  const result      = calcNeededGrade(computedParts, subject.objective, scale, weighted);
+  const current = calcCurrentGrade(computedParts, weighted);
+  const result = calcNeededGrade(computedParts, subject.objective, scale, weighted);
   const neededColor = getGradeColor(result.needed, palette, maxGrade);
 
-  const passResult  = calcNeededGrade(computedParts, passGrade, scale, weighted);
+  const passResult = calcNeededGrade(computedParts, passGrade, scale, weighted);
   const alreadyPass = current !== null && current >= passGrade;
 
   const resetSim = () => {
     setSimParts(
-      subject.parts.map(p => ({
+      subject.parts.map((p) => ({
         ...p,
         simGrade: p.grade !== null && p.grade !== undefined ? p.grade.toString() : '',
-      }))
+      })),
     );
   };
 
@@ -112,25 +112,60 @@ export default function SimulatorScreen({ route, navigation }) {
 
               <View style={styles.resultRight}>
                 {result.achieved ? (
-                  <View style={[styles.badge, { backgroundColor: palette.successDim, borderColor: palette.success }]}>
+                  <View
+                    style={[
+                      styles.badge,
+                      { backgroundColor: palette.successDim, borderColor: palette.success },
+                    ]}
+                  >
                     <Text style={[styles.badgeText, { color: palette.success }]}>✓ Conseguido</Text>
                   </View>
                 ) : result.impossible ? (
-                  <View style={[styles.badge, { backgroundColor: palette.dangerDim, borderColor: palette.danger }]}>
-                    <Text style={[styles.badgeText, { color: palette.danger }]}>✗ Inalcanzable</Text>
+                  <View
+                    style={[
+                      styles.badge,
+                      { backgroundColor: palette.dangerDim, borderColor: palette.danger },
+                    ]}
+                  >
+                    <Text style={[styles.badgeText, { color: palette.danger }]}>
+                      ✗ Inalcanzable
+                    </Text>
                   </View>
                 ) : result.needed !== null ? (
-                  <View style={[styles.badge, { backgroundColor: `${subjectColor}15`, borderColor: subjectColor }]}>
+                  <View
+                    style={[
+                      styles.badge,
+                      { backgroundColor: `${subjectColor}15`, borderColor: subjectColor },
+                    ]}
+                  >
                     <Text style={[styles.badgeText, { color: subjectColor }]}>En curso</Text>
                   </View>
                 ) : null}
 
                 {alreadyPass ? (
-                  <View style={[styles.badge, { backgroundColor: palette.successDim, borderColor: palette.success, marginTop: 6 }]}>
+                  <View
+                    style={[
+                      styles.badge,
+                      {
+                        backgroundColor: palette.successDim,
+                        borderColor: palette.success,
+                        marginTop: 6,
+                      },
+                    ]}
+                  >
                     <Text style={[styles.badgeText, { color: palette.success }]}>✓ Aprobado</Text>
                   </View>
                 ) : passResult.needed !== null && !passResult.achieved ? (
-                  <View style={[styles.badge, { backgroundColor: palette.dangerDim, borderColor: palette.danger, marginTop: 6 }]}>
+                  <View
+                    style={[
+                      styles.badge,
+                      {
+                        backgroundColor: palette.dangerDim,
+                        borderColor: palette.danger,
+                        marginTop: 6,
+                      },
+                    ]}
+                  >
                     <Text style={[styles.badgeText, { color: palette.danger }]}>✗ Suspenso</Text>
                   </View>
                 ) : null}
@@ -208,69 +243,113 @@ export default function SimulatorScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container:    { flex: 1, backgroundColor: palette.black },
+  container: { flex: 1, backgroundColor: palette.black },
   header: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
   },
-  backBtn:      { paddingVertical: 4 },
-  backText:     { fontSize: 14, color: palette.textSecondary },
+  backBtn: { paddingVertical: 4 },
+  backText: { fontSize: 14, color: palette.textSecondary },
   resetBtn: {
-    paddingVertical: 7, paddingHorizontal: 14,
-    borderRadius: 10, borderWidth: 1, borderColor: palette.border,
+    paddingVertical: 7,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: palette.border,
   },
-  resetText:    { fontSize: 13, color: palette.textSecondary },
-  scroll:       { flex: 1, paddingHorizontal: 20 },
-  titleAccent:  { width: 40, height: 3, borderRadius: 2, marginTop: 28, marginBottom: 12 },
+  resetText: { fontSize: 13, color: palette.textSecondary },
+  scroll: { flex: 1, paddingHorizontal: 20 },
+  titleAccent: { width: 40, height: 3, borderRadius: 2, marginTop: 28, marginBottom: 12 },
   title: {
-    fontSize: 34, fontWeight: '600', color: palette.textPrimary,
-    letterSpacing: -0.8, marginBottom: 4,
+    fontSize: 34,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.8,
+    marginBottom: 4,
   },
-  subtitle:     { fontSize: 16, color: palette.textSecondary, marginBottom: 8, fontWeight: '500' },
-  hint:         { fontSize: 13, color: palette.textTertiary, lineHeight: 19, marginBottom: 24 },
+  subtitle: { fontSize: 16, color: palette.textSecondary, marginBottom: 8, fontWeight: '500' },
+  hint: { fontSize: 13, color: palette.textTertiary, lineHeight: 19, marginBottom: 24 },
   resultCard: {
-    backgroundColor: palette.surface, borderWidth: 1,
-    borderRadius: 20, padding: 22, marginBottom: 32,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderRadius: 20,
+    padding: 22,
+    marginBottom: 32,
   },
-  resultTop:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 },
-  resultLeft:   { flex: 1 },
-  resultLabel:  { fontSize: 11, letterSpacing: 1.2, color: palette.textTertiary, fontWeight: '500', marginBottom: 6 },
-  resultGrade:  { fontSize: 52, fontWeight: '600', letterSpacing: -2, lineHeight: 58 },
-  resultObj:    { fontSize: 13, color: palette.textTertiary, marginTop: 4 },
-  resultRight:  { alignItems: 'flex-end', paddingTop: 4 },
+  resultTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 18,
+  },
+  resultLeft: { flex: 1 },
+  resultLabel: {
+    fontSize: 11,
+    letterSpacing: 1.2,
+    color: palette.textTertiary,
+    fontWeight: '500',
+    marginBottom: 6,
+  },
+  resultGrade: { fontSize: 52, fontWeight: '600', letterSpacing: -2, lineHeight: 58 },
+  resultObj: { fontSize: 13, color: palette.textTertiary, marginTop: 4 },
+  resultRight: { alignItems: 'flex-end', paddingTop: 4 },
   badge: {
-    borderWidth: 1, borderRadius: 10,
-    paddingVertical: 6, paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
   },
-  badgeText:    { fontSize: 12, fontWeight: '600' },
-  separator:    { height: 1, marginBottom: 16 },
-  neededRow:    { flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
-  neededLabel:  { fontSize: 14, color: palette.textSecondary },
-  neededValue:  { fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },
-  neededText:   { fontSize: 14, fontWeight: '500', lineHeight: 20 },
-  passNeeded:   { fontSize: 13, color: palette.textTertiary, marginTop: 10, fontStyle: 'italic' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  separator: { height: 1, marginBottom: 16 },
+  neededRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
+  neededLabel: { fontSize: 14, color: palette.textSecondary },
+  neededValue: { fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },
+  neededText: { fontSize: 14, fontWeight: '500', lineHeight: 20 },
+  passNeeded: { fontSize: 13, color: palette.textTertiary, marginTop: 10, fontStyle: 'italic' },
   sectionLabel: {
-    fontSize: 11, fontWeight: '500', letterSpacing: 1.2,
-    color: palette.textTertiary, marginBottom: 12,
+    fontSize: 11,
+    fontWeight: '500',
+    letterSpacing: 1.2,
+    color: palette.textTertiary,
+    marginBottom: 12,
   },
   simRow: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border,
-    borderRadius: 14, padding: 16, marginBottom: 10, gap: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.border,
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 10,
+    gap: 12,
   },
-  simInfo:      { flex: 1 },
-  simNameRow:   { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
-  simName:      { fontSize: 15, fontWeight: '500', color: palette.textPrimary },
+  simInfo: { flex: 1 },
+  simNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
+  simName: { fontSize: 15, fontWeight: '500', color: palette.textPrimary },
   realBadge: {
-    backgroundColor: palette.accentDim, borderRadius: 4,
-    paddingVertical: 1, paddingHorizontal: 6,
+    backgroundColor: palette.accentDim,
+    borderRadius: 4,
+    paddingVertical: 1,
+    paddingHorizontal: 6,
   },
   realBadgeText: { fontSize: 10, fontWeight: '600', color: palette.accent },
-  simWeight:    { fontSize: 12, color: palette.textTertiary },
+  simWeight: { fontSize: 12, color: palette.textTertiary },
   simInput: {
-    fontSize: 20, fontWeight: '600', color: palette.textPrimary,
-    minWidth: 70, textAlign: 'center', backgroundColor: palette.elevated,
-    borderRadius: 10, paddingVertical: 10, paddingHorizontal: 14,
-    borderWidth: 1, borderColor: palette.border,
+    fontSize: 20,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    minWidth: 70,
+    textAlign: 'center',
+    backgroundColor: palette.elevated,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: palette.border,
   },
 });

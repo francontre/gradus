@@ -1,7 +1,7 @@
 // src/utils/gradeCalc.js
 
-export const getMaxGrade = (scale) => scale === '100' ? 100 : 10;
-export const passThreshold = (scale = '10') => scale === '100' ? 50 : 5;
+export const getMaxGrade = (scale) => (scale === '100' ? 100 : 10);
+export const passThreshold = (scale = '10') => (scale === '100' ? 50 : 5);
 
 /**
  * Calcula la nota actual según el modo de evaluación.
@@ -15,14 +15,12 @@ export const passThreshold = (scale = '10') => scale === '100' ? 50 : 5;
  *   Refleja tu nota media actual, independientemente del peso.
  */
 export const calcCurrentGrade = (parts, weighted = false) => {
-  const graded = parts.filter(p => p.grade !== null && p.grade !== undefined);
+  const graded = parts.filter((p) => p.grade !== null && p.grade !== undefined);
   if (graded.length === 0) return null;
 
   if (weighted) {
     // Suma de contribuciones ponderadas
-    const contribution = graded.reduce(
-      (sum, p) => sum + (p.grade * (p.weight / 100)), 0
-    );
+    const contribution = graded.reduce((sum, p) => sum + p.grade * (p.weight / 100), 0);
     return parseFloat(contribution.toFixed(2));
   } else {
     // Promedio simple
@@ -40,54 +38,51 @@ export const calcCurrentGrade = (parts, weighted = false) => {
  */
 export const calcNeededGrade = (parts, objective, scale = '10', weighted = false) => {
   const maxGrade = getMaxGrade(scale);
-  const graded   = parts.filter(p => p.grade !== null && p.grade !== undefined);
-  const pending  = parts.filter(p => p.grade === null || p.grade === undefined);
+  const graded = parts.filter((p) => p.grade !== null && p.grade !== undefined);
+  const pending = parts.filter((p) => p.grade === null || p.grade === undefined);
 
   if (weighted) {
     // ── Modo ponderado ──────────────────────────────────────────
-    const currentContribution = graded.reduce(
-      (sum, p) => sum + (p.grade * (p.weight / 100)), 0
-    );
+    const currentContribution = graded.reduce((sum, p) => sum + p.grade * (p.weight / 100), 0);
     const remainingWeight = pending.reduce((sum, p) => sum + p.weight, 0);
 
     if (remainingWeight === 0) {
       return {
-        needed:              null,
-        achieved:            currentContribution >= objective,
-        impossible:          currentContribution < objective,
+        needed: null,
+        achieved: currentContribution >= objective,
+        impossible: currentContribution < objective,
         currentContribution: parseFloat(currentContribution.toFixed(2)),
-        remainingWeight:     0,
-        weighted:            true,
+        remainingWeight: 0,
+        weighted: true,
       };
     }
 
     const needed = (objective - currentContribution) / (remainingWeight / 100);
 
     return {
-      needed:              parseFloat(needed.toFixed(2)),
-      achieved:            needed <= 0,
-      impossible:          needed > maxGrade,
+      needed: parseFloat(needed.toFixed(2)),
+      achieved: needed <= 0,
+      impossible: needed > maxGrade,
       currentContribution: parseFloat(currentContribution.toFixed(2)),
-      remainingWeight:     parseFloat(remainingWeight.toFixed(2)),
-      weighted:            true,
+      remainingWeight: parseFloat(remainingWeight.toFixed(2)),
+      weighted: true,
     };
-
   } else {
     // ── Modo promedio simple ────────────────────────────────────
-    const totalParts   = parts.length;
-    const gradedCount  = graded.length;
+    const totalParts = parts.length;
+    const gradedCount = graded.length;
     const pendingCount = pending.length;
-    const currentSum   = graded.reduce((sum, p) => sum + p.grade, 0);
+    const currentSum = graded.reduce((sum, p) => sum + p.grade, 0);
 
     if (pendingCount === 0) {
       const currentAvg = gradedCount > 0 ? currentSum / gradedCount : 0;
       return {
-        needed:          null,
-        achieved:        currentAvg >= objective,
-        impossible:      currentAvg < objective,
-        currentSum:      parseFloat(currentSum.toFixed(2)),
-        pendingCount:    0,
-        weighted:        false,
+        needed: null,
+        achieved: currentAvg >= objective,
+        impossible: currentAvg < objective,
+        currentSum: parseFloat(currentSum.toFixed(2)),
+        pendingCount: 0,
+        weighted: false,
       };
     }
 
@@ -96,12 +91,12 @@ export const calcNeededGrade = (parts, objective, scale = '10', weighted = false
     const needed = (objective * totalParts - currentSum) / pendingCount;
 
     return {
-      needed:       parseFloat(needed.toFixed(2)),
-      achieved:     needed <= 0,
-      impossible:   needed > maxGrade,
-      currentSum:   parseFloat(currentSum.toFixed(2)),
+      needed: parseFloat(needed.toFixed(2)),
+      achieved: needed <= 0,
+      impossible: needed > maxGrade,
+      currentSum: parseFloat(currentSum.toFixed(2)),
       pendingCount,
-      weighted:     false,
+      weighted: false,
     };
   }
 };
@@ -121,10 +116,10 @@ export const calcProgress = (parts, objective, weighted = false) => {
 };
 
 export const getGradeColor = (needed, palette, maxGrade = 10) => {
-  if (needed === null)           return palette.success;
-  if (needed <= 0)               return palette.success;
-  if (needed > maxGrade)         return palette.danger;
-  if (needed <= maxGrade * 0.5)  return palette.success;
+  if (needed === null) return palette.success;
+  if (needed <= 0) return palette.success;
+  if (needed > maxGrade) return palette.danger;
+  if (needed <= maxGrade * 0.5) return palette.success;
   if (needed <= maxGrade * 0.75) return palette.warning;
   return palette.textPrimary;
 };

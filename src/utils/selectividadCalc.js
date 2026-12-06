@@ -22,7 +22,7 @@
  * @param {Array} exams - Array de notas (null si no introducida)
  */
 export const calcFaseGeneralMedia = (exams) => {
-  const graded = exams.filter(e => e !== null && e !== undefined && e !== '');
+  const graded = exams.filter((e) => e !== null && e !== undefined && e !== '');
   if (graded.length === 0) return null;
   const sum = graded.reduce((s, e) => s + parseFloat(e), 0);
   return parseFloat((sum / graded.length).toFixed(4));
@@ -48,7 +48,7 @@ export const calcNotaAdmision = (notaAcceso, faseEsp) => {
   if (notaAcceso === null) return null;
   const bonus = faseEsp.reduce((sum, m) => {
     if (m.grade === null || m.grade === undefined || m.grade === '') return sum;
-    return sum + (parseFloat(m.alpha) * parseFloat(m.grade));
+    return sum + parseFloat(m.alpha) * parseFloat(m.grade);
   }, 0);
   const result = notaAcceso + bonus;
   return parseFloat(Math.min(result, 14).toFixed(4));
@@ -62,8 +62,8 @@ export const minFaseGeneralToPass = (nmb) => {
   if (nmb === null) return null;
   // 5 = 0.6 × nmb + 0.4 × x  →  x = (5 - 0.6×nmb) / 0.4
   const needed = (5 - 0.6 * nmb) / 0.4;
-  if (needed <= 0)  return 0;
-  if (needed > 10)  return null; // imposible
+  if (needed <= 0) return 0;
+  if (needed > 10) return null; // imposible
   return parseFloat(needed.toFixed(2));
 };
 
@@ -75,8 +75,8 @@ export const minFaseGeneralToPass = (nmb) => {
 export const minFaseGeneralForObjective = (nmb, objetivo) => {
   if (nmb === null) return null;
   const needed = (objetivo - 0.6 * nmb) / 0.4;
-  if (needed <= 0)  return 0;
-  if (needed > 10)  return null;
+  if (needed <= 0) return 0;
+  if (needed > 10) return null;
   return parseFloat(needed.toFixed(2));
 };
 

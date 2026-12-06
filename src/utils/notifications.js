@@ -22,8 +22,20 @@ export const cancelAllNotifications = async () => {};
 export const formatExamDate = (isoDate) => {
   if (!isoDate) return '';
   const [year, month, day] = isoDate.split('-').map(Number);
-  const months = ['ene','feb','mar','abr','may','jun',
-                  'jul','ago','sep','oct','nov','dic'];
+  const months = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
   return `${day} ${months[month - 1]} ${year}`;
 };
 

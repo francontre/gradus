@@ -10,14 +10,27 @@ const BACKUP_VERSION = '1.0';
 
 export const exportBackup = async (profile, subjects) => {
   try {
-    const backup = { version: BACKUP_VERSION, exportedAt: new Date().toISOString(), profile, subjects };
-    const json   = JSON.stringify(backup, null, 2);
-    const file   = new File(Paths.cache, `gradus_backup_${new Date().toISOString().split('T')[0]}.json`);
+    const backup = {
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      profile,
+      subjects,
+    };
+    const json = JSON.stringify(backup, null, 2);
+    const file = new File(
+      Paths.cache,
+      `gradus_backup_${new Date().toISOString().split('T')[0]}.json`,
+    );
     if (file.exists) await file.delete();
-    await file.create(); await file.write(json);
+    await file.create();
+    await file.write(json);
     const canShare = await Sharing.isAvailableAsync();
     if (!canShare) throw new Error('Compartir no disponible.');
-    await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Guardar backup de Gradus', UTI: 'public.json' });
+    await Sharing.shareAsync(file.uri, {
+      mimeType: 'application/json',
+      dialogTitle: 'Guardar backup de Gradus',
+      UTI: 'public.json',
+    });
     return { success: true };
   } catch (e) {
     return { success: false, error: e.message };
@@ -26,10 +39,13 @@ export const exportBackup = async (profile, subjects) => {
 
 export const importBackup = async () => {
   try {
-    const result = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
+    const result = await DocumentPicker.getDocumentAsync({
+      type: '*/*',
+      copyToCacheDirectory: true,
+    });
     if (result.canceled) return { success: false, canceled: true };
     const content = await (await fetch(result.assets[0].uri)).text();
-    const backup  = JSON.parse(content);
+    const backup = JSON.parse(content);
     if (!backup.profile || !backup.subjects) throw new Error('Archivo no valido de Gradus.');
     return { success: true, data: backup };
   } catch (e) {
@@ -40,35 +56,43 @@ export const importBackup = async () => {
 
 export const exportPDF = async (profile, subjects, passGrade = 5) => {
   try {
-    const allActive  = subjects.filter(s => !s.archived);
-    const dateStr    = new Date().toLocaleDateString('es-ES', {
-      day: 'numeric', month: 'long', year: 'numeric',
+    const allActive = subjects.filter((s) => !s.archived);
+    const dateStr = new Date().toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
     });
 
     // ── Calcular datos por asignatura ──
-    const subjectRows = allActive.map(s => {
-      const gradedParts = s.parts.filter(p => p.grade !== null);
+    const subjectRows = allActive.map((s) => {
+      const gradedParts = s.parts.filter((p) => p.grade !== null);
       const totalWeight = gradedParts.reduce((acc, p) => acc + p.weight, 0);
-      const grade = gradedParts.length > 0 && totalWeight > 0
-        ? gradedParts.reduce((acc, p) => acc + p.grade * (p.weight / 100), 0) / (totalWeight / 100)
-        : null;
-      const passed  = grade !== null && grade >= passGrade;
-      const color   = grade === null ? '#555' : passed ? '#4ADE80' : '#F87171';
-      const pct     = grade !== null ? Math.min((grade / 10) * 100, 100) : 0;
+      const grade =
+        gradedParts.length > 0 && totalWeight > 0
+          ? gradedParts.reduce((acc, p) => acc + p.grade * (p.weight / 100), 0) /
+            (totalWeight / 100)
+          : null;
+      const passed = grade !== null && grade >= passGrade;
+      const color = grade === null ? '#555' : passed ? '#4ADE80' : '#F87171';
+      const pct = grade !== null ? Math.min((grade / 10) * 100, 100) : 0;
       const subColor = s.color || '#C8C6F0';
 
-      const partsHTML = s.parts.map(p => `
+      const partsHTML = s.parts
+        .map(
+          (p) => `
         <div style="display:flex;justify-content:space-between;align-items:center;
                     padding:5px 0;border-bottom:1px solid #1E1E24;">
           <span style="font-size:11px;color:#888">${p.name} · ${p.weight}%</span>
           <span style="font-size:12px;font-weight:600;color:${
             p.grade !== null ? (p.grade >= passGrade ? '#4ADE80' : '#F87171') : '#555'
           }">${p.grade !== null ? p.grade : '—'}</span>
-        </div>`).join('');
+        </div>`,
+        )
+        .join('');
 
       // Barra de progreso inline SVG
-      const barW   = 200;
-      const fillW  = (pct / 100) * barW;
+      const barW = 200;
+      const fillW = (pct / 100) * barW;
       const barSVG = `<svg width="${barW}" height="4" style="border-radius:2px;overflow:hidden">
         <rect width="${barW}" height="4" fill="#1E1E24" rx="2"/>
         <rect width="${fillW}" height="4" fill="${color}" rx="2"/>
@@ -100,60 +124,73 @@ export const exportPDF = async (profile, subjects, passGrade = 5) => {
     });
 
     // ── Resumen global ──
-    const graded     = allActive.filter(s => {
-      const gp = s.parts.filter(p => p.grade !== null);
+    const graded = allActive.filter((s) => {
+      const gp = s.parts.filter((p) => p.grade !== null);
       return gp.length > 0;
     });
-    const totalAvg   = graded.length > 0
-      ? graded.reduce((acc, s) => {
-          const gp = s.parts.filter(p => p.grade !== null);
-          const tw = gp.reduce((a, p) => a + p.weight, 0);
-          const g  = tw > 0 ? gp.reduce((a, p) => a + p.grade * (p.weight / 100), 0) / (tw / 100) : 0;
-          return acc + g;
-        }, 0) / graded.length
-      : null;
-    const passed     = allActive.filter(s => {
-      const gp = s.parts.filter(p => p.grade !== null);
+    const totalAvg =
+      graded.length > 0
+        ? graded.reduce((acc, s) => {
+            const gp = s.parts.filter((p) => p.grade !== null);
+            const tw = gp.reduce((a, p) => a + p.weight, 0);
+            const g =
+              tw > 0 ? gp.reduce((a, p) => a + p.grade * (p.weight / 100), 0) / (tw / 100) : 0;
+            return acc + g;
+          }, 0) / graded.length
+        : null;
+    const passed = allActive.filter((s) => {
+      const gp = s.parts.filter((p) => p.grade !== null);
       const tw = gp.reduce((a, p) => a + p.weight, 0);
-      const g  = tw > 0 ? gp.reduce((a, p) => a + p.grade * (p.weight / 100), 0) / (tw / 100) : null;
+      const g = tw > 0 ? gp.reduce((a, p) => a + p.grade * (p.weight / 100), 0) / (tw / 100) : null;
       return g !== null && g >= passGrade;
     }).length;
-    const avgColor   = totalAvg !== null ? (totalAvg >= passGrade ? '#4ADE80' : '#F87171') : '#555';
+    const avgColor = totalAvg !== null ? (totalAvg >= passGrade ? '#4ADE80' : '#F87171') : '#555';
 
     // ── Gráfica de barras SVG por bloque ──
-    const blocks     = [...new Set(allActive.map(s => s.block))].sort();
-    const blockBars  = blocks.map(b => {
-      const bSubs  = allActive.filter(s => s.block === b && !s.optional);
+    const blocks = [...new Set(allActive.map((s) => s.block))].sort();
+    const blockBars = blocks.map((b) => {
+      const bSubs = allActive.filter((s) => s.block === b && !s.optional);
       const bGrade = bSubs.reduce((acc, s) => {
-        const gp = s.parts.filter(p => p.grade !== null);
+        const gp = s.parts.filter((p) => p.grade !== null);
         const tw = gp.reduce((a, p) => a + p.weight, 0);
-        const g  = tw > 0 ? gp.reduce((a, p) => a + p.grade * (p.weight / 100), 0) / (tw / 100) : null;
+        const g =
+          tw > 0 ? gp.reduce((a, p) => a + p.grade * (p.weight / 100), 0) / (tw / 100) : null;
         return g !== null ? [...acc, g] : acc;
       }, []);
       const avg = bGrade.length > 0 ? bGrade.reduce((a, g) => a + g, 0) / bGrade.length : null;
       return { block: b, avg };
     });
 
-    const barH   = 80;
-    const barW2  = 40;
-    const gap    = 20;
-    const svgW   = blocks.length * (barW2 + gap) + gap;
-    const blockBarsHTML = blockBars.map((bb, i) => {
-      const h     = bb.avg !== null ? Math.max((bb.avg / 10) * barH, 4) : 4;
-      const x     = gap + i * (barW2 + gap);
-      const y     = barH - h;
-      const col   = bb.avg !== null ? (bb.avg >= passGrade ? '#4ADE80' : '#F87171') : '#222';
-      const label = profile?.blocks === 'semestres' ? `S${bb.block}`
-                  : profile?.blocks === 'cuatrimestres' ? `C${bb.block}`
-                  : profile?.blocks === 'anual' ? 'Curso'
-                  : `T${bb.block}`;
-      return `
+    const barH = 80;
+    const barW2 = 40;
+    const gap = 20;
+    const svgW = blocks.length * (barW2 + gap) + gap;
+    const blockBarsHTML = blockBars
+      .map((bb, i) => {
+        const h = bb.avg !== null ? Math.max((bb.avg / 10) * barH, 4) : 4;
+        const x = gap + i * (barW2 + gap);
+        const y = barH - h;
+        const col = bb.avg !== null ? (bb.avg >= passGrade ? '#4ADE80' : '#F87171') : '#222';
+        const label =
+          profile?.blocks === 'semestres'
+            ? `S${bb.block}`
+            : profile?.blocks === 'cuatrimestres'
+              ? `C${bb.block}`
+              : profile?.blocks === 'anual'
+                ? 'Curso'
+                : `T${bb.block}`;
+        return `
         <rect x="${x}" y="${y}" width="${barW2}" height="${h}" fill="${col}" rx="4"/>
         <text x="${x + barW2 / 2}" y="${barH + 14}" text-anchor="middle"
               font-size="10" fill="#555">${label}</text>
-        ${bb.avg !== null ? `<text x="${x + barW2 / 2}" y="${y - 5}" text-anchor="middle"
-              font-size="9" fill="${col}">${bb.avg.toFixed(1)}</text>` : ''}`;
-    }).join('');
+        ${
+          bb.avg !== null
+            ? `<text x="${x + barW2 / 2}" y="${y - 5}" text-anchor="middle"
+              font-size="9" fill="${col}">${bb.avg.toFixed(1)}</text>`
+            : ''
+        }`;
+      })
+      .join('');
 
     // ── HTML completo ──
     const html = `<!DOCTYPE html>
@@ -216,14 +253,18 @@ export const exportPDF = async (profile, subjects, passGrade = 5) => {
     </div>
   </div>
 
-  ${blocks.length > 1 ? `
+  ${
+    blocks.length > 1
+      ? `
   <!-- Gráfica por bloque -->
   <div style="background:#111115;border-radius:14px;padding:18px;margin-bottom:24px;">
     <div style="font-size:10px;letter-spacing:1.5px;color:#444;margin-bottom:14px">EVOLUCIÓN POR BLOQUE</div>
     <svg width="${svgW}" height="${barH + 24}" style="overflow:visible">
       ${blockBarsHTML}
     </svg>
-  </div>` : ''}
+  </div>`
+      : ''
+  }
 
   <!-- Asignaturas -->
   <div style="font-size:10px;letter-spacing:1.5px;color:#444;margin-bottom:12px;font-weight:600">
@@ -261,34 +302,50 @@ export const exportPDF = async (profile, subjects, passGrade = 5) => {
 
 export const shareBlockSummary = async (profile, subjects, activeBlock, blockLabel) => {
   try {
-    const blockSubjects = subjects.filter(s => s.block === activeBlock && !s.archived);
+    const blockSubjects = subjects.filter((s) => s.block === activeBlock && !s.archived);
     if (blockSubjects.length === 0) throw new Error('No hay asignaturas en este bloque.');
 
-    let totalGraded = 0, totalSum = 0;
+    let totalGraded = 0,
+      totalSum = 0;
 
-    const rows = blockSubjects.map(subject => {
-      const gradedParts  = subject.parts.filter(p => p.grade !== null);
-      const totalWeight  = gradedParts.reduce((s, p) => s + p.weight, 0);
-      const currentGrade = gradedParts.length > 0 && totalWeight > 0
-        ? gradedParts.reduce((s, p) => s + p.grade * (p.weight / 100), 0) / (totalWeight / 100)
-        : null;
+    const rows = blockSubjects
+      .map((subject) => {
+        const gradedParts = subject.parts.filter((p) => p.grade !== null);
+        const totalWeight = gradedParts.reduce((s, p) => s + p.weight, 0);
+        const currentGrade =
+          gradedParts.length > 0 && totalWeight > 0
+            ? gradedParts.reduce((s, p) => s + p.grade * (p.weight / 100), 0) / (totalWeight / 100)
+            : null;
 
-      const gradeStr = currentGrade !== null ? currentGrade.toFixed(2) : '—';
-      const passed   = currentGrade !== null && currentGrade >= 5;
-      const objOk    = currentGrade !== null && currentGrade >= subject.objective;
-      const color    = currentGrade === null ? '#888' : passed ? '#4ADE80' : '#F87171';
-      const status   = currentGrade === null ? '' : objOk ? 'OBJ' : passed ? 'APR' : 'SUS';
-      const statusBg = status === 'OBJ' ? '#1D9E75' : status === 'APR' ? '#166534' : status === 'SUS' ? '#7f1d1d' : 'transparent';
+        const gradeStr = currentGrade !== null ? currentGrade.toFixed(2) : '—';
+        const passed = currentGrade !== null && currentGrade >= 5;
+        const objOk = currentGrade !== null && currentGrade >= subject.objective;
+        const color = currentGrade === null ? '#888' : passed ? '#4ADE80' : '#F87171';
+        const status = currentGrade === null ? '' : objOk ? 'OBJ' : passed ? 'APR' : 'SUS';
+        const statusBg =
+          status === 'OBJ'
+            ? '#1D9E75'
+            : status === 'APR'
+              ? '#166534'
+              : status === 'SUS'
+                ? '#7f1d1d'
+                : 'transparent';
 
-      if (currentGrade !== null) { totalGraded++; totalSum += currentGrade; }
+        if (currentGrade !== null) {
+          totalGraded++;
+          totalSum += currentGrade;
+        }
 
-      const partsHtml = gradedParts.map(p =>
-        `<tr><td style="padding:6px 12px;color:#888;font-size:12px">${p.name}</td><td style="padding:6px 12px;color:#ccc;text-align:right;font-size:12px">${p.grade}</td><td style="padding:6px 12px;color:#666;text-align:right;font-size:12px">${p.weight}%</td></tr>`
-      ).join('');
+        const partsHtml = gradedParts
+          .map(
+            (p) =>
+              `<tr><td style="padding:6px 12px;color:#888;font-size:12px">${p.name}</td><td style="padding:6px 12px;color:#ccc;text-align:right;font-size:12px">${p.grade}</td><td style="padding:6px 12px;color:#666;text-align:right;font-size:12px">${p.weight}%</td></tr>`,
+          )
+          .join('');
 
-      const subjectColor = subject.color || '#C8C6F0';
+        const subjectColor = subject.color || '#C8C6F0';
 
-      return `
+        return `
         <div style="background:#161618;border-radius:12px;padding:16px;margin-bottom:12px;border-left:3px solid ${subjectColor}">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <span style="font-size:16px;font-weight:600;color:#EFEFE9">${subject.name}</span>
@@ -298,16 +355,25 @@ export const shareBlockSummary = async (profile, subjects, activeBlock, blockLab
             </div>
           </div>
           <div style="font-size:11px;color:#555;margin-bottom:8px">Objetivo: ${subject.objective}</div>
-          ${gradedParts.length > 0 ? `
+          ${
+            gradedParts.length > 0
+              ? `
             <table style="width:100%;border-collapse:collapse;border-top:1px solid #222">
               ${partsHtml}
-            </table>` : '<div style="font-size:12px;color:#555;margin-top:4px">Sin notas</div>'}
+            </table>`
+              : '<div style="font-size:12px;color:#555;margin-top:4px">Sin notas</div>'
+          }
         </div>`;
-    }).join('');
+      })
+      .join('');
 
-    const avg      = totalGraded > 0 ? (totalSum / totalGraded).toFixed(2) : '—';
-    const avgColor = totalGraded > 0 && (totalSum / totalGraded) >= 5 ? '#4ADE80' : '#F87171';
-    const dateStr  = new Date().toLocaleDateString('es-ES', { day:'numeric', month:'long', year:'numeric' });
+    const avg = totalGraded > 0 ? (totalSum / totalGraded).toFixed(2) : '—';
+    const avgColor = totalGraded > 0 && totalSum / totalGraded >= 5 ? '#4ADE80' : '#F87171';
+    const dateStr = new Date().toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
 
     const html = `<!DOCTYPE html>
 <html lang="es">
@@ -360,7 +426,11 @@ export const shareBlockSummary = async (profile, subjects, activeBlock, blockLab
     const canShare = await Sharing.isAvailableAsync();
     if (!canShare) throw new Error('Compartir no disponible.');
 
-    await Sharing.shareAsync(file.uri, { mimeType: 'text/html', dialogTitle: 'Compartir informe de notas', UTI: 'public.html' });
+    await Sharing.shareAsync(file.uri, {
+      mimeType: 'text/html',
+      dialogTitle: 'Compartir informe de notas',
+      UTI: 'public.html',
+    });
     return { success: true };
   } catch (e) {
     return { success: false, error: e.message };
@@ -375,13 +445,14 @@ export const shareBlockSummary = async (profile, subjects, activeBlock, blockLab
  */
 export const exportCSVTemplate = async () => {
   try {
-    const header = 'nombre,objetivo,bloque,color,parte1_nombre,parte1_peso,parte2_nombre,parte2_peso,parte3_nombre,parte3_peso';
-    const rows   = [
+    const header =
+      'nombre,objetivo,bloque,color,parte1_nombre,parte1_peso,parte2_nombre,parte2_peso,parte3_nombre,parte3_peso';
+    const rows = [
       'Matematicas,7,1,#4ADE80,Examen,60,Trabajo,40,,',
       'Historia,6,1,#F59E0B,Examen,70,Apuntes,30,,',
       'Ingles,8,1,#38BDF8,Oral,40,Escrito,60,,',
     ];
-    const csv  = [header, ...rows].join('\n');
+    const csv = [header, ...rows].join('\n');
     const file = new File(Paths.cache, 'gradus_plantilla.csv');
     if (file.exists) await file.delete();
     await file.create();
@@ -411,41 +482,54 @@ export const parseCSV = async () => {
     });
     if (result.canceled) return { success: false, canceled: true };
 
-    const raw  = await (await fetch(result.assets[0].uri)).text();
+    const raw = await (await fetch(result.assets[0].uri)).text();
     const lines = raw
       .split('\n')
-      .map(l => l.trim())
-      .filter(l => l.length > 0);
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0);
 
     if (lines.length < 2) throw new Error('El archivo está vacío o solo tiene cabecera.');
 
     // Saltar cabecera
     const dataLines = lines.slice(1);
-    const subjects  = [];
+    const subjects = [];
 
     const COLORS_FALLBACK = [
-      '#C8C6F0','#4ADE80','#F87171','#F59E0B',
-      '#38BDF8','#F472B6','#A78BFA','#34D399',
+      '#C8C6F0',
+      '#4ADE80',
+      '#F87171',
+      '#F59E0B',
+      '#38BDF8',
+      '#F472B6',
+      '#A78BFA',
+      '#34D399',
     ];
 
     dataLines.forEach((line, i) => {
-      const sep  = line.includes(';') ? ';' : ',';
-      const cols = line.split(sep).map(c => c.trim());
+      const sep = line.includes(';') ? ';' : ',';
+      const cols = line.split(sep).map((c) => c.trim());
       const [nombre, objetivo, bloque, color, ...partCols] = cols;
 
       // Validaciones básicas
       if (!nombre) return;
-      const objVal   = parseFloat(objetivo);
+      const objVal = parseFloat(objetivo);
       const blockVal = parseInt(bloque, 10);
       if (isNaN(objVal) || isNaN(blockVal)) return;
 
       // Parsear partes en pares [nombre, peso]
       const parts = [];
       for (let j = 0; j < partCols.length - 1; j += 2) {
-        const pName   = partCols[j];
+        const pName = partCols[j];
         const pWeight = parseFloat(partCols[j + 1]);
         if (pName && !isNaN(pWeight) && pWeight > 0) {
-          parts.push({ name: pName, weight: pWeight, grade: null, comment: '', examDate: null, notifId: null });
+          parts.push({
+            name: pName,
+            weight: pWeight,
+            grade: null,
+            comment: '',
+            examDate: null,
+            notifId: null,
+          });
         }
       }
 
@@ -454,30 +538,31 @@ export const parseCSV = async () => {
       // Normalizar peso si no suma 100
       const totalW = parts.reduce((s, p) => s + p.weight, 0);
       if (Math.abs(totalW - 100) > 1) {
-        parts.forEach(p => { p.weight = parseFloat(((p.weight / totalW) * 100).toFixed(2)); });
+        parts.forEach((p) => {
+          p.weight = parseFloat(((p.weight / totalW) * 100).toFixed(2));
+        });
       }
 
       subjects.push({
-        id:            `csv_${Date.now()}_${i}`,
-        groupId:       null,
-        createdAt:     new Date().toISOString(),
-        archived:      false,
-        optional:      false,
-        tags:          [],
-        notes:         '',
+        id: `csv_${Date.now()}_${i}`,
+        groupId: null,
+        createdAt: new Date().toISOString(),
+        archived: false,
+        optional: false,
+        tags: [],
+        notes: '',
         convocatorias: [],
-        status:        'active',
-        name:          nombre,
-        objective:     objVal,
-        block:         blockVal,
-        color:         color || COLORS_FALLBACK[i % COLORS_FALLBACK.length],
+        status: 'active',
+        name: nombre,
+        objective: objVal,
+        block: blockVal,
+        color: color || COLORS_FALLBACK[i % COLORS_FALLBACK.length],
         parts,
       });
     });
 
     if (subjects.length === 0) throw new Error('No se encontraron asignaturas válidas en el CSV.');
     return { success: true, subjects };
-
   } catch (e) {
     return { success: false, error: e.message };
   }
@@ -487,14 +572,29 @@ export const parseCSV = async () => {
 export const formatExamDate = (isoDate) => {
   if (!isoDate) return '';
   const [year, month, day] = isoDate.split('-').map(Number);
-  const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const months = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
   return `${day} ${months[month - 1]} ${year}`;
 };
 
 export const daysUntil = (isoDate) => {
   if (!isoDate) return null;
   const [year, month, day] = isoDate.split('-').map(Number);
-  const today = new Date(); today.setHours(0,0,0,0);
-  const exam  = new Date(year, month - 1, day); exam.setHours(0,0,0,0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const exam = new Date(year, month - 1, day);
+  exam.setHours(0, 0, 0, 0);
   return Math.round((exam - today) / 86400000);
 };

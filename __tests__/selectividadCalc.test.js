@@ -12,19 +12,19 @@ import {
 // ─── calcFaseGeneralMedia ─────────────────────────────────────────────────────
 
 describe('calcFaseGeneralMedia', () => {
-  test('sin notas → null',               () => expect(calcFaseGeneralMedia([null, null, null, null])).toBeNull());
-  test('una nota → esa nota',            () => expect(calcFaseGeneralMedia([8, null, null, null])).toBe(8));
-  test('cuatro notas → media correcta',  () => expect(calcFaseGeneralMedia([6, 7, 8, 9])).toBe(7.5));
-  test('notas con decimales',            () => expect(calcFaseGeneralMedia([5.5, 6.5])).toBe(6));
-  test('ignora strings vacíos',          () => expect(calcFaseGeneralMedia([8, '', null])).toBe(8));
+  test('sin notas → null', () => expect(calcFaseGeneralMedia([null, null, null, null])).toBeNull());
+  test('una nota → esa nota', () => expect(calcFaseGeneralMedia([8, null, null, null])).toBe(8));
+  test('cuatro notas → media correcta', () => expect(calcFaseGeneralMedia([6, 7, 8, 9])).toBe(7.5));
+  test('notas con decimales', () => expect(calcFaseGeneralMedia([5.5, 6.5])).toBe(6));
+  test('ignora strings vacíos', () => expect(calcFaseGeneralMedia([8, '', null])).toBe(8));
 });
 
 // ─── calcNotaAcceso ───────────────────────────────────────────────────────────
 
 describe('calcNotaAcceso', () => {
-  test('nmb null → null',           () => expect(calcNotaAcceso(null, 7)).toBeNull());
-  test('faseGeneral null → null',   () => expect(calcNotaAcceso(8, null)).toBeNull());
-  test('fórmula correcta',          () => {
+  test('nmb null → null', () => expect(calcNotaAcceso(null, 7)).toBeNull());
+  test('faseGeneral null → null', () => expect(calcNotaAcceso(8, null)).toBeNull());
+  test('fórmula correcta', () => {
     // 0.6×8 + 0.4×7 = 4.8 + 2.8 = 7.6
     expect(calcNotaAcceso(8, 7)).toBe(7.6);
   });
@@ -56,17 +56,21 @@ describe('calcNotaAdmision', () => {
 
   test('con dos materias', () => {
     // 7.5 + 0.2×9 + 0.1×8 = 7.5 + 1.8 + 0.8 = 10.1
-    expect(calcNotaAdmision(7.5, [
-      { grade: 9, alpha: 0.2 },
-      { grade: 8, alpha: 0.1 },
-    ])).toBe(10.1);
+    expect(
+      calcNotaAdmision(7.5, [
+        { grade: 9, alpha: 0.2 },
+        { grade: 8, alpha: 0.1 },
+      ]),
+    ).toBe(10.1);
   });
 
   test('máximo capped a 14', () => {
-    expect(calcNotaAdmision(10, [
-      { grade: 10, alpha: 0.2 },
-      { grade: 10, alpha: 0.2 },
-    ])).toBe(14);
+    expect(
+      calcNotaAdmision(10, [
+        { grade: 10, alpha: 0.2 },
+        { grade: 10, alpha: 0.2 },
+      ]),
+    ).toBe(14);
   });
 
   test('nota acceso null → null', () => {
@@ -82,7 +86,7 @@ describe('calcNotaAdmision', () => {
 // ─── minFaseGeneralToPass ─────────────────────────────────────────────────────
 
 describe('minFaseGeneralToPass', () => {
-  test('nmb null → null',  () => expect(minFaseGeneralToPass(null)).toBeNull());
+  test('nmb null → null', () => expect(minFaseGeneralToPass(null)).toBeNull());
   test('nmb 10 → 0 (ya pasa sin FG casi)', () => {
     // (5 - 0.6×10) / 0.4 = (5-6)/0.4 = -2.5 → 0
     expect(minFaseGeneralToPass(10)).toBe(0);
@@ -125,10 +129,10 @@ describe('minFaseGeneralForObjective', () => {
 // ─── superaCorte ──────────────────────────────────────────────────────────────
 
 describe('superaCorte', () => {
-  test('null admisión → null',              () => expect(superaCorte(null, 9)).toBeNull());
-  test('null corte → null',                 () => expect(superaCorte(9, null)).toBeNull());
-  test('admisión > corte → true',           () => expect(superaCorte(9.5, 9.2)).toBe(true));
-  test('admisión = corte → true',           () => expect(superaCorte(9.2, 9.2)).toBe(true));
-  test('admisión < corte → false',          () => expect(superaCorte(8.9, 9.2)).toBe(false));
-  test('nota máxima 14 supera corte alto',  () => expect(superaCorte(14, 13.9)).toBe(true));
+  test('null admisión → null', () => expect(superaCorte(null, 9)).toBeNull());
+  test('null corte → null', () => expect(superaCorte(9, null)).toBeNull());
+  test('admisión > corte → true', () => expect(superaCorte(9.5, 9.2)).toBe(true));
+  test('admisión = corte → true', () => expect(superaCorte(9.2, 9.2)).toBe(true));
+  test('admisión < corte → false', () => expect(superaCorte(8.9, 9.2)).toBe(false));
+  test('nota máxima 14 supera corte alto', () => expect(superaCorte(14, 13.9)).toBe(true));
 });

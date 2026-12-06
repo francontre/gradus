@@ -1,20 +1,14 @@
 // src/components/MotivationBanner.js
 
 import React, { useEffect, useRef } from 'react';
-import {
-  Animated,
-  Text,
-  StyleSheet,
-  Dimensions,
-  TouchableOpacity,
-} from 'react-native';
+import { Animated, Text, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
 import palette from '../theme/colors';
 
 const { width } = Dimensions.get('window');
 
 export default function MotivationBanner({ message, onHide }) {
   const translateY = useRef(new Animated.Value(-120)).current;
-  const opacity    = useRef(new Animated.Value(0)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!message) return;
@@ -71,11 +65,7 @@ export default function MotivationBanner({ message, onHide }) {
         },
       ]}
     >
-      <TouchableOpacity
-        style={styles.inner}
-        onPress={hide}
-        activeOpacity={0.9}
-      >
+      <TouchableOpacity style={styles.inner} onPress={hide} activeOpacity={0.9}>
         {/* Línea de acento izquierda */}
         <Animated.View style={styles.accentLine} />
 
@@ -94,11 +84,11 @@ export default function MotivationBanner({ message, onHide }) {
 
 const styles = StyleSheet.create({
   container: {
-    position:  'absolute',
-    top:       60,
-    left:      16,
-    right:     16,
-    zIndex:    999,
+    position: 'absolute',
+    top: 60,
+    left: 16,
+    right: 16,
+    zIndex: 999,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.4,
@@ -107,39 +97,39 @@ const styles = StyleSheet.create({
   },
   inner: {
     backgroundColor: palette.elevated,
-    borderWidth:     1,
-    borderColor:     palette.accent,
-    borderRadius:    16,
-    padding:         18,
-    flexDirection:   'row',
-    alignItems:      'center',
-    gap:             14,
+    borderWidth: 1,
+    borderColor: palette.accent,
+    borderRadius: 16,
+    padding: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
   },
   accentLine: {
-    width:        3,
-    height:       40,
+    width: 3,
+    height: 40,
     borderRadius: 2,
     backgroundColor: palette.accent,
-    flexShrink:   0,
+    flexShrink: 0,
   },
   textBlock: {
     flex: 1,
   },
   title: {
-    fontSize:      16,
-    fontWeight:    '600',
-    color:         palette.textPrimary,
+    fontSize: 16,
+    fontWeight: '600',
+    color: palette.textPrimary,
     letterSpacing: -0.3,
-    marginBottom:  3,
+    marginBottom: 3,
   },
   body: {
-    fontSize:   13,
-    color:      palette.textSecondary,
+    fontSize: 13,
+    color: palette.textSecondary,
     lineHeight: 18,
   },
   dismiss: {
     fontSize: 13,
-    color:    palette.textTertiary,
-    padding:  4,
+    color: palette.textTertiary,
+    padding: 4,
   },
 });

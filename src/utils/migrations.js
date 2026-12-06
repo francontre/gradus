@@ -10,7 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { saveData, loadData } from '../hooks/useStorage';
 
 const SCHEMA_VERSION_KEY = '@gradus_schema_version';
-const BACKUP_KEY         = '@gradus_migration_backup';
+const BACKUP_KEY = '@gradus_migration_backup';
 
 // Versión actual del schema.
 // Incrementar cada vez que se añada una migración.
@@ -23,9 +23,14 @@ export const CURRENT_VERSION = 2;
 async function backupBeforeMigration() {
   try {
     const keys = [
-      'subjects', 'userProfile', 'activeBlock',
-      'studySessions', 'weeklyGoal', 'templates',
-      'accessDates', 'unlockedAchievements',
+      'subjects',
+      'userProfile',
+      'activeBlock',
+      'studySessions',
+      'weeklyGoal',
+      'templates',
+      'accessDates',
+      'unlockedAchievements',
     ];
     const backup = { backedUpAt: new Date().toISOString() };
     for (const key of keys) {
@@ -46,28 +51,27 @@ async function backupBeforeMigration() {
 // funcionando aunque una migración falle.
 
 const MIGRATIONS = {
-
   // v1 → v2: normalizar campos que pueden faltar
   // en datos creados antes de las mejoras A-G.
   2: async () => {
     const subjects = (await loadData('subjects')) || [];
 
-    const migrated = subjects.map(s => ({
+    const migrated = subjects.map((s) => ({
       // Campos que pueden no existir en datos viejos
-      archived:      false,
-      optional:      false,
-      groupId:       null,
-      notes:         '',
+      archived: false,
+      optional: false,
+      groupId: null,
+      notes: '',
       convocatorias: [],
-      status:        'active',
+      status: 'active',
       ...s,
       // Normalizar partes
-      parts: (s.parts || []).map(p => ({
-        grade:    null,
-        comment:  '',
+      parts: (s.parts || []).map((p) => ({
+        grade: null,
+        comment: '',
         examDate: null,
-        notifId:  null,
-        weight:   0,
+        notifId: null,
+        weight: 0,
         ...p,
       })),
     }));
@@ -75,7 +79,6 @@ const MIGRATIONS = {
     await saveData('subjects', migrated);
     console.log('[Migrations] v2: subjects normalizados —', migrated.length, 'asignaturas');
   },
-
 };
 
 // ── Runner principal ──────────────────────────
@@ -84,7 +87,7 @@ const MIGRATIONS = {
 
 export async function runMigrations() {
   try {
-    const raw            = await AsyncStorage.getItem(SCHEMA_VERSION_KEY);
+    const raw = await AsyncStorage.getItem(SCHEMA_VERSION_KEY);
     const currentVersion = raw ? parseInt(raw, 10) : 1;
 
     if (currentVersion >= CURRENT_VERSION) {
@@ -113,7 +116,6 @@ export async function runMigrations() {
     // Guardar nueva versión
     await AsyncStorage.setItem(SCHEMA_VERSION_KEY, String(CURRENT_VERSION));
     console.log('[Migrations] Schema actualizado a v' + CURRENT_VERSION);
-
   } catch (e) {
     console.error('[Migrations] Error general:', e);
     // La app sigue funcionando — los datos existentes no se tocan

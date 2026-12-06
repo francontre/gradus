@@ -24,14 +24,13 @@ import {
 import palette from '../theme/colors';
 import BackButton from '../components/BackButton';
 
-
 // ─── ASIGNATURAS FASE GENERAL ─────────────────────────────────────────────────
 
 const FASE_GENERAL = [
-  { id: 'lengua',     label: 'Lengua Castellana y Literatura' },
-  { id: 'historia',   label: 'Historia de España' },
+  { id: 'lengua', label: 'Lengua Castellana y Literatura' },
+  { id: 'historia', label: 'Historia de España' },
   { id: 'extranjera', label: 'Lengua Extranjera' },
-  { id: 'troncal',    label: 'Materia Troncal de modalidad' },
+  { id: 'troncal', label: 'Materia Troncal de modalidad' },
 ];
 
 const ALPHA_OPTIONS = ['0.1', '0.2'];
@@ -39,26 +38,31 @@ const ALPHA_OPTIONS = ['0.1', '0.2'];
 // ─── COMPONENTE PRINCIPAL ────────────────────────────────────────────────────
 
 export default function SelectividadScreen({ navigation }) {
-  const [nmb,          setNmb]          = useState('');
-  const [faseGeneral,  setFaseGeneral]  = useState({ lengua: '', historia: '', extranjera: '', troncal: '' });
-  const [faseEsp,      setFaseEsp]      = useState([
+  const [nmb, setNmb] = useState('');
+  const [faseGeneral, setFaseGeneral] = useState({
+    lengua: '',
+    historia: '',
+    extranjera: '',
+    troncal: '',
+  });
+  const [faseEsp, setFaseEsp] = useState([
     { id: '1', label: '', grade: '', alpha: '0.2' },
     { id: '2', label: '', grade: '', alpha: '0.1' },
   ]);
-  const [notaCorte,    setNotaCorte]    = useState('');
-  const [notaObj,      setNotaObj]      = useState('');
-  const [activeTab,    setActiveTab]    = useState('calc'); // 'calc' | 'info'
+  const [notaCorte, setNotaCorte] = useState('');
+  const [notaObj, setNotaObj] = useState('');
+  const [activeTab, setActiveTab] = useState('calc'); // 'calc' | 'info'
 
   // Cargar datos guardados
   useEffect(() => {
     const load = async () => {
       const saved = await loadData('selectividadData');
       if (saved) {
-        if (saved.nmb)         setNmb(saved.nmb);
+        if (saved.nmb) setNmb(saved.nmb);
         if (saved.faseGeneral) setFaseGeneral(saved.faseGeneral);
-        if (saved.faseEsp)     setFaseEsp(saved.faseEsp);
-        if (saved.notaCorte)   setNotaCorte(saved.notaCorte);
-        if (saved.notaObj)     setNotaObj(saved.notaObj);
+        if (saved.faseEsp) setFaseEsp(saved.faseEsp);
+        if (saved.notaCorte) setNotaCorte(saved.notaCorte);
+        if (saved.notaObj) setNotaObj(saved.notaObj);
       }
     };
     load();
@@ -71,23 +75,25 @@ export default function SelectividadScreen({ navigation }) {
 
   // ─── CÁLCULOS ──────────────────────────────────────────────────
 
-  const nmbVal     = nmb !== '' ? parseFloat(nmb.replace(',', '.')) : null;
-  const fgExams    = FASE_GENERAL.map(m => faseGeneral[m.id] !== '' ? parseFloat(faseGeneral[m.id].replace(',', '.')) : null);
-  const fgMedia    = calcFaseGeneralMedia(fgExams);
+  const nmbVal = nmb !== '' ? parseFloat(nmb.replace(',', '.')) : null;
+  const fgExams = FASE_GENERAL.map((m) =>
+    faseGeneral[m.id] !== '' ? parseFloat(faseGeneral[m.id].replace(',', '.')) : null,
+  );
+  const fgMedia = calcFaseGeneralMedia(fgExams);
   const notaAcceso = calcNotaAcceso(nmbVal, fgMedia);
 
-  const faseEspCalc = faseEsp.map(m => ({
+  const faseEspCalc = faseEsp.map((m) => ({
     grade: m.grade !== '' ? parseFloat(m.grade.replace(',', '.')) : null,
     alpha: parseFloat(m.alpha),
   }));
   const notaAdmision = calcNotaAdmision(notaAcceso, faseEspCalc);
 
   const notaCorteVal = notaCorte !== '' ? parseFloat(notaCorte.replace(',', '.')) : null;
-  const notaObjVal   = notaObj   !== '' ? parseFloat(notaObj.replace(',', '.'))   : null;
-  const supera       = superaCorte(notaAdmision, notaCorteVal);
+  const notaObjVal = notaObj !== '' ? parseFloat(notaObj.replace(',', '.')) : null;
+  const supera = superaCorte(notaAdmision, notaCorteVal);
 
-  const minPassFG    = minFaseGeneralToPass(nmbVal);
-  const minObjFG     = notaObjVal ? minFaseGeneralForObjective(nmbVal, notaObjVal) : null;
+  const minPassFG = minFaseGeneralToPass(nmbVal);
+  const minObjFG = notaObjVal ? minFaseGeneralForObjective(nmbVal, notaObjVal) : null;
 
   // ─── RENDER ────────────────────────────────────────────────────
 
@@ -160,9 +166,7 @@ export default function SelectividadScreen({ navigation }) {
                   {minPassFG !== null ? (
                     <Text style={styles.calcHint}>
                       Para acceder (≥5) necesitas sacar{' '}
-                      <Text style={{ color: palette.accent, fontWeight: '600' }}>
-                        {minPassFG}
-                      </Text>{' '}
+                      <Text style={{ color: palette.accent, fontWeight: '600' }}>{minPassFG}</Text>{' '}
                       de media en la Fase General
                     </Text>
                   ) : (
@@ -178,15 +182,19 @@ export default function SelectividadScreen({ navigation }) {
             <View style={styles.section}>
               <Text style={styles.sectionLabel}>FASE GENERAL</Text>
               <Text style={styles.sectionHint}>Las 4 asignaturas obligatorias de la EBAU</Text>
-              {FASE_GENERAL.map(m => (
+              {FASE_GENERAL.map((m) => (
                 <View key={m.id} style={styles.examRow}>
-                  <Text style={styles.examLabel} numberOfLines={1}>{m.label}</Text>
+                  <Text style={styles.examLabel} numberOfLines={1}>
+                    {m.label}
+                  </Text>
                   <TextInput
                     style={styles.examInput}
                     placeholder="—"
                     placeholderTextColor={palette.textTertiary}
                     value={faseGeneral[m.id]}
-                    onChangeText={(v) => setFaseGeneral(prev => ({ ...prev, [m.id]: v.replace(',', '.') }))}
+                    onChangeText={(v) =>
+                      setFaseGeneral((prev) => ({ ...prev, [m.id]: v.replace(',', '.') }))
+                    }
                     keyboardType="decimal-pad"
                     maxLength={5}
                   />
@@ -195,7 +203,12 @@ export default function SelectividadScreen({ navigation }) {
               {fgMedia !== null && (
                 <View style={styles.mediaRow}>
                   <Text style={styles.mediaLabel}>Media Fase General</Text>
-                  <Text style={[styles.mediaValue, { color: fgMedia >= 5 ? palette.success : palette.danger }]}>
+                  <Text
+                    style={[
+                      styles.mediaValue,
+                      { color: fgMedia >= 5 ? palette.success : palette.danger },
+                    ]}
+                  >
                     {fgMedia.toFixed(2)}
                   </Text>
                 </View>
@@ -215,9 +228,11 @@ export default function SelectividadScreen({ navigation }) {
                     placeholder={`Materia ${i + 1} (ej: Matemáticas II)`}
                     placeholderTextColor={palette.textTertiary}
                     value={m.label}
-                    onChangeText={(v) => setFaseEsp(prev =>
-                      prev.map((item, idx) => idx === i ? { ...item, label: v } : item)
-                    )}
+                    onChangeText={(v) =>
+                      setFaseEsp((prev) =>
+                        prev.map((item, idx) => (idx === i ? { ...item, label: v } : item)),
+                      )
+                    }
                   />
                   <View style={styles.espBottomRow}>
                     <View style={styles.espGradeBox}>
@@ -227,9 +242,13 @@ export default function SelectividadScreen({ navigation }) {
                         placeholder="—"
                         placeholderTextColor={palette.textTertiary}
                         value={m.grade}
-                        onChangeText={(v) => setFaseEsp(prev =>
-                          prev.map((item, idx) => idx === i ? { ...item, grade: v.replace(',', '.') } : item)
-                        )}
+                        onChangeText={(v) =>
+                          setFaseEsp((prev) =>
+                            prev.map((item, idx) =>
+                              idx === i ? { ...item, grade: v.replace(',', '.') } : item,
+                            ),
+                          )
+                        }
                         keyboardType="decimal-pad"
                         maxLength={5}
                       />
@@ -237,21 +256,22 @@ export default function SelectividadScreen({ navigation }) {
                     <View style={styles.espAlphaBox}>
                       <Text style={styles.espSmallLabel}>Coef. α</Text>
                       <View style={styles.alphaRow}>
-                        {ALPHA_OPTIONS.map(a => (
+                        {ALPHA_OPTIONS.map((a) => (
                           <TouchableOpacity
                             key={a}
-                            onPress={() => setFaseEsp(prev =>
-                              prev.map((item, idx) => idx === i ? { ...item, alpha: a } : item)
-                            )}
-                            style={[
-                              styles.alphaChip,
-                              m.alpha === a && styles.alphaChipActive,
-                            ]}
+                            onPress={() =>
+                              setFaseEsp((prev) =>
+                                prev.map((item, idx) => (idx === i ? { ...item, alpha: a } : item)),
+                              )
+                            }
+                            style={[styles.alphaChip, m.alpha === a && styles.alphaChipActive]}
                           >
-                            <Text style={[
-                              styles.alphaChipText,
-                              m.alpha === a && styles.alphaChipTextActive,
-                            ]}>
+                            <Text
+                              style={[
+                                styles.alphaChipText,
+                                m.alpha === a && styles.alphaChipTextActive,
+                              ]}
+                            >
                               {a}
                             </Text>
                           </TouchableOpacity>
@@ -272,7 +292,8 @@ export default function SelectividadScreen({ navigation }) {
             <View style={styles.section}>
               <Text style={styles.sectionLabel}>TU CARRERA OBJETIVO</Text>
               <Text style={styles.sectionHint}>
-                Introduce la nota de corte del último año de tu carrera. Encuéntrala en la web de tu universidad.
+                Introduce la nota de corte del último año de tu carrera. Encuéntrala en la web de tu
+                universidad.
               </Text>
               <View style={styles.corteRow}>
                 <TextInput
@@ -292,7 +313,8 @@ export default function SelectividadScreen({ navigation }) {
             <View style={styles.section}>
               <Text style={styles.sectionLabel}>TU NOTA OBJETIVO PERSONAL</Text>
               <Text style={styles.sectionHint}>
-                ¿Qué nota de acceso quieres conseguir? Calcularemos qué media necesitas en la Fase General.
+                ¿Qué nota de acceso quieres conseguir? Calcularemos qué media necesitas en la Fase
+                General.
               </Text>
               <View style={styles.corteRow}>
                 <TextInput
@@ -311,9 +333,7 @@ export default function SelectividadScreen({ navigation }) {
                   {minObjFG !== null ? (
                     <Text style={styles.calcHint}>
                       Para conseguir {notaObjVal} necesitas sacar{' '}
-                      <Text style={{ color: palette.accent, fontWeight: '600' }}>
-                        {minObjFG}
-                      </Text>{' '}
+                      <Text style={{ color: palette.accent, fontWeight: '600' }}>{minObjFG}</Text>{' '}
                       de media en la Fase General
                     </Text>
                   ) : (
@@ -338,13 +358,17 @@ export default function SelectividadScreen({ navigation }) {
 // ─── TARJETA DE RESULTADOS ────────────────────────────────────────────────────
 
 function ResultCard({ notaAcceso, notaAdmision, notaCorteVal, supera }) {
-  const accesoColor = notaAcceso === null ? palette.textTertiary
-    : notaAcceso >= 5 ? palette.success : palette.danger;
+  const accesoColor =
+    notaAcceso === null ? palette.textTertiary : notaAcceso >= 5 ? palette.success : palette.danger;
 
-  const admisionColor = notaAdmision === null ? palette.textTertiary
-    : supera === true  ? palette.success
-    : supera === false ? palette.danger
-    : palette.accent;
+  const admisionColor =
+    notaAdmision === null
+      ? palette.textTertiary
+      : supera === true
+        ? palette.success
+        : supera === false
+          ? palette.danger
+          : palette.accent;
 
   return (
     <View style={styles.resultCard}>
@@ -371,13 +395,17 @@ function ResultCard({ notaAcceso, notaAdmision, notaCorteVal, supera }) {
       {notaCorteVal !== null && notaAdmision !== null && (
         <>
           <View style={styles.resultSep} />
-          <View style={[
-            styles.corteResult,
-            supera
-              ? { backgroundColor: palette.successDim, borderColor: palette.success }
-              : { backgroundColor: palette.dangerDim,  borderColor: palette.danger  },
-          ]}>
-            <Text style={[styles.corteResultText, { color: supera ? palette.success : palette.danger }]}>
+          <View
+            style={[
+              styles.corteResult,
+              supera
+                ? { backgroundColor: palette.successDim, borderColor: palette.success }
+                : { backgroundColor: palette.dangerDim, borderColor: palette.danger },
+            ]}
+          >
+            <Text
+              style={[styles.corteResultText, { color: supera ? palette.success : palette.danger }]}
+            >
               {supera
                 ? `✓ Superas la nota de corte (${notaCorteVal})`
                 : `✗ No llegas a la nota de corte (${notaCorteVal})`}
@@ -403,29 +431,21 @@ function InfoTab() {
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.scrollContent}
     >
-      <InfoCard
-        title="¿Qué es la Nota de Acceso?"
-        color={palette.accent}
-      >
-        <Text style={styles.infoText}>
-          La nota de acceso se calcula con la fórmula oficial:
-        </Text>
+      <InfoCard title="¿Qué es la Nota de Acceso?" color={palette.accent}>
+        <Text style={styles.infoText}>La nota de acceso se calcula con la fórmula oficial:</Text>
         <View style={styles.formulaBox}>
-          <Text style={styles.formulaText}>
-            Nota Acceso = 0.6 × NMB + 0.4 × Media Fase General
-          </Text>
+          <Text style={styles.formulaText}>Nota Acceso = 0.6 × NMB + 0.4 × Media Fase General</Text>
         </View>
         <Text style={styles.infoText}>
-          El mínimo para acceder es un <Text style={styles.infoHighlight}>5</Text>. La nota máxima de acceso es <Text style={styles.infoHighlight}>10</Text>.
+          El mínimo para acceder es un <Text style={styles.infoHighlight}>5</Text>. La nota máxima
+          de acceso es <Text style={styles.infoHighlight}>10</Text>.
         </Text>
       </InfoCard>
 
-      <InfoCard
-        title="¿Qué es la Nota de Admisión?"
-        color={palette.success}
-      >
+      <InfoCard title="¿Qué es la Nota de Admisión?" color={palette.success}>
         <Text style={styles.infoText}>
-          Para acceder a carreras con mucha demanda se usa la nota de admisión, que incluye la Fase Específica:
+          Para acceder a carreras con mucha demanda se usa la nota de admisión, que incluye la Fase
+          Específica:
         </Text>
         <View style={styles.formulaBox}>
           <Text style={styles.formulaText}>
@@ -437,29 +457,30 @@ function InfoTab() {
         </Text>
       </InfoCard>
 
-      <InfoCard
-        title="¿Qué es el coeficiente α?"
-        color={palette.warning}
-      >
+      <InfoCard title="¿Qué es el coeficiente α?" color={palette.warning}>
         <Text style={styles.infoText}>
-          Cada universidad asigna un coeficiente de ponderación (α) a las materias de la Fase Específica según el grado:
+          Cada universidad asigna un coeficiente de ponderación (α) a las materias de la Fase
+          Específica según el grado:
         </Text>
-        <Text style={styles.infoBullet}>• α = <Text style={styles.infoHighlight}>0.2</Text> → La materia suma hasta 2 puntos extra</Text>
-        <Text style={styles.infoBullet}>• α = <Text style={styles.infoHighlight}>0.1</Text> → La materia suma hasta 1 punto extra</Text>
+        <Text style={styles.infoBullet}>
+          • α = <Text style={styles.infoHighlight}>0.2</Text> → La materia suma hasta 2 puntos extra
+        </Text>
+        <Text style={styles.infoBullet}>
+          • α = <Text style={styles.infoHighlight}>0.1</Text> → La materia suma hasta 1 punto extra
+        </Text>
         <Text style={styles.infoText}>
           Consulta los coeficientes en la web de tu universidad o en la plataforma UNIDATA.
         </Text>
       </InfoCard>
 
-      <InfoCard
-        title="¿Qué es la nota de corte?"
-        color={palette.danger}
-      >
+      <InfoCard title="¿Qué es la nota de corte?" color={palette.danger}>
         <Text style={styles.infoText}>
-          La nota de corte es la nota de admisión del último alumno admitido el año anterior. Cambia cada curso.
+          La nota de corte es la nota de admisión del último alumno admitido el año anterior. Cambia
+          cada curso.
         </Text>
         <Text style={styles.infoText}>
-          Encuéntrala en la web de tu universidad buscando <Text style={styles.infoHighlight}>"notas de corte"</Text> junto al nombre de tu grado.
+          Encuéntrala en la web de tu universidad buscando{' '}
+          <Text style={styles.infoHighlight}>"notas de corte"</Text> junto al nombre de tu grado.
         </Text>
       </InfoCard>
 
@@ -480,121 +501,194 @@ function InfoCard({ title, color, children }) {
 // ─── ESTILOS ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  container:        { flex: 1, backgroundColor: palette.black },
+  container: { flex: 1, backgroundColor: palette.black },
   header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: palette.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: palette.border,
   },
-  backBtn:          { paddingVertical: 4, width: 60 },
-  backText:         { fontSize: 14, color: palette.textSecondary },
-  headerTitle:      { fontSize: 16, fontWeight: '600', color: palette.textPrimary },
+  backBtn: { paddingVertical: 4, width: 60 },
+  backText: { fontSize: 14, color: palette.textSecondary },
+  headerTitle: { fontSize: 16, fontWeight: '600', color: palette.textPrimary },
   tabBar: {
-    flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: palette.border,
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: palette.border,
   },
   tab: {
-    flex: 1, paddingVertical: 12, alignItems: 'center',
-    borderBottomWidth: 2, borderBottomColor: 'transparent',
+    flex: 1,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
   },
-  tabActive:        { borderBottomColor: palette.accent },
-  tabText:          { fontSize: 14, color: palette.textSecondary },
-  tabTextActive:    { color: palette.textPrimary, fontWeight: '500' },
-  scroll:           { flex: 1 },
-  scrollContent:    { paddingHorizontal: 20, paddingTop: 20 },
+  tabActive: { borderBottomColor: palette.accent },
+  tabText: { fontSize: 14, color: palette.textSecondary },
+  tabTextActive: { color: palette.textPrimary, fontWeight: '500' },
+  scroll: { flex: 1 },
+  scrollContent: { paddingHorizontal: 20, paddingTop: 20 },
   resultCard: {
-    backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.borderStrong,
-    borderRadius: 20, padding: 20, marginBottom: 24,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.borderStrong,
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 24,
   },
-  resultRow:        { flexDirection: 'row', alignItems: 'center' },
-  resultItem:       { flex: 1, alignItems: 'center' },
+  resultRow: { flexDirection: 'row', alignItems: 'center' },
+  resultItem: { flex: 1, alignItems: 'center' },
   resultLabel: {
-    fontSize: 10, fontWeight: '500', letterSpacing: 1.2,
-    color: palette.textTertiary, marginBottom: 8, textAlign: 'center',
+    fontSize: 10,
+    fontWeight: '500',
+    letterSpacing: 1.2,
+    color: palette.textTertiary,
+    marginBottom: 8,
+    textAlign: 'center',
   },
-  resultValue:      { fontSize: 36, fontWeight: '600', letterSpacing: -1 },
-  resultScale:      { fontSize: 11, color: palette.textTertiary, marginTop: 4 },
-  resultDivider:    { width: 1, height: 60, backgroundColor: palette.border, marginHorizontal: 16 },
-  resultSep:        { height: 1, backgroundColor: palette.border, marginVertical: 16 },
+  resultValue: { fontSize: 36, fontWeight: '600', letterSpacing: -1 },
+  resultScale: { fontSize: 11, color: palette.textTertiary, marginTop: 4 },
+  resultDivider: { width: 1, height: 60, backgroundColor: palette.border, marginHorizontal: 16 },
+  resultSep: { height: 1, backgroundColor: palette.border, marginVertical: 16 },
   corteResult: {
-    borderWidth: 1, borderRadius: 12, padding: 12, alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
   },
-  corteResultText:  { fontSize: 14, fontWeight: '600', textAlign: 'center' },
-  corteResultSub:   { fontSize: 12, marginTop: 4 },
-  section:          { marginBottom: 28 },
+  corteResultText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
+  corteResultSub: { fontSize: 12, marginTop: 4 },
+  section: { marginBottom: 28 },
   sectionLabel: {
-    fontSize: 11, fontWeight: '500', letterSpacing: 1.2,
-    color: palette.textTertiary, marginBottom: 4,
+    fontSize: 11,
+    fontWeight: '500',
+    letterSpacing: 1.2,
+    color: palette.textTertiary,
+    marginBottom: 4,
   },
-  sectionHint:      { fontSize: 12, color: palette.textTertiary, lineHeight: 17, marginBottom: 14 },
-  bigInputRow:      { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  sectionHint: { fontSize: 12, color: palette.textTertiary, lineHeight: 17, marginBottom: 14 },
+  bigInputRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   bigInput: {
-    fontSize: 42, fontWeight: '600', color: palette.accent, letterSpacing: -1.5,
-    borderBottomWidth: 2, borderBottomColor: palette.accent, minWidth: 100, paddingVertical: 4,
+    fontSize: 42,
+    fontWeight: '600',
+    color: palette.accent,
+    letterSpacing: -1.5,
+    borderBottomWidth: 2,
+    borderBottomColor: palette.accent,
+    minWidth: 100,
+    paddingVertical: 4,
   },
-  bigInputScale:    { fontSize: 20, color: palette.textTertiary, fontWeight: '500' },
-  hintRow:          { marginTop: 12 },
-  calcHint:         { fontSize: 13, color: palette.textSecondary, lineHeight: 20 },
+  bigInputScale: { fontSize: 20, color: palette.textTertiary, fontWeight: '500' },
+  hintRow: { marginTop: 12 },
+  calcHint: { fontSize: 13, color: palette.textSecondary, lineHeight: 20 },
   examRow: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border,
-    borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.border,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 8,
   },
-  examLabel:        { flex: 1, fontSize: 13, color: palette.textSecondary, marginRight: 12 },
+  examLabel: { flex: 1, fontSize: 13, color: palette.textSecondary, marginRight: 12 },
   examInput: {
-    fontSize: 18, fontWeight: '600', color: palette.textPrimary,
-    minWidth: 56, textAlign: 'right', paddingVertical: 2,
-  },
-  mediaRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 16, paddingVertical: 10,
-    backgroundColor: palette.elevated, borderRadius: 10, marginTop: 4,
-  },
-  mediaLabel:       { fontSize: 13, color: palette.textSecondary },
-  mediaValue:       { fontSize: 18, fontWeight: '600' },
-  espCard: {
-    backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border,
-    borderRadius: 12, padding: 14, marginBottom: 10,
-  },
-  espNameInput: {
-    fontSize: 14, color: palette.textPrimary, borderBottomWidth: 1,
-    borderBottomColor: palette.border, paddingVertical: 6, marginBottom: 12,
-  },
-  espBottomRow:     { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  espGradeBox:      { alignItems: 'center' },
-  espSmallLabel:    { fontSize: 10, color: palette.textTertiary, marginBottom: 4, letterSpacing: 0.5 },
-  espGradeInput: {
-    fontSize: 22, fontWeight: '600', color: palette.textPrimary,
-    minWidth: 56, textAlign: 'center', borderBottomWidth: 1, borderBottomColor: palette.border,
+    fontSize: 18,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    minWidth: 56,
+    textAlign: 'right',
     paddingVertical: 2,
   },
-  espAlphaBox:      { alignItems: 'center' },
-  alphaRow:         { flexDirection: 'row', gap: 6 },
+  mediaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: palette.elevated,
+    borderRadius: 10,
+    marginTop: 4,
+  },
+  mediaLabel: { fontSize: 13, color: palette.textSecondary },
+  mediaValue: { fontSize: 18, fontWeight: '600' },
+  espCard: {
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.border,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 10,
+  },
+  espNameInput: {
+    fontSize: 14,
+    color: palette.textPrimary,
+    borderBottomWidth: 1,
+    borderBottomColor: palette.border,
+    paddingVertical: 6,
+    marginBottom: 12,
+  },
+  espBottomRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  espGradeBox: { alignItems: 'center' },
+  espSmallLabel: { fontSize: 10, color: palette.textTertiary, marginBottom: 4, letterSpacing: 0.5 },
+  espGradeInput: {
+    fontSize: 22,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    minWidth: 56,
+    textAlign: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: palette.border,
+    paddingVertical: 2,
+  },
+  espAlphaBox: { alignItems: 'center' },
+  alphaRow: { flexDirection: 'row', gap: 6 },
   alphaChip: {
-    paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8,
-    borderWidth: 1, borderColor: palette.border, backgroundColor: palette.elevated,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: palette.border,
+    backgroundColor: palette.elevated,
   },
-  alphaChipActive:  { borderColor: palette.accent, backgroundColor: palette.accentDim },
-  alphaChipText:    { fontSize: 13, fontWeight: '500', color: palette.textSecondary },
+  alphaChipActive: { borderColor: palette.accent, backgroundColor: palette.accentDim },
+  alphaChipText: { fontSize: 13, fontWeight: '500', color: palette.textSecondary },
   alphaChipTextActive: { color: palette.accent },
-  espBonus:         { fontSize: 13, color: palette.success, fontWeight: '500', marginLeft: 'auto' },
-  corteRow:         { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
+  espBonus: { fontSize: 13, color: palette.success, fontWeight: '500', marginLeft: 'auto' },
+  corteRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
   corteInput: {
-    fontSize: 28, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.8,
-    borderBottomWidth: 1, borderBottomColor: palette.borderStrong,
-    minWidth: 100, paddingVertical: 4,
+    fontSize: 28,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.8,
+    borderBottomWidth: 1,
+    borderBottomColor: palette.borderStrong,
+    minWidth: 100,
+    paddingVertical: 4,
   },
-  corteScale:       { fontSize: 16, color: palette.textTertiary },
+  corteScale: { fontSize: 16, color: palette.textTertiary },
   infoCard: {
-    backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border,
-    borderLeftWidth: 3, borderRadius: 14, padding: 16, marginBottom: 12,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.border,
+    borderLeftWidth: 3,
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 12,
   },
-  infoCardTitle:    { fontSize: 15, fontWeight: '600', marginBottom: 10 },
-  infoText:         { fontSize: 13, color: palette.textSecondary, lineHeight: 20, marginBottom: 8 },
-  infoHighlight:    { color: palette.textPrimary, fontWeight: '600' },
-  infoBullet:       { fontSize: 13, color: palette.textSecondary, lineHeight: 22, marginLeft: 4 },
+  infoCardTitle: { fontSize: 15, fontWeight: '600', marginBottom: 10 },
+  infoText: { fontSize: 13, color: palette.textSecondary, lineHeight: 20, marginBottom: 8 },
+  infoHighlight: { color: palette.textPrimary, fontWeight: '600' },
+  infoBullet: { fontSize: 13, color: palette.textSecondary, lineHeight: 22, marginLeft: 4 },
   formulaBox: {
-    backgroundColor: palette.elevated, borderRadius: 10,
-    padding: 12, marginVertical: 10,
+    backgroundColor: palette.elevated,
+    borderRadius: 10,
+    padding: 12,
+    marginVertical: 10,
   },
-  formulaText:      { fontSize: 12, color: palette.accent, fontFamily: 'monospace', lineHeight: 18 },
+  formulaText: { fontSize: 12, color: palette.accent, fontFamily: 'monospace', lineHeight: 18 },
 });

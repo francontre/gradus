@@ -1,10 +1,7 @@
 // src/screens/StudyScreen.js
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity,
-  ScrollView, AppState,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, AppState } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import palette from '../theme/colors';
@@ -13,15 +10,17 @@ import BackButton from '../components/BackButton';
 // ─── CONFIGURACIÓN ────────────────────────────────────────────────────────────
 
 const MODES = {
-  work:       { label: 'Trabajo',       seconds: 25 * 60, color: palette.accent },
-  shortBreak: { label: 'Descanso',      seconds:  5 * 60, color: palette.success },
-  longBreak:  { label: 'Descanso largo',seconds: 15 * 60, color: palette.warning },
+  work: { label: 'Trabajo', seconds: 25 * 60, color: palette.accent },
+  shortBreak: { label: 'Descanso', seconds: 5 * 60, color: palette.success },
+  longBreak: { label: 'Descanso largo', seconds: 15 * 60, color: palette.warning },
 };
 
 const WEEKLY_GOALS = [1, 2, 5, 10, 15, 20];
 
 const formatTime = (secs) => {
-  const m = Math.floor(Math.abs(secs) / 60).toString().padStart(2, '0');
+  const m = Math.floor(Math.abs(secs) / 60)
+    .toString()
+    .padStart(2, '0');
   const s = (Math.abs(secs) % 60).toString().padStart(2, '0');
   return `${m}:${s}`;
 };
@@ -34,7 +33,7 @@ const formatHours = (minutes) => {
 };
 
 const getWeekKey = () => {
-  const now  = new Date();
+  const now = new Date();
   const year = now.getFullYear();
   const week = Math.ceil(((now - new Date(year, 0, 1)) / 86400000 + 1) / 7);
   return `${year}-W${week}`;
@@ -43,44 +42,42 @@ const getWeekKey = () => {
 // ─── COMPONENTE PRINCIPAL ────────────────────────────────────────────────────
 
 export default function StudyScreen({ navigation }) {
-  const {
-    activeSubjectsByBlock, studySessions,
-    addStudySession, weeklyGoal, setWeeklyGoalValue,
-  } = useApp();
+  const { activeSubjectsByBlock, studySessions, addStudySession, weeklyGoal, setWeeklyGoalValue } =
+    useApp();
 
-  const [mode,           setMode]           = useState('work');
-  const [running,        setRunning]        = useState(false);
-  const [remaining,      setRemaining]      = useState(MODES.work.seconds);
-  const [selectedSubj,   setSelectedSubj]   = useState(null);
-  const [pomodoroCount,  setPomodoroCount]  = useState(0);
+  const [mode, setMode] = useState('work');
+  const [running, setRunning] = useState(false);
+  const [remaining, setRemaining] = useState(MODES.work.seconds);
+  const [selectedSubj, setSelectedSubj] = useState(null);
+  const [pomodoroCount, setPomodoroCount] = useState(0);
   const [showGoalPicker, setShowGoalPicker] = useState(false);
 
-  const startTimeRef     = useRef(null);
-  const intervalRef      = useRef(null);
-  const appStateRef      = useRef(AppState.currentState);
-  const totalSecsRef     = useRef(MODES.work.seconds);
+  const startTimeRef = useRef(null);
+  const intervalRef = useRef(null);
+  const appStateRef = useRef(AppState.currentState);
+  const totalSecsRef = useRef(MODES.work.seconds);
   // Refs para valores leídos dentro del interval/listener — evitan closures stale
-  const modeRef          = useRef('work');
-  const subjRef          = useRef(null);
-  const runningRef       = useRef(false);
+  const modeRef = useRef('work');
+  const subjRef = useRef(null);
+  const runningRef = useRef(false);
   const pomodoroCountRef = useRef(0);
-  const onTimerEndRef    = useRef(null);
+  const onTimerEndRef = useRef(null);
 
-  const weekKey      = getWeekKey();
-  const weekSessions = (studySessions || []).filter(s => s.weekKey === weekKey);
-  const weekMinutes  = weekSessions.reduce((sum, s) => sum + s.minutes, 0);
-  const goalMinutes  = (weeklyGoal || 5) * 60;
+  const weekKey = getWeekKey();
+  const weekSessions = (studySessions || []).filter((s) => s.weekKey === weekKey);
+  const weekMinutes = weekSessions.reduce((sum, s) => sum + s.minutes, 0);
+  const goalMinutes = (weeklyGoal || 5) * 60;
   const goalProgress = Math.min(weekMinutes / goalMinutes, 1);
 
   const minutesBySubject = {};
-  weekSessions.forEach(s => {
+  weekSessions.forEach((s) => {
     minutesBySubject[s.subjectId] = (minutesBySubject[s.subjectId] || 0) + s.minutes;
   });
 
   const tick = useCallback(() => {
     if (!startTimeRef.current) return;
     const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
-    const rem     = totalSecsRef.current - elapsed;
+    const rem = totalSecsRef.current - elapsed;
     setRemaining(rem);
     if (rem <= 0) {
       clearInterval(intervalRef.current);
@@ -96,7 +93,7 @@ export default function StudyScreen({ navigation }) {
       if (
         appStateRef.current.match(/inactive|background/) &&
         nextState === 'active' &&
-        runningRef.current &&     // ref — siempre actual, sin closure stale
+        runningRef.current && // ref — siempre actual, sin closure stale
         startTimeRef.current
       ) {
         tick();
@@ -107,7 +104,9 @@ export default function StudyScreen({ navigation }) {
   }, [tick]); // tick es ahora estable (deps vacías), se registra solo una vez
 
   useEffect(() => {
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
   }, []);
   const selectSubject = (id) => {
     subjRef.current = id;
@@ -116,8 +115,8 @@ export default function StudyScreen({ navigation }) {
 
   const handleTimerEnd = async () => {
     // Lee desde refs — siempre valores actuales, sin closures stale
-    const currentMode  = modeRef.current;
-    const currentSubj  = subjRef.current;
+    const currentMode = modeRef.current;
+    const currentSubj = subjRef.current;
     const currentCount = pomodoroCountRef.current;
 
     if (currentMode === 'work') {
@@ -127,7 +126,7 @@ export default function StudyScreen({ navigation }) {
       if (currentSubj) {
         await addStudySession({
           subjectId: currentSubj,
-          minutes:   Math.floor(MODES.work.seconds / 60),
+          minutes: Math.floor(MODES.work.seconds / 60),
           weekKey,
           completedAt: new Date().toISOString(),
         });
@@ -143,9 +142,9 @@ export default function StudyScreen({ navigation }) {
   const startTimer = () => {
     startTimeRef.current = Date.now();
     totalSecsRef.current = remaining;
-    runningRef.current   = true;
+    runningRef.current = true;
     setRunning(true);
-    intervalRef.current  = setInterval(tick, 500);
+    intervalRef.current = setInterval(tick, 500);
   };
 
   const pauseTimer = () => {
@@ -175,7 +174,7 @@ export default function StudyScreen({ navigation }) {
     runningRef.current = false;
     setRunning(false);
     startTimeRef.current = null;
-    modeRef.current = newMode;   // sincronizar ref antes del setState
+    modeRef.current = newMode; // sincronizar ref antes del setState
     setMode(newMode);
     const secs = MODES[newMode].seconds;
     totalSecsRef.current = secs;
@@ -184,11 +183,10 @@ export default function StudyScreen({ navigation }) {
 
   const modeConfig = MODES[mode];
   const isOvertime = remaining < 0;
-  const isPaused   = !running && remaining < MODES[mode].seconds && remaining > 0;
+  const isPaused = !running && remaining < MODES[mode].seconds && remaining > 0;
 
   return (
     <SafeAreaView style={styles.container}>
-
       <View style={styles.header}>
         <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>Modo estudio</Text>
@@ -200,7 +198,6 @@ export default function StudyScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-
         {/* Selector de modo */}
         <View style={styles.modeRow}>
           {Object.entries(MODES).map(([key, val]) => (
@@ -221,15 +218,17 @@ export default function StudyScreen({ navigation }) {
 
         {/* Temporizador */}
         <View style={styles.timerCard}>
-
           {/* Círculo */}
           <View style={styles.timerCircle}>
             <View style={[styles.timerCircleInner, { borderColor: `${modeConfig.color}50` }]}>
-              <Text style={[
-                styles.timerText,
-                { color: isOvertime ? palette.danger : modeConfig.color },
-              ]}>
-                {isOvertime ? '+' : ''}{formatTime(remaining)}
+              <Text
+                style={[
+                  styles.timerText,
+                  { color: isOvertime ? palette.danger : modeConfig.color },
+                ]}
+              >
+                {isOvertime ? '+' : ''}
+                {formatTime(remaining)}
               </Text>
               <Text style={styles.timerMode}>{modeConfig.label}</Text>
               {pomodoroCount > 0 && (
@@ -243,7 +242,6 @@ export default function StudyScreen({ navigation }) {
 
           {/* ─── Controles rediseñados ─── */}
           <View style={styles.controls}>
-
             {/* Reset */}
             <TouchableOpacity onPress={resetTimer} style={styles.controlBtnSecondary}>
               <Text style={styles.controlBtnSecondaryText}>↺</Text>
@@ -255,9 +253,7 @@ export default function StudyScreen({ navigation }) {
               style={[
                 styles.controlBtnPrimary,
                 {
-                  backgroundColor: running
-                    ? palette.elevated
-                    : `${modeConfig.color}18`,
+                  backgroundColor: running ? palette.elevated : `${modeConfig.color}18`,
                   borderColor: modeConfig.color,
                 },
               ]}
@@ -275,27 +271,34 @@ export default function StudyScreen({ navigation }) {
             >
               <Text style={styles.controlBtnSecondaryText}>⏭</Text>
             </TouchableOpacity>
-
           </View>
         </View>
 
         {/* Selector de asignatura */}
         <Text style={styles.sectionLabel}>ESTUDIANDO</Text>
         <ScrollView
-          horizontal showsHorizontalScrollIndicator={false}
-          style={styles.subjectScroll} contentContainerStyle={styles.subjectScrollContent}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.subjectScroll}
+          contentContainerStyle={styles.subjectScrollContent}
         >
           <TouchableOpacity
-            onPress={() => selectSubject(null)}           // ← cambia setSelectedSubj por selectSubject
+            onPress={() => selectSubject(null)} // ← cambia setSelectedSubj por selectSubject
             style={[styles.subjectChip, selectedSubj === null && styles.subjectChipActive]}
           >
-            <Text style={[styles.subjectChipText, selectedSubj === null && styles.subjectChipTextActive]}>
+            <Text
+              style={[
+                styles.subjectChipText,
+                selectedSubj === null && styles.subjectChipTextActive,
+              ]}
+            >
               Sin asignatura
             </Text>
           </TouchableOpacity>
-          {activeSubjectsByBlock.map(s => (
+          {activeSubjectsByBlock.map((s) => (
             <TouchableOpacity
-              key={s.id} onPress={() => selectSubject(s.id)}   // ← cambia setSelectedSubj por selectSubject
+              key={s.id}
+              onPress={() => selectSubject(s.id)} // ← cambia setSelectedSubj por selectSubject
               style={[
                 styles.subjectChip,
                 selectedSubj === s.id && {
@@ -304,8 +307,15 @@ export default function StudyScreen({ navigation }) {
                 },
               ]}
             >
-              <View style={[styles.subjectChipDot, { backgroundColor: s.color || palette.accent }]} />
-              <Text style={[styles.subjectChipText, selectedSubj === s.id && { color: s.color || palette.accent }]}>
+              <View
+                style={[styles.subjectChipDot, { backgroundColor: s.color || palette.accent }]}
+              />
+              <Text
+                style={[
+                  styles.subjectChipText,
+                  selectedSubj === s.id && { color: s.color || palette.accent },
+                ]}
+              >
                 {s.name}
               </Text>
             </TouchableOpacity>
@@ -323,13 +333,18 @@ export default function StudyScreen({ navigation }) {
 
           {showGoalPicker && (
             <View style={styles.goalPicker}>
-              {WEEKLY_GOALS.map(g => (
+              {WEEKLY_GOALS.map((g) => (
                 <TouchableOpacity
                   key={g}
-                  onPress={() => { setWeeklyGoalValue(g); setShowGoalPicker(false); }}
+                  onPress={() => {
+                    setWeeklyGoalValue(g);
+                    setShowGoalPicker(false);
+                  }}
                   style={[styles.goalChip, weeklyGoal === g && styles.goalChipActive]}
                 >
-                  <Text style={[styles.goalChipText, weeklyGoal === g && styles.goalChipTextActive]}>
+                  <Text
+                    style={[styles.goalChipText, weeklyGoal === g && styles.goalChipTextActive]}
+                  >
                     {g}h
                   </Text>
                 </TouchableOpacity>
@@ -339,10 +354,15 @@ export default function StudyScreen({ navigation }) {
 
           <View style={styles.goalProgress}>
             <View style={styles.goalProgressTrack}>
-              <View style={[
-                styles.goalProgressFill,
-                { width: `${goalProgress * 100}%`, backgroundColor: goalProgress >= 1 ? palette.success : palette.accent },
-              ]} />
+              <View
+                style={[
+                  styles.goalProgressFill,
+                  {
+                    width: `${goalProgress * 100}%`,
+                    backgroundColor: goalProgress >= 1 ? palette.success : palette.accent,
+                  },
+                ]}
+              />
             </View>
             <Text style={styles.goalProgressText}>
               {formatHours(weekMinutes)} / {weeklyGoal}h{goalProgress >= 1 ? '  ✓' : ''}
@@ -355,18 +375,27 @@ export default function StudyScreen({ navigation }) {
           <>
             <Text style={styles.sectionLabel}>ESTA SEMANA</Text>
             {activeSubjectsByBlock
-              .filter(s => minutesBySubject[s.id])
+              .filter((s) => minutesBySubject[s.id])
               .sort((a, b) => (minutesBySubject[b.id] || 0) - (minutesBySubject[a.id] || 0))
-              .map(s => {
-                const mins    = minutesBySubject[s.id] || 0;
+              .map((s) => {
+                const mins = minutesBySubject[s.id] || 0;
                 const maxMins = Math.max(...Object.values(minutesBySubject));
-                const pct     = maxMins > 0 ? mins / maxMins : 0;
+                const pct = maxMins > 0 ? mins / maxMins : 0;
                 return (
                   <View key={s.id} style={styles.historyRow}>
-                    <View style={[styles.historyDot, { backgroundColor: s.color || palette.accent }]} />
-                    <Text style={styles.historyName} numberOfLines={1}>{s.name}</Text>
+                    <View
+                      style={[styles.historyDot, { backgroundColor: s.color || palette.accent }]}
+                    />
+                    <Text style={styles.historyName} numberOfLines={1}>
+                      {s.name}
+                    </Text>
                     <View style={styles.historyBar}>
-                      <View style={[styles.historyBarFill, { width: `${pct * 100}%`, backgroundColor: s.color || palette.accent }]} />
+                      <View
+                        style={[
+                          styles.historyBarFill,
+                          { width: `${pct * 100}%`, backgroundColor: s.color || palette.accent },
+                        ]}
+                      />
                     </View>
                     <Text style={styles.historyTime}>{formatHours(mins)}</Text>
                   </View>
@@ -384,109 +413,184 @@ export default function StudyScreen({ navigation }) {
 // ─── ESTILOS ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  container:     { flex: 1, backgroundColor: palette.black },
+  container: { flex: 1, backgroundColor: palette.black },
   header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingVertical: 12,
-    borderBottomWidth: 0.5, borderBottomColor: palette.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderBottomWidth: 0.5,
+    borderBottomColor: palette.border,
   },
-  backBtn:       { paddingVertical: 4, width: 60 },
-  backText:      { fontSize: 15, color: palette.accent },
-  headerTitle:   { fontSize: 17, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
-  scroll:        { flex: 1 },
+  backBtn: { paddingVertical: 4, width: 60 },
+  backText: { fontSize: 15, color: palette.accent },
+  headerTitle: { fontSize: 17, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
+  scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 20 },
 
   modeRow: { flexDirection: 'row', gap: 8, marginBottom: 20, flexWrap: 'wrap' },
   modeChip: {
-    paddingVertical: 8, paddingHorizontal: 16, borderRadius: 20,
-    borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: palette.border,
+    backgroundColor: palette.surface,
   },
   modeChipText: { fontSize: 13, fontWeight: '500', color: palette.textSecondary },
 
   timerCard: {
-    backgroundColor: palette.surface, borderWidth: 0.5, borderColor: palette.border,
-    borderRadius: 24, padding: 24, marginBottom: 20, alignItems: 'center',
+    backgroundColor: palette.surface,
+    borderWidth: 0.5,
+    borderColor: palette.border,
+    borderRadius: 24,
+    padding: 24,
+    marginBottom: 20,
+    alignItems: 'center',
   },
 
   // Círculo del temporizador
   timerCircle: {
-    width: 220, height: 220, borderRadius: 110,
-    backgroundColor: palette.elevated, marginBottom: 28,
-    alignItems: 'center', justifyContent: 'center',
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: palette.elevated,
+    marginBottom: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   timerCircleInner: {
-    width: 196, height: 196, borderRadius: 98,
-    borderWidth: 2, alignItems: 'center', justifyContent: 'center',
+    width: 196,
+    height: 196,
+    borderRadius: 98,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  timerText:     { fontSize: 52, fontWeight: '600', letterSpacing: -2 },
-  timerMode:     { fontSize: 13, color: palette.textTertiary, marginTop: 4 },
-  pomodoroCount: { fontSize: 12, marginTop: 8, color: palette.textTertiary, fontWeight: '500', letterSpacing: 0.5 },
-  pausedText:    { fontSize: 9, color: 'rgba(255,255,255,0.35)', fontWeight: '700', letterSpacing: 1.5, marginTop: 6 },
+  timerText: { fontSize: 52, fontWeight: '600', letterSpacing: -2 },
+  timerMode: { fontSize: 13, color: palette.textTertiary, marginTop: 4 },
+  pomodoroCount: {
+    fontSize: 12,
+    marginTop: 8,
+    color: palette.textTertiary,
+    fontWeight: '500',
+    letterSpacing: 0.5,
+  },
+  pausedText: {
+    fontSize: 9,
+    color: 'rgba(255,255,255,0.35)',
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    marginTop: 6,
+  },
 
   // ── Controles ──
   controls: { flexDirection: 'row', alignItems: 'center', gap: 14, width: '100%' },
 
   // Botón secundario (reset, skip) — círculo pequeño
   controlBtnSecondary: {
-    width: 50, height: 50, borderRadius: 25,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     backgroundColor: palette.elevated,
-    alignItems: 'center', justifyContent: 'center',
-    borderWidth: 0.5, borderColor: palette.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 0.5,
+    borderColor: palette.border,
   },
   controlBtnSecondaryText: { fontSize: 20, color: palette.textSecondary },
 
   // Botón primario (play/pausa) — pill expansible
   controlBtnPrimary: {
-    flex: 1, paddingVertical: 17,
-    borderRadius: 16, alignItems: 'center', justifyContent: 'center',
+    flex: 1,
+    paddingVertical: 17,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1.5,
   },
   controlBtnPrimaryText: {
-    fontSize: 17, fontWeight: '600', letterSpacing: -0.3,
+    fontSize: 17,
+    fontWeight: '600',
+    letterSpacing: -0.3,
   },
 
   // Selector asignatura
   sectionLabel: {
-    fontSize: 11, fontWeight: '500', letterSpacing: 1.2,
-    color: palette.textTertiary, marginBottom: 10,
+    fontSize: 11,
+    fontWeight: '500',
+    letterSpacing: 1.2,
+    color: palette.textTertiary,
+    marginBottom: 10,
   },
-  subjectScroll:        { marginBottom: 20 },
+  subjectScroll: { marginBottom: 20 },
   subjectScrollContent: { gap: 8, paddingRight: 8 },
   subjectChip: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20,
-    borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: palette.border,
+    backgroundColor: palette.surface,
   },
-  subjectChipActive:     { borderColor: palette.accent, backgroundColor: palette.accentDim },
-  subjectChipDot:        { width: 8, height: 8, borderRadius: 4 },
-  subjectChipText:       { fontSize: 13, color: palette.textSecondary },
+  subjectChipActive: { borderColor: palette.accent, backgroundColor: palette.accentDim },
+  subjectChipDot: { width: 8, height: 8, borderRadius: 4 },
+  subjectChipText: { fontSize: 13, color: palette.textSecondary },
   subjectChipTextActive: { color: palette.accent, fontWeight: '500' },
 
   // Reto semanal
   goalCard: {
-    backgroundColor: palette.surface, borderWidth: 0.5, borderColor: palette.border,
-    borderRadius: 16, padding: 16, marginBottom: 20,
+    backgroundColor: palette.surface,
+    borderWidth: 0.5,
+    borderColor: palette.border,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 20,
   },
-  goalHeader:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  goalEdit:            { fontSize: 13, color: palette.accent, fontWeight: '500' },
-  goalPicker:          { flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 14 },
+  goalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  goalEdit: { fontSize: 13, color: palette.accent, fontWeight: '500' },
+  goalPicker: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 14 },
   goalChip: {
-    paddingVertical: 7, paddingHorizontal: 16, borderRadius: 10,
-    borderWidth: 1, borderColor: palette.border, backgroundColor: palette.elevated,
+    paddingVertical: 7,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: palette.border,
+    backgroundColor: palette.elevated,
   },
-  goalChipActive:      { borderColor: palette.accent, backgroundColor: palette.accentDim },
-  goalChipText:        { fontSize: 14, fontWeight: '500', color: palette.textSecondary },
-  goalChipTextActive:  { color: palette.accent },
-  goalProgress:        { gap: 8 },
-  goalProgressTrack:   { height: 6, backgroundColor: palette.elevated, borderRadius: 3, overflow: 'hidden' },
-  goalProgressFill:    { height: '100%', borderRadius: 3 },
-  goalProgressText:    { fontSize: 13, color: palette.textSecondary, textAlign: 'right' },
+  goalChipActive: { borderColor: palette.accent, backgroundColor: palette.accentDim },
+  goalChipText: { fontSize: 14, fontWeight: '500', color: palette.textSecondary },
+  goalChipTextActive: { color: palette.accent },
+  goalProgress: { gap: 8 },
+  goalProgressTrack: {
+    height: 6,
+    backgroundColor: palette.elevated,
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  goalProgressFill: { height: '100%', borderRadius: 3 },
+  goalProgressText: { fontSize: 13, color: palette.textSecondary, textAlign: 'right' },
 
   // Historial
-  historyRow:     { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
-  historyDot:     { width: 8, height: 8, borderRadius: 4, flexShrink: 0 },
-  historyName:    { fontSize: 13, color: palette.textSecondary, width: 100 },
-  historyBar:     { flex: 1, height: 5, backgroundColor: palette.elevated, borderRadius: 3, overflow: 'hidden' },
+  historyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+  historyDot: { width: 8, height: 8, borderRadius: 4, flexShrink: 0 },
+  historyName: { fontSize: 13, color: palette.textSecondary, width: 100 },
+  historyBar: {
+    flex: 1,
+    height: 5,
+    backgroundColor: palette.elevated,
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
   historyBarFill: { height: '100%', borderRadius: 3 },
-  historyTime:    { fontSize: 12, color: palette.textTertiary, width: 44, textAlign: 'right' },
+  historyTime: { fontSize: 12, color: palette.textTertiary, width: 44, textAlign: 'right' },
 });
