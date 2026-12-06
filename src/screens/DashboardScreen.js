@@ -29,6 +29,7 @@ import { getDailyPhrase } from '../utils/dailyPhrases';
 import { daysUntil } from '../utils/notifications';
 import palette from '../theme/colors';
 import BackButton from '../components/BackButton';
+import usePressScale from '../hooks/usePressScale';
 
 const BLOCK_LABELS = {
   trimestres: { short: 'T', name: 'Trimestre' },
@@ -344,6 +345,7 @@ const chStyles = StyleSheet.create({
     marginBottom: 6,
   },
   grade: {
+    fontVariant: ['tabular-nums'],
     fontSize: 40,
     fontWeight: '600',
     letterSpacing: -1.5,
@@ -372,6 +374,7 @@ const chStyles = StyleSheet.create({
   stat: { flex: 1, alignItems: 'center' },
   statDivider: { width: 0.5, height: 28, backgroundColor: palette.border },
   statNum: {
+    fontVariant: ['tabular-nums'],
     fontSize: 20,
     fontWeight: '600',
     color: palette.textPrimary,
@@ -401,6 +404,7 @@ const chStyles = StyleSheet.create({
     gap: 8,
   },
   compactGrade: {
+    fontVariant: ['tabular-nums'],
     fontSize: 22,
     fontWeight: '600',
     letterSpacing: -0.8,
@@ -451,6 +455,7 @@ export default function DashboardScreen({ navigation }) {
   const [avgDisplay, setAvgDisplay] = useState(blockAvg);
   const scrollY = useRef(new Animated.Value(0)).current;
   const scrollMetrics = useRef({ content: 0, viewport: 0 });
+  const addPress = usePressScale();
 
   useEffect(() => {
     AsyncStorage.getItem('@gradus_collapsed_blocks')
@@ -632,19 +637,28 @@ export default function DashboardScreen({ navigation }) {
             </View>
           </View>
           <View style={styles.headerPrimary}>
-            <TouchableOpacity onPress={toggleSearch} style={styles.iconBtn}>
+            <TouchableOpacity
+              onPress={toggleSearch}
+              style={styles.iconBtn}
+              hitSlop={{ top: 4, bottom: 4, left: 3, right: 3 }}
+            >
               <Ionicons
                 name={searchOpen ? 'close' : 'search-outline'}
                 size={18}
                 color={palette.textSecondary}
               />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('Stats')} style={styles.iconBtn}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Stats')}
+              style={styles.iconBtn}
+              hitSlop={{ top: 4, bottom: 4, left: 3, right: 3 }}
+            >
               <Ionicons name="stats-chart-outline" size={18} color={palette.textSecondary} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => navigation.navigate('Settings')}
               style={styles.iconBtn}
+              hitSlop={{ top: 4, bottom: 4, left: 3, right: 3 }}
             >
               <Ionicons name="settings-outline" size={18} color={palette.textSecondary} />
             </TouchableOpacity>
@@ -775,8 +789,10 @@ export default function DashboardScreen({ navigation }) {
         })}
 
         <TouchableOpacity
-          style={styles.addBtn}
+          style={[styles.addBtn, addPress.scaleStyle]}
           onPress={() => navigation.navigate('AddSubject')}
+          onPressIn={addPress.onPressIn}
+          onPressOut={addPress.onPressOut}
           activeOpacity={0.7}
         >
           <Text style={styles.addBtnText}>+ Nueva asignatura</Text>
@@ -1416,9 +1432,9 @@ const styles = StyleSheet.create({
     color: palette.textTertiary,
     marginBottom: 4,
   },
-  avgValue: { fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },
+  avgValue: { fontVariant: ['tabular-nums'], fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },
   avgRight: { alignItems: 'flex-end', gap: 6 },
-  avgStat: { fontSize: 12, color: palette.textTertiary },
+  avgStat: { fontVariant: ['tabular-nums'], fontSize: 12, color: palette.textTertiary },
   avgBadge: { borderWidth: 1, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 10 },
   avgBadgeText: { fontSize: 12, fontWeight: '600' },
   scroll: { flex: 1 },
@@ -1459,9 +1475,14 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: 6,
   },
-  optionalTagText: { fontSize: 9, fontWeight: '700', color: palette.accent, letterSpacing: 0.5 },
+  optionalTagText: { fontSize: 11, fontWeight: '700', color: palette.accent, letterSpacing: 0.5 },
   cardGradeBox: { borderRadius: 10, paddingVertical: 6, paddingHorizontal: 12 },
-  cardGrade: { fontSize: 20, fontWeight: '700', letterSpacing: -1.0 },
+  cardGrade: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: -1.0,
+  },
   cardGradePlaceholder: { fontSize: 20, fontWeight: '700', color: palette.textTertiary },
   progressBar: {
     height: 2,
@@ -1473,7 +1494,14 @@ const styles = StyleSheet.create({
   progressFill: { height: '100%', borderRadius: 2 },
   cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardPartsText: { fontSize: 12, color: palette.textTertiary, fontWeight: '500' },
-  cardNeeded: { fontSize: 12, fontWeight: '600', flexShrink: 1, textAlign: 'right', marginLeft: 8 },
+  cardNeeded: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 12,
+    fontWeight: '600',
+    flexShrink: 1,
+    textAlign: 'right',
+    marginLeft: 8,
+  },
   addBtn: {
     borderWidth: 1,
     borderColor: palette.borderStrong,
@@ -1534,7 +1562,13 @@ const styles = StyleSheet.create({
     color: palette.textTertiary,
     marginBottom: 8,
   },
-  modalAvgValue: { fontSize: 48, fontWeight: '600', letterSpacing: -2, lineHeight: 54 },
+  modalAvgValue: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 48,
+    fontWeight: '600',
+    letterSpacing: -2,
+    lineHeight: 54,
+  },
   modalAvgStatus: { fontSize: 14, fontWeight: '600', marginTop: 6 },
   modalBtn: {
     backgroundColor: palette.accent,
@@ -1603,7 +1637,7 @@ const blockStyles = StyleSheet.create({
     borderRadius: 4,
   },
   dotsMore: {
-    fontSize: 10,
+    fontSize: 11,
     color: palette.textTertiary,
     marginLeft: 2,
   },
@@ -1618,7 +1652,7 @@ const blockStyles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   activeBadgeText: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
     color: palette.accent,
     letterSpacing: 1,
@@ -1701,5 +1735,11 @@ const examStyles = StyleSheet.create({
   info: { flex: 1 },
   partName: { fontSize: 13, fontWeight: '500', color: palette.textPrimary, marginBottom: 2 },
   subjectName: { fontSize: 12, color: palette.textTertiary },
-  daysValue: { fontSize: 13, fontWeight: '600', minWidth: 36, textAlign: 'right' },
+  daysValue: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 13,
+    fontWeight: '600',
+    minWidth: 36,
+    textAlign: 'right',
+  },
 });

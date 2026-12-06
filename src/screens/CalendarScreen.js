@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
   },
-  navBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  navBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   navDivider: { width: 0.5, height: '60%', backgroundColor: palette.border, alignSelf: 'center' },
   navArrowText: { fontSize: 20, color: palette.textSecondary, lineHeight: 24 },
 
@@ -429,5 +429,5 @@ const styles = StyleSheet.create({
   examSubject: { fontSize: 12, color: palette.textTertiary },
   examRight: { alignItems: 'flex-end', paddingRight: 14, gap: 2 },
   examDate: { fontSize: 12, fontWeight: '500' },
-  examDays: { fontSize: 11 },
+  examDays: { fontVariant: ['tabular-nums'], fontSize: 11 },
 });

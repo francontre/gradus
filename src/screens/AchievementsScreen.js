@@ -149,13 +149,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   summarySmall: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.textTertiary,
     marginBottom: 6,
   },
   summaryCount: {
+    fontVariant: ['tabular-nums'],
     fontSize: 38,
     fontWeight: '700',
     color: palette.textPrimary,
@@ -171,7 +172,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     alignItems: 'center',
   },
-  streakNum: { fontSize: 24, fontWeight: '700', color: palette.warning },
+  streakNum: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 24,
+    fontWeight: '700',
+    color: palette.warning,
+  },
   streakLbl: { fontSize: 11, color: palette.warning, opacity: 0.7 },
   progressTrack: {
     height: 5,
@@ -181,7 +187,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   progressFill: { height: '100%', backgroundColor: palette.accent, borderRadius: 3 },
-  progressPct: { fontSize: 12, color: palette.textTertiary },
+  progressPct: { fontVariant: ['tabular-nums'], fontSize: 12, color: palette.textTertiary },
 
   categorySection: { marginBottom: 24 },
   categoryHeader: {
@@ -191,12 +197,17 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   categoryTitle: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.textTertiary,
   },
-  categoryCount: { fontSize: 12, fontWeight: '500', color: palette.textTertiary },
+  categoryCount: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 12,
+    fontWeight: '500',
+    color: palette.textTertiary,
+  },
 
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   card: {

@@ -296,7 +296,13 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginBottom: 6,
   },
-  resultGrade: { fontSize: 52, fontWeight: '600', letterSpacing: -2, lineHeight: 58 },
+  resultGrade: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 52,
+    fontWeight: '600',
+    letterSpacing: -2,
+    lineHeight: 58,
+  },
   resultObj: { fontSize: 13, color: palette.textTertiary, marginTop: 4 },
   resultRight: { alignItems: 'flex-end', paddingTop: 4 },
   badge: {
@@ -309,7 +315,12 @@ const styles = StyleSheet.create({
   separator: { height: 1, marginBottom: 16 },
   neededRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
   neededLabel: { fontSize: 14, color: palette.textSecondary },
-  neededValue: { fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },
+  neededValue: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 28,
+    fontWeight: '600',
+    letterSpacing: -0.8,
+  },
   neededText: { fontSize: 14, fontWeight: '500', lineHeight: 20 },
   passNeeded: { fontSize: 13, color: palette.textTertiary, marginTop: 10, fontStyle: 'italic' },
   sectionLabel: {
@@ -339,7 +350,7 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
     paddingHorizontal: 6,
   },
-  realBadgeText: { fontSize: 10, fontWeight: '600', color: palette.accent },
+  realBadgeText: { fontSize: 11, fontWeight: '600', color: palette.accent },
   simWeight: { fontSize: 12, color: palette.textTertiary },
   simInput: {
     fontSize: 20,

@@ -554,6 +554,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statValue: {
+    fontVariant: ['tabular-nums'],
     fontSize: 28,
     fontWeight: '700',
     color: palette.textPrimary,

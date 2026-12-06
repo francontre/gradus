@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import palette from '../theme/colors';
 import BackButton from '../components/BackButton';
+import usePressScale from '../hooks/usePressScale';
 
 // ─── CONFIGURACIÓN ────────────────────────────────────────────────────────────
 
@@ -51,6 +52,7 @@ export default function StudyScreen({ navigation }) {
   const [selectedSubj, setSelectedSubj] = useState(null);
   const [pomodoroCount, setPomodoroCount] = useState(0);
   const [showGoalPicker, setShowGoalPicker] = useState(false);
+  const playPress = usePressScale();
 
   const startTimeRef = useRef(null);
   const intervalRef = useRef(null);
@@ -256,7 +258,10 @@ export default function StudyScreen({ navigation }) {
                   backgroundColor: running ? palette.elevated : `${modeConfig.color}18`,
                   borderColor: modeConfig.color,
                 },
+                playPress.scaleStyle,
               ]}
+              onPressIn={playPress.onPressIn}
+              onPressOut={playPress.onPressOut}
               activeOpacity={0.75}
             >
               <Text style={[styles.controlBtnPrimaryText, { color: modeConfig.color }]}>
@@ -468,7 +473,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  timerText: { fontSize: 52, fontWeight: '600', letterSpacing: -2 },
+  timerText: { fontVariant: ['tabular-nums'], fontSize: 52, fontWeight: '600', letterSpacing: -2 },
   timerMode: { fontSize: 13, color: palette.textTertiary, marginTop: 4 },
   pomodoroCount: {
     fontSize: 12,
@@ -478,7 +483,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   pausedText: {
-    fontSize: 9,
+    fontSize: 11,
     color: 'rgba(255,255,255,0.35)',
     fontWeight: '700',
     letterSpacing: 1.5,

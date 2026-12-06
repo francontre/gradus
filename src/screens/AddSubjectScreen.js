@@ -300,6 +300,7 @@ export default function AddSubjectScreen({ navigation, route }) {
                 <TouchableOpacity
                   key={c}
                   onPress={() => setColor(c)}
+                  hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
                   style={[
                     styles.colorDot,
                     { backgroundColor: c },

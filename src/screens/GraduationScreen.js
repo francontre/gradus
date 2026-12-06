@@ -377,7 +377,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   mainRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 20 },
-  mainValue: { fontSize: 56, fontWeight: '600', color: palette.accent, letterSpacing: -2 },
+  mainValue: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 56,
+    fontWeight: '600',
+    color: palette.accent,
+    letterSpacing: -2,
+  },
   mainTotal: { fontSize: 24, color: palette.textTertiary, fontWeight: '400' },
   bigProgressTrack: {
     height: 12,
@@ -392,7 +398,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.accent,
   },
   mainFooter: { flexDirection: 'row', justifyContent: 'space-between' },
-  mainPct: { fontSize: 13, color: palette.textSecondary },
+  mainPct: { fontVariant: ['tabular-nums'], fontSize: 13, color: palette.textSecondary },
   mainRemaining: { fontSize: 13, color: palette.textTertiary },
   expedienteCard: {
     backgroundColor: palette.surface,
@@ -410,7 +416,13 @@ const styles = StyleSheet.create({
     color: palette.textTertiary,
     marginBottom: 10,
   },
-  expedienteValue: { fontSize: 48, fontWeight: '600', letterSpacing: -1.5, marginBottom: 4 },
+  expedienteValue: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 48,
+    fontWeight: '600',
+    letterSpacing: -1.5,
+    marginBottom: 4,
+  },
   expedienteHint: { fontSize: 12, color: palette.textTertiary, textAlign: 'center' },
   blockCard: {
     backgroundColor: palette.surface,
@@ -430,7 +442,7 @@ const styles = StyleSheet.create({
   blockName: { fontSize: 15, fontWeight: '500', color: palette.textPrimary, marginBottom: 3 },
   blockSubs: { fontSize: 12, color: palette.textTertiary },
   blockRight: { alignItems: 'flex-end', gap: 3 },
-  blockAvg: { fontSize: 22, fontWeight: '600', letterSpacing: -0.5 },
+  blockAvg: { fontVariant: ['tabular-nums'], fontSize: 22, fontWeight: '600', letterSpacing: -0.5 },
   blockCredits: { fontSize: 12, color: palette.textTertiary },
   blockProgress: {
     height: 4,
@@ -454,7 +466,12 @@ const styles = StyleSheet.create({
   subjLeft: { flex: 1, marginRight: 12 },
   subjName: { fontSize: 14, fontWeight: '500', color: palette.textPrimary, marginBottom: 3 },
   subjBlock: { fontSize: 12, color: palette.textTertiary },
-  subjGrade: { fontSize: 18, fontWeight: '600', letterSpacing: -0.3 },
+  subjGrade: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 18,
+    fontWeight: '600',
+    letterSpacing: -0.3,
+  },
   emptyState: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 32 },
   emptyIcon: { fontSize: 36, marginBottom: 16 },
   emptyTitle: { fontSize: 18, fontWeight: '600', color: palette.textPrimary, marginBottom: 8 },

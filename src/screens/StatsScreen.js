@@ -831,7 +831,7 @@ function EvolucionView({ subjects, blockAverages, blockLabel, totalBlocks, weigh
                   style={{
                     position: 'absolute',
                     left: -22,
-                    fontSize: 9,
+                    fontSize: 11,
                     color: palette.textTertiary,
                   }}
                 >
@@ -848,7 +848,7 @@ function EvolucionView({ subjects, blockAverages, blockLabel, totalBlocks, weigh
                   position: 'absolute',
                   left: 24 + getX(b) - 10,
                   top: chartH + 10,
-                  fontSize: 10,
+                  fontSize: 11,
                   color: palette.textTertiary,
                   width: 20,
                   textAlign: 'center',
@@ -1063,7 +1063,7 @@ const evoStyles = StyleSheet.create({
   trendRight: { alignItems: 'flex-end', gap: 2 },
   trendArrow: { fontSize: 20, fontWeight: '700' },
   trendDiff: { fontSize: 14, fontWeight: '600' },
-  trendPct: { fontSize: 11, color: palette.textTertiary },
+  trendPct: { fontVariant: ['tabular-nums'], fontSize: 11, color: palette.textTertiary },
   rankRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1076,6 +1076,7 @@ const evoStyles = StyleSheet.create({
     marginBottom: 8,
   },
   rankNum: {
+    fontVariant: ['tabular-nums'],
     fontSize: 13,
     fontWeight: '700',
     color: palette.textTertiary,
@@ -1153,6 +1154,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   compareValue: {
+    fontVariant: ['tabular-nums'],
     fontSize: 28,
     fontWeight: '600',
     color: palette.textPrimary,
@@ -1160,7 +1162,7 @@ const styles = StyleSheet.create({
   },
   arrowBox: { alignItems: 'center', gap: 4 },
   diffArrow: { fontSize: 28, fontWeight: '700' },
-  diffValue: { fontSize: 13, fontWeight: '600' },
+  diffValue: { fontVariant: ['tabular-nums'], fontSize: 13, fontWeight: '600' },
   blockRow: { flexDirection: 'row', gap: 8, marginBottom: 16, flexWrap: 'wrap' },
   blockChip: {
     paddingVertical: 7,
@@ -1199,12 +1201,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   annualStatValue: {
+    fontVariant: ['tabular-nums'],
     fontSize: 22,
     fontWeight: '600',
     color: palette.textPrimary,
     letterSpacing: -0.5,
   },
-  annualStatLabel: { fontSize: 10, color: palette.textTertiary, marginTop: 3, textAlign: 'center' },
+  annualStatLabel: { fontSize: 11, color: palette.textTertiary, marginTop: 3, textAlign: 'center' },
   annualBlockCard: {
     backgroundColor: palette.surface,
     borderWidth: 1,
@@ -1220,7 +1223,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   annualBlockName: { fontSize: 15, fontWeight: '500', color: palette.textPrimary },
-  annualBlockAvg: { fontSize: 22, fontWeight: '600', letterSpacing: -0.5 },
+  annualBlockAvg: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 22,
+    fontWeight: '600',
+    letterSpacing: -0.5,
+  },
   annualBlockSub: { fontSize: 12, color: palette.textTertiary, marginBottom: 10 },
   annualBlockBar: {
     height: 4,
@@ -1233,7 +1241,13 @@ const styles = StyleSheet.create({
   radarLegendRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   radarLegendDot: { width: 8, height: 8, borderRadius: 4, flexShrink: 0 },
   radarLegendName: { flex: 1, fontSize: 13, color: palette.textSecondary },
-  radarLegendGrade: { fontSize: 13, fontWeight: '600', minWidth: 36, textAlign: 'right' },
+  radarLegendGrade: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 13,
+    fontWeight: '600',
+    minWidth: 36,
+    textAlign: 'right',
+  },
 });
 
 const chartStyles = StyleSheet.create({
@@ -1247,7 +1261,7 @@ const chartStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  refLabel: { fontSize: 10, color: palette.textTertiary, position: 'absolute', left: 0, top: -8 },
+  refLabel: { fontSize: 11, color: palette.textTertiary, position: 'absolute', left: 0, top: -8 },
   barsRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -1273,7 +1287,13 @@ const hBarStyles = StyleSheet.create({
     overflow: 'hidden',
   },
   fill: { height: '100%', borderRadius: 4 },
-  value: { fontSize: 13, fontWeight: '600', width: 36, textAlign: 'right' },
+  value: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 13,
+    fontWeight: '600',
+    width: 36,
+    textAlign: 'right',
+  },
 });
 
 const detailStyles = StyleSheet.create({

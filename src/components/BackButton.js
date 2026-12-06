@@ -7,7 +7,12 @@ import palette from '../theme/colors';
 
 export default function BackButton({ onPress, label = 'Volver', style }) {
   return (
-    <TouchableOpacity onPress={onPress} style={[styles.container, style]} activeOpacity={0.7}>
+    <TouchableOpacity
+      onPress={onPress}
+      style={[styles.container, style]}
+      activeOpacity={0.7}
+      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+    >
       <Ionicons name="chevron-back" size={20} color={palette.accent} />
       <Text style={styles.label}>{label}</Text>
     </TouchableOpacity>

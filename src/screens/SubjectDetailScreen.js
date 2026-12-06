@@ -139,7 +139,11 @@ export default function SubjectDetailScreen({ route, navigation }) {
               <Text style={[styles.editBtnText, { color: subjectColor }]}>Editar</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={handleMenu} style={styles.menuBtn}>
+            <TouchableOpacity
+              onPress={handleMenu}
+              style={styles.menuBtn}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+            >
               <Text style={styles.menuBtnText}>⋮</Text>
             </TouchableOpacity>
           </View>
@@ -680,6 +684,7 @@ const GradeRow = React.memo(function GradeRow({
               <TouchableOpacity
                 onPress={handleSave}
                 style={[styles.saveGradeBtn, { backgroundColor: subjectColor }]}
+                hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               >
                 <Text style={styles.saveGradeBtnText}>✓</Text>
               </TouchableOpacity>
@@ -1315,20 +1320,31 @@ const styles = StyleSheet.create({
   },
   summaryLeft: { flex: 1 },
   summaryLbl: {
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.5,
     color: palette.textTertiary,
     fontWeight: '700',
     marginBottom: 8,
     textTransform: 'uppercase',
   },
-  summaryGrade: { fontSize: 54, fontWeight: '700', letterSpacing: -3, lineHeight: 54 },
+  summaryGrade: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 54,
+    fontWeight: '700',
+    letterSpacing: -3,
+    lineHeight: 54,
+  },
   summaryMeta: { fontSize: 12, color: palette.textTertiary, marginTop: 6, fontWeight: '500' },
   badge: { borderWidth: 1, borderRadius: 8, paddingVertical: 5, paddingHorizontal: 10 },
   badgeText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
   sep: { height: 1, marginBottom: 16 },
   neededLabel: { fontSize: 13, color: palette.textTertiary, fontWeight: '500' },
-  neededValue: { fontSize: 22, fontWeight: '700', letterSpacing: -0.5 },
+  neededValue: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: -0.5,
+  },
   neededText: { fontSize: 13, fontWeight: '600', lineHeight: 20 },
   mhCard: {
     backgroundColor: 'rgba(245,158,11,0.06)',
@@ -1339,7 +1355,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   mhLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.warning,
@@ -1347,9 +1363,15 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   mhDesc: { fontSize: 13, color: palette.textSecondary },
-  mhValue: { fontSize: 22, fontWeight: '600', color: palette.warning, letterSpacing: -0.5 },
+  mhValue: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 22,
+    fontWeight: '600',
+    color: palette.warning,
+    letterSpacing: -0.5,
+  },
   sectionLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.textTertiary,
@@ -1375,7 +1397,13 @@ const styles = StyleSheet.create({
     backgroundColor: palette.elevated,
     borderRadius: 8,
   },
-  gradeValue: { fontSize: 18, fontWeight: '600', minWidth: 36, textAlign: 'center' },
+  gradeValue: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 18,
+    fontWeight: '600',
+    minWidth: 36,
+    textAlign: 'center',
+  },
   gradePlaceholder: { fontSize: 13, color: palette.textTertiary },
   gradeInput: {
     fontSize: 18,
@@ -1387,7 +1415,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
-  gradeContrib: { fontSize: 11, color: palette.textTertiary, marginTop: 3 },
+  gradeContrib: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 11,
+    color: palette.textTertiary,
+    marginTop: 3,
+  },
   commentRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1437,7 +1470,7 @@ const noteStyles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
-  label: { fontSize: 10, fontWeight: '600', letterSpacing: 1.4, color: palette.textTertiary },
+  label: { fontSize: 11, fontWeight: '600', letterSpacing: 1.4, color: palette.textTertiary },
   action: { fontSize: 13, color: palette.textSecondary },
   input: {
     fontSize: 14,
@@ -1470,8 +1503,13 @@ const cStyles = StyleSheet.create({
     padding: 10,
     alignItems: 'center',
   },
-  summaryNum: { fontSize: 20, fontWeight: '600', color: palette.textPrimary },
-  summaryLbl: { fontSize: 10, color: palette.textTertiary, marginTop: 2, textAlign: 'center' },
+  summaryNum: {
+    fontVariant: ['tabular-nums'],
+    fontSize: 20,
+    fontWeight: '600',
+    color: palette.textPrimary,
+  },
+  summaryLbl: { fontSize: 11, color: palette.textTertiary, marginTop: 2, textAlign: 'center' },
   alertBox: {
     backgroundColor: 'rgba(245,158,11,0.08)',
     borderWidth: 0.5,
@@ -1510,7 +1548,7 @@ const cStyles = StyleSheet.create({
   histDate: { fontSize: 11, color: palette.textTertiary, paddingLeft: 12, paddingBottom: 12 },
   histGrade: { fontSize: 18, fontWeight: '600', paddingRight: 12, paddingTop: 12 },
   countsBadge: { borderWidth: 0.5, borderRadius: 5, paddingVertical: 1, paddingHorizontal: 6 },
-  countsText: { fontSize: 10, fontWeight: '600' },
+  countsText: { fontSize: 11, fontWeight: '600' },
   form: {
     backgroundColor: palette.surface,
     borderWidth: 0.5,
