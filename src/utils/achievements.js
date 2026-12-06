@@ -1,7 +1,6 @@
 // src/utils/achievements.js
 
 import { calcCurrentGrade } from './gradeCalc';
-import BackButton from '../components/BackButton';
 
 // ─── DEFINICIÓN DE LOGROS ────────────────────────────────────────────────────
 
@@ -184,13 +183,17 @@ export const calcStreak = (accessDates) => {
     .filter((v, i, a) => a.indexOf(v) === i) // deduplicar
     .sort((a, b) => b - a); // más reciente primero
 
-  let streak = 1;
-  let expected = today.getTime() - 86400000; // ayer
+  // Se retrocede de día en día del calendario (no restando 24 h fijas): los días
+  // del cambio de hora duran 23 o 25 horas y la racha no debe romperse por eso.
+  const expectedDate = new Date(today);
+  expectedDate.setDate(expectedDate.getDate() - 1); // ayer
 
+  let streak = 1;
   for (let i = 0; i < sorted.length; i++) {
+    const expected = expectedDate.getTime();
     if (sorted[i] === expected) {
       streak++;
-      expected -= 86400000;
+      expectedDate.setDate(expectedDate.getDate() - 1);
     } else if (sorted[i] < expected) {
       break;
     }
