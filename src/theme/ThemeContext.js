@@ -10,6 +10,7 @@ import React, {
 import { Animated, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ACCENTS, PALETTES, buildColors } from './colors';
+import { setCurrentColors } from './palette';
 
 const STORAGE_KEY = '@gradus_theme_v1';
 const FADE_OUT_MS = 140;
@@ -68,7 +69,13 @@ export function ThemeProvider({ children }) {
     [paletteId, accentId, fadeAnim],
   );
 
-  const colors = useMemo(() => buildColors(paletteId, accentId), [paletteId, accentId]);
+  // La paleta viva se actualiza aquí, durante el render, para que todo lo que se
+  // pinte a continuación (en este mismo ciclo) ya lea los colores nuevos.
+  const colors = useMemo(() => {
+    const built = buildColors(paletteId, accentId);
+    setCurrentColors(built);
+    return built;
+  }, [paletteId, accentId]);
 
   const value = useMemo(
     () => ({
