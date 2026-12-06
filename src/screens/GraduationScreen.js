@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
   ScrollView,
   TextInput,
@@ -15,7 +14,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { saveData, loadData } from '../hooks/useStorage';
 import { useApp } from '../context/AppContext';
 import { calcCurrentGrade } from '../utils/gradeCalc';
-import palette from '../theme/colors';
+import palette from '../theme/palette';
+import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
 const BLOCK_LABELS = {
@@ -305,7 +305,7 @@ export default function GraduationScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: palette.black },
   header: {
     flexDirection: 'row',
@@ -476,4 +476,4 @@ const styles = StyleSheet.create({
   emptyIcon: { fontSize: 36, marginBottom: 16 },
   emptyTitle: { fontSize: 18, fontWeight: '600', color: palette.textPrimary, marginBottom: 8 },
   emptyText: { fontSize: 14, color: palette.textSecondary, textAlign: 'center', lineHeight: 22 },
-});
+}));

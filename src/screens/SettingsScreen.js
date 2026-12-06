@@ -1,7 +1,7 @@
 // src/screens/SettingsScreen.js
 
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Alert, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import {
@@ -12,8 +12,11 @@ import {
   exportCSVTemplate,
   parseCSV,
 } from '../utils/exportData';
+import * as Haptics from 'expo-haptics';
 import ShareCardModal from '../components/ShareCard';
-import palette from '../theme/colors';
+import { useTheme } from '../theme/ThemeContext';
+import palette from '../theme/palette';
+import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
 const LEVEL_LABELS = {
@@ -62,6 +65,12 @@ export default function SettingsScreen({ navigation }) {
     passGrade,
     weighted,
   } = useApp();
+  const { paletteId, accentId, changeTheme, palettes, accents } = useTheme();
+
+  const handlePickTheme = (newPaletteId, newAccentId) => {
+    Haptics.selectionAsync();
+    changeTheme(newPaletteId, newAccentId);
+  };
 
   const [csvPreview, setCsvPreview] = useState(null);
   const [csvImporting, setCsvImporting] = useState(false);
@@ -203,6 +212,57 @@ export default function SettingsScreen({ navigation }) {
           <StatCard value={totalSubjects} label="Asignaturas" />
           <StatCard value={gradedParts} label="Notas" />
           <StatCard value={unlockedIds?.length || 0} label="Logros" />
+        </View>
+
+        {/* Apariencia */}
+        <Text style={styles.sectionLabel}>APARIENCIA</Text>
+        <View style={styles.themeCard}>
+          <Text style={styles.themeSubLabel}>Fondo</Text>
+          <View style={styles.paletteRow}>
+            {Object.values(palettes).map((p) => {
+              const active = p.id === paletteId;
+              return (
+                <TouchableOpacity
+                  key={p.id}
+                  onPress={() => handlePickTheme(p.id, null)}
+                  style={[styles.paletteTile, active && styles.paletteTileActive]}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Fondo ${p.label}`}
+                  accessibilityState={{ selected: active }}
+                >
+                  <View style={styles.swatchRow}>
+                    {p.preview.map((color) => (
+                      <View key={color} style={[styles.swatch, { backgroundColor: color }]} />
+                    ))}
+                  </View>
+                  <Text style={[styles.paletteTileLabel, active && styles.paletteTileLabelActive]}>
+                    {p.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <Text style={styles.themeSubLabel}>Color de acento</Text>
+          <View style={styles.accentRow}>
+            {Object.values(accents).map((a) => {
+              const active = a.id === accentId;
+              return (
+                <TouchableOpacity
+                  key={a.id}
+                  onPress={() => handlePickTheme(null, a.id)}
+                  style={[styles.accentDot, active && styles.accentDotActive]}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Acento ${a.label}`}
+                  accessibilityState={{ selected: active }}
+                >
+                  <View style={[styles.accentDotInner, { backgroundColor: a.accent }]} />
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
 
         {/* Logros */}
@@ -495,7 +555,7 @@ function InfoRow({ label, value, last }) {
 
 // ─── ESTILOS ──────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: palette.black },
   header: {
     flexDirection: 'row',
@@ -563,6 +623,54 @@ const styles = StyleSheet.create({
   },
   statLabel: { fontSize: 11, color: palette.textTertiary, fontWeight: '500' },
 
+  themeCard: {
+    backgroundColor: palette.surface,
+    borderWidth: 0.5,
+    borderColor: palette.border,
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 28,
+  },
+  themeSubLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: palette.textSecondary,
+    marginBottom: 10,
+  },
+  paletteRow: { flexDirection: 'row', gap: 8, marginBottom: 20 },
+  paletteTile: {
+    flex: 1,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: palette.border,
+    padding: 8,
+    alignItems: 'center',
+    gap: 6,
+  },
+  paletteTileActive: { borderColor: palette.accent },
+  swatchRow: {
+    flexDirection: 'row',
+    width: '100%',
+    height: 28,
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+  swatch: { flex: 1 },
+  paletteTileLabel: { fontSize: 11, fontWeight: '500', color: palette.textTertiary },
+  paletteTileLabelActive: { color: palette.textPrimary },
+  accentRow: { flexDirection: 'row', gap: 14 },
+  accentDot: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  accentDotActive: { borderColor: palette.textPrimary },
+  accentDotInner: { width: 28, height: 28, borderRadius: 14 },
+
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -628,9 +736,9 @@ const styles = StyleSheet.create({
   },
   dangerBtnText: { fontSize: 15, fontWeight: '600', color: palette.white },
   version: { fontSize: 12, color: palette.textTertiary, textAlign: 'center', marginBottom: 8 },
-});
+}));
 
-const darkModal = StyleSheet.create({
+const darkModal = themedStyles(() => ({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.65)',
@@ -735,9 +843,9 @@ const darkModal = StyleSheet.create({
     backgroundColor: palette.accent,
   },
   confirmBtnActionText: { fontSize: 15, fontWeight: '600', color: palette.black },
-});
+}));
 
-const csvStyles = StyleSheet.create({
+const csvStyles = themedStyles(() => ({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: palette.elevated,
@@ -768,4 +876,4 @@ const csvStyles = StyleSheet.create({
   rowParts: { fontSize: 11, color: palette.textSecondary },
   actions: { flexDirection: 'row', gap: 10, marginTop: 16 },
   btn: { flex: 1, paddingVertical: 13, borderRadius: 12, alignItems: 'center' },
-});
+}));

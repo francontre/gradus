@@ -1,11 +1,12 @@
 // src/screens/StatsScreen.js
 
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { calcCurrentGrade } from '../utils/gradeCalc';
-import palette from '../theme/colors';
+import palette from '../theme/palette';
+import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
 const { width } = Dimensions.get('window');
@@ -1016,7 +1017,7 @@ function EvolucionView({ subjects, blockAverages, blockLabel, totalBlocks, weigh
   );
 }
 
-const evoStyles = StyleSheet.create({
+const evoStyles = themedStyles(() => ({
   empty: {
     paddingVertical: 48,
     alignItems: 'center',
@@ -1086,10 +1087,10 @@ const evoStyles = StyleSheet.create({
   rankBar: { width: 3, height: 20, borderRadius: 2 },
   rankName: { flex: 1, fontSize: 14, fontWeight: '500', color: palette.textPrimary },
   rankDiff: { fontSize: 16, fontWeight: '700', letterSpacing: -0.5 },
-});
+}));
 // ─── ESTILOS ──────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: palette.black },
   header: {
     flexDirection: 'row',
@@ -1248,9 +1249,9 @@ const styles = StyleSheet.create({
     minWidth: 36,
     textAlign: 'right',
   },
-});
+}));
 
-const chartStyles = StyleSheet.create({
+const chartStyles = themedStyles(() => ({
   container: { height: 200, position: 'relative', justifyContent: 'flex-end' },
   refLine: {
     position: 'absolute',
@@ -1274,9 +1275,9 @@ const chartStyles = StyleSheet.create({
   bar: {},
   barValue: { fontSize: 11, fontWeight: '600', marginBottom: 4 },
   barLabel: { fontSize: 12, color: palette.textTertiary, marginTop: 8 },
-});
+}));
 
-const hBarStyles = StyleSheet.create({
+const hBarStyles = themedStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', marginBottom: 14, gap: 10 },
   name: { fontSize: 13, color: palette.textSecondary, width: 90 },
   track: {
@@ -1294,9 +1295,9 @@ const hBarStyles = StyleSheet.create({
     width: 36,
     textAlign: 'right',
   },
-});
+}));
 
-const detailStyles = StyleSheet.create({
+const detailStyles = themedStyles(() => ({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1315,4 +1316,4 @@ const detailStyles = StyleSheet.create({
   right: { alignItems: 'flex-end', gap: 3 },
   grade: { fontSize: 22, fontWeight: '600', letterSpacing: -0.5 },
   status: { fontSize: 11, fontWeight: '500' },
-});
+}));

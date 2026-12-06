@@ -4,7 +4,6 @@ import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
   Animated,
   Dimensions,
@@ -16,7 +15,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { saveData } from '../hooks/useStorage';
 import { useApp } from '../context/AppContext';
-import palette from '../theme/colors';
+import palette from '../theme/palette';
+import themedStyles from '../theme/themedStyles';
 
 const STEPS = [
   {
@@ -215,7 +215,7 @@ export default function OnboardingScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: palette.black },
   header: {
     flexDirection: 'row',
@@ -296,4 +296,4 @@ const styles = StyleSheet.create({
   },
   btnDisabled: { backgroundColor: palette.elevated },
   btnText: { fontSize: 16, fontWeight: '600', color: palette.black },
-});
+}));

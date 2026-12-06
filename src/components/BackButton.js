@@ -1,9 +1,10 @@
 // src/components/BackButton.js
 
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import palette from '../theme/colors';
+import palette from '../theme/palette';
+import themedStyles from '../theme/themedStyles';
 
 export default function BackButton({ onPress, label = 'Volver', style }) {
   return (
@@ -19,7 +20,7 @@ export default function BackButton({ onPress, label = 'Volver', style }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -32,4 +33,4 @@ const styles = StyleSheet.create({
     color: palette.accent,
     marginLeft: 1,
   },
-});
+}));

@@ -1,19 +1,39 @@
 // src/screens/StudyScreen.js
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, AppState } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, AppState } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
-import palette from '../theme/colors';
+import palette from '../theme/palette';
+import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 import usePressScale from '../hooks/usePressScale';
 
 // ─── CONFIGURACIÓN ────────────────────────────────────────────────────────────
 
+// `color` es un getter para leer el color del tema activo en cada uso (no al arrancar)
 const MODES = {
-  work: { label: 'Trabajo', seconds: 25 * 60, color: palette.accent },
-  shortBreak: { label: 'Descanso', seconds: 5 * 60, color: palette.success },
-  longBreak: { label: 'Descanso largo', seconds: 15 * 60, color: palette.warning },
+  work: {
+    label: 'Trabajo',
+    seconds: 25 * 60,
+    get color() {
+      return palette.accent;
+    },
+  },
+  shortBreak: {
+    label: 'Descanso',
+    seconds: 5 * 60,
+    get color() {
+      return palette.success;
+    },
+  },
+  longBreak: {
+    label: 'Descanso largo',
+    seconds: 15 * 60,
+    get color() {
+      return palette.warning;
+    },
+  },
 };
 
 const WEEKLY_GOALS = [1, 2, 5, 10, 15, 20];
@@ -417,7 +437,7 @@ export default function StudyScreen({ navigation }) {
 
 // ─── ESTILOS ──────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: palette.black },
   header: {
     flexDirection: 'row',
@@ -598,4 +618,4 @@ const styles = StyleSheet.create({
   },
   historyBarFill: { height: '100%', borderRadius: 3 },
   historyTime: { fontSize: 12, color: palette.textTertiary, width: 44, textAlign: 'right' },
-});
+}));

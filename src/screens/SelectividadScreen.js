@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
   ScrollView,
   TextInput,
@@ -21,7 +20,8 @@ import {
   minFaseGeneralForObjective,
   superaCorte,
 } from '../utils/selectividadCalc';
-import palette from '../theme/colors';
+import palette from '../theme/palette';
+import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
 // ─── ASIGNATURAS FASE GENERAL ─────────────────────────────────────────────────
@@ -500,7 +500,7 @@ function InfoCard({ title, color, children }) {
 
 // ─── ESTILOS ──────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: palette.black },
   header: {
     flexDirection: 'row',
@@ -696,4 +696,4 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   formulaText: { fontSize: 12, color: palette.accent, fontFamily: 'monospace', lineHeight: 18 },
-});
+}));

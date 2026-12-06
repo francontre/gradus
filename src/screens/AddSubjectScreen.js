@@ -4,7 +4,6 @@ import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
   TextInput,
   ScrollView,
@@ -20,7 +19,8 @@ import * as Haptics from 'expo-haptics';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useApp } from '../context/AppContext';
 import { formatExamDate } from '../utils/notifications';
-import palette from '../theme/colors';
+import palette from '../theme/palette';
+import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
 const MAX_PARTS = 6;
@@ -653,7 +653,7 @@ function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: palette.black },
   header: {
     flexDirection: 'row',
@@ -861,9 +861,9 @@ const styles = StyleSheet.create({
   templatesBannerTitle: { fontSize: 15, fontWeight: '600', color: palette.accent, marginBottom: 2 },
   templatesBannerSub: { fontSize: 12, color: palette.textSecondary },
   templatesBannerArrow: { fontSize: 22, color: palette.accent, marginLeft: 8 },
-});
+}));
 
-const tmStyles = StyleSheet.create({
+const tmStyles = themedStyles(() => ({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: palette.elevated,
@@ -922,4 +922,4 @@ const tmStyles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: palette.danger,
   },
-});
+}));

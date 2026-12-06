@@ -18,12 +18,30 @@ import StudyScreen from '../screens/StudyScreen';
 import GraduationScreen from '../screens/GraduationScreen';
 import CalendarScreen from '../screens/CalendarScreen';
 import { loadData } from '../hooks/useStorage';
-import palette from '../theme/colors';
+import { useTheme } from '../theme/ThemeContext';
+import withTheme from '../theme/withTheme';
 
 const Stack = createNativeStackNavigator();
 
+// Cada pantalla va envuelta para que se repinte cuando cambia el tema.
+const Themed = {
+  OnboardingScreen: withTheme(OnboardingScreen),
+  DashboardScreen: withTheme(DashboardScreen),
+  AddSubjectScreen: withTheme(AddSubjectScreen),
+  SubjectDetailScreen: withTheme(SubjectDetailScreen),
+  SettingsScreen: withTheme(SettingsScreen),
+  SimulatorScreen: withTheme(SimulatorScreen),
+  StatsScreen: withTheme(StatsScreen),
+  AchievementsScreen: withTheme(AchievementsScreen),
+  SelectividadScreen: withTheme(SelectividadScreen),
+  StudyScreen: withTheme(StudyScreen),
+  GraduationScreen: withTheme(GraduationScreen),
+  CalendarScreen: withTheme(CalendarScreen),
+};
+
 export default function AppNavigator() {
   const [initialRoute, setInitialRoute] = useState(null);
+  const { colors: palette } = useTheme();
 
   const GradusTheme = React.useMemo(
     () => ({
@@ -39,7 +57,7 @@ export default function AppNavigator() {
         notification: palette.danger,
       },
     }),
-    [],
+    [palette],
   );
 
   useEffect(() => {
@@ -65,34 +83,34 @@ export default function AppNavigator() {
           gestureEnabled: true,
         }}
       >
-        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-        <Stack.Screen name="Dashboard" component={DashboardScreen} />
+        <Stack.Screen name="Onboarding" component={Themed.OnboardingScreen} />
+        <Stack.Screen name="Dashboard" component={Themed.DashboardScreen} />
 
         {/* Modales: suben desde abajo */}
         <Stack.Screen
           name="AddSubject"
-          component={AddSubjectScreen}
+          component={Themed.AddSubjectScreen}
           options={{ animation: 'slide_from_bottom', gestureEnabled: true }}
         />
         <Stack.Screen
           name="Study"
-          component={StudyScreen}
+          component={Themed.StudyScreen}
           options={{ animation: 'slide_from_bottom', gestureEnabled: true }}
         />
         <Stack.Screen
           name="Simulator"
-          component={SimulatorScreen}
+          component={Themed.SimulatorScreen}
           options={{ animation: 'slide_from_bottom', gestureEnabled: true }}
         />
 
         {/* Navegación push: derecha */}
-        <Stack.Screen name="SubjectDetail" component={SubjectDetailScreen} />
-        <Stack.Screen name="Settings" component={SettingsScreen} />
-        <Stack.Screen name="Stats" component={StatsScreen} />
-        <Stack.Screen name="Achievements" component={AchievementsScreen} />
-        <Stack.Screen name="Selectividad" component={SelectividadScreen} />
-        <Stack.Screen name="Graduation" component={GraduationScreen} />
-        <Stack.Screen name="Calendar" component={CalendarScreen} />
+        <Stack.Screen name="SubjectDetail" component={Themed.SubjectDetailScreen} />
+        <Stack.Screen name="Settings" component={Themed.SettingsScreen} />
+        <Stack.Screen name="Stats" component={Themed.StatsScreen} />
+        <Stack.Screen name="Achievements" component={Themed.AchievementsScreen} />
+        <Stack.Screen name="Selectividad" component={Themed.SelectividadScreen} />
+        <Stack.Screen name="Graduation" component={Themed.GraduationScreen} />
+        <Stack.Screen name="Calendar" component={Themed.CalendarScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

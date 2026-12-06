@@ -1,12 +1,13 @@
 // src/screens/CalendarScreen.js
 
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 // ← CRÍTICO: SafeAreaView de react-native-safe-area-context, NO de react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { daysUntil, formatExamDate } from '../utils/notifications';
-import palette from '../theme/colors';
+import palette from '../theme/palette';
+import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
 const DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -289,7 +290,7 @@ export default function CalendarScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: palette.black },
 
   header: {
@@ -430,4 +431,4 @@ const styles = StyleSheet.create({
   examRight: { alignItems: 'flex-end', paddingRight: 14, gap: 2 },
   examDate: { fontSize: 12, fontWeight: '500' },
   examDays: { fontVariant: ['tabular-nums'], fontSize: 11 },
-});
+}));

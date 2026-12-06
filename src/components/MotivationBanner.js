@@ -1,8 +1,9 @@
 // src/components/MotivationBanner.js
 
 import React, { useEffect, useRef } from 'react';
-import { Animated, Text, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
-import palette from '../theme/colors';
+import { Animated, Text, Dimensions, TouchableOpacity } from 'react-native';
+import palette from '../theme/palette';
+import themedStyles from '../theme/themedStyles';
 
 const { width } = Dimensions.get('window');
 
@@ -82,7 +83,7 @@ export default function MotivationBanner({ message, onHide }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     position: 'absolute',
     top: 60,
@@ -132,4 +133,4 @@ const styles = StyleSheet.create({
     color: palette.textTertiary,
     padding: 4,
   },
-});
+}));

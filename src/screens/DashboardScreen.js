@@ -6,7 +6,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
   ScrollView,
   Alert,
@@ -27,7 +26,9 @@ import { useApp } from '../context/AppContext';
 import { calcCurrentGrade, calcNeededGrade, getGradeColor } from '../utils/gradeCalc';
 import { getDailyPhrase } from '../utils/dailyPhrases';
 import { daysUntil } from '../utils/notifications';
-import palette from '../theme/colors';
+import palette from '../theme/palette';
+import { useTheme } from '../theme/ThemeContext';
+import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 import usePressScale from '../hooks/usePressScale';
 
@@ -314,7 +315,7 @@ function CollapsibleSummaryHeader({
   );
 }
 
-const chStyles = StyleSheet.create({
+const chStyles = themedStyles(() => ({
   container: {
     marginHorizontal: 20,
     marginBottom: 8,
@@ -415,7 +416,7 @@ const chStyles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: palette.danger,
   },
-});
+}));
 // ─── COMPONENTE PRINCIPAL ────────────────────────────────────────────────────
 
 export default function DashboardScreen({ navigation }) {
@@ -851,7 +852,7 @@ function TagFilterBar({ subjects, activeTag, onSelect }) {
   );
 }
 
-const tagStyles = StyleSheet.create({
+const tagStyles = themedStyles(() => ({
   scroll: { maxHeight: 44, marginBottom: 8 },
   content: { paddingHorizontal: 20, gap: 8, alignItems: 'center' },
   chip: {
@@ -865,7 +866,7 @@ const tagStyles = StyleSheet.create({
   chipActive: { backgroundColor: palette.accent, borderColor: palette.accent },
   chipText: { fontSize: 13, fontWeight: '500', color: palette.textSecondary },
   chipTextActive: { color: palette.black },
-});
+}));
 
 // ─── SECCIÓN COLAPSABLE POR BLOQUE ───────────────────────────────────────────
 
@@ -886,6 +887,7 @@ const BlockSection = React.memo(function BlockSection({
   isSearch,
   isActive,
 }) {
+  useTheme(); // repintar al cambiar de tema (el componente está memorizado)
   const chevronAnim = useRef(new Animated.Value(isCollapsed ? 0 : 1)).current;
   const [showArchived, setShowArchived] = useState(false);
 
@@ -1061,6 +1063,7 @@ const AnimatedCard = React.memo(function AnimatedCard({
   passGrade,
   weighted,
 }) {
+  useTheme(); // repintar al cambiar de tema (el componente está memorizado)
   const anim = useRef(new Animated.Value(0)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
 
@@ -1129,6 +1132,7 @@ const SubjectCard = React.memo(function SubjectCard({
   passGrade,
   weighted,
 }) {
+  useTheme(); // repintar al cambiar de tema (el componente está memorizado)
   const subjectColor = subject.color || palette.accent;
   const current = calcCurrentGrade(subject.parts, weighted);
   const result = calcNeededGrade(subject.parts, subject.objective, scale, weighted);
@@ -1345,7 +1349,7 @@ function EmptyState({ blockLabel, activeBlock, isArchived, isSearch }) {
 
 // ─── ESTILOS ──────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: palette.black },
   header: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 10, gap: 10 },
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -1577,9 +1581,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
   },
   modalBtnText: { fontSize: 15, fontWeight: '600', color: palette.black },
-});
+}));
 
-const blockStyles = StyleSheet.create({
+const blockStyles = themedStyles(() => ({
   section: {
     marginBottom: 10,
     backgroundColor: palette.surface,
@@ -1703,9 +1707,9 @@ const blockStyles = StyleSheet.create({
     color: palette.textTertiary,
     fontWeight: '500',
   },
-});
+}));
 
-const examStyles = StyleSheet.create({
+const examStyles = themedStyles(() => ({
   container: {
     marginBottom: 12,
     backgroundColor: palette.surface,
@@ -1742,4 +1746,4 @@ const examStyles = StyleSheet.create({
     minWidth: 36,
     textAlign: 'right',
   },
-});
+}));

@@ -4,7 +4,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
   ScrollView,
   TextInput,
@@ -26,7 +25,9 @@ import {
 } from '../utils/gradeCalc';
 import { getMotivationMessage } from '../utils/motivationMessages';
 import MotivationBanner from '../components/MotivationBanner';
-import palette from '../theme/colors';
+import palette from '../theme/palette';
+import { useTheme } from '../theme/ThemeContext';
+import themedStyles from '../theme/themedStyles';
 import { daysUntil, formatExamDate } from '../utils/notifications';
 
 export default function SubjectDetailScreen({ route, navigation }) {
@@ -343,7 +344,7 @@ function NextExamBadge({ parts, subjectColor }) {
   );
 }
 
-const nextExamStyles = StyleSheet.create({
+const nextExamStyles = themedStyles(() => ({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -357,7 +358,7 @@ const nextExamStyles = StyleSheet.create({
   },
   dot: { width: 6, height: 6, borderRadius: 3 },
   label: { fontSize: 12, fontWeight: '500' },
-});
+}));
 // ─── TARJETA RESUMEN ─────────────────────────────────────────────────────────
 
 function SummaryCard({
@@ -541,6 +542,7 @@ const GradeRow = React.memo(function GradeRow({
   maxGrade,
   onGradeSaved,
 }) {
+  useTheme(); // repintar al cambiar de tema (el componente está memorizado)
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(
     part.grade !== null && part.grade !== undefined ? part.grade.toString() : '',
@@ -1050,7 +1052,7 @@ function SubjectMenuModal({
   );
 }
 
-const menuModalStyles = StyleSheet.create({
+const menuModalStyles = themedStyles(() => ({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.6)',
@@ -1110,7 +1112,7 @@ const menuModalStyles = StyleSheet.create({
     fontWeight: '600',
     color: palette.textPrimary,
   },
-});
+}));
 
 function ArchiveModal({ visible, onClose, subjectName, isArchived, isShared, onConfirm }) {
   const actionLabel = isArchived ? 'Desarchivar' : 'Archivar';
@@ -1169,7 +1171,7 @@ function ArchiveModal({ visible, onClose, subjectName, isArchived, isShared, onC
   );
 }
 
-const archiveStyles = StyleSheet.create({
+const archiveStyles = themedStyles(() => ({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.65)',
@@ -1241,10 +1243,10 @@ const archiveStyles = StyleSheet.create({
     fontWeight: '600',
     color: palette.black,
   },
-});
+}));
 // ─── ESTILOS ─────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: palette.black },
   header: {
     flexDirection: 'row',
@@ -1453,9 +1455,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontStyle: 'italic',
   },
-});
+}));
 
-const noteStyles = StyleSheet.create({
+const noteStyles = themedStyles(() => ({
   container: {
     marginBottom: 20,
     backgroundColor: palette.surface,
@@ -1491,9 +1493,9 @@ const noteStyles = StyleSheet.create({
     padding: 14,
   },
   emptyText: { fontSize: 13, color: palette.textTertiary, lineHeight: 20 },
-});
+}));
 
-const cStyles = StyleSheet.create({
+const cStyles = themedStyles(() => ({
   summaryBox: {
     flex: 1,
     backgroundColor: palette.surface,
@@ -1591,4 +1593,4 @@ const cStyles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-});
+}));
