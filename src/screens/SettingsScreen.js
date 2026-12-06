@@ -81,7 +81,8 @@ export default function SettingsScreen({ navigation }) {
     if (!csvPreview) return;
     setCsvImporting(true);
     try {
-      await importSubjects(csvPreview);
+      // importSubjects reemplaza la lista: se conservan las asignaturas actuales y se añaden las del CSV
+      await importSubjects([...subjects, ...csvPreview]);
       setCsvPreview(null);
       Alert.alert(
         'Importación completada',

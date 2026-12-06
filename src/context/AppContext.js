@@ -70,6 +70,9 @@ export function AppProvider({ children }) {
 
   // ─── RECALCULAR LOGROS ───────────────────────────────────────
 
+  // TODO(v2.0 Sprint 4): unlockedIds es derivado puro de (subjects, streak).
+  // Migrar a useMemo cuando se separe GamificationProvider. Persistir solo si
+  // cambia el set, no en cada render.
   useEffect(() => {
     if (loading) return;
     const newUnlocked = calcUnlockedAchievements(subjects, streak);
@@ -348,23 +351,16 @@ export function AppProvider({ children }) {
   // FIX: usa for...of con await para garantizar orden de inserción
 
   const importSubjects = async (subjectsList) => {
-    // Limpiar asignaturas actuales primero
-    const clearedSubjects = [];
-    setSubjects(clearedSubjects);
-    await saveData('subjects', clearedSubjects);
+    // Construir el array completo en memoria — sin lecturas intermedias
+    const newSubjects = subjectsList.map((subject, i) => ({
+      ...subject,
+      id:        subject.id || `${Date.now()}_${i}`,
+      createdAt: subject.createdAt || new Date().toISOString(),
+    }));
 
-    // Insertar una a una de forma secuencial
-    for (const subject of subjectsList) {
-      const existing = (await loadData('subjects')) || [];
-      const newSubject = {
-        ...subject,
-        id:        subject.id || Date.now().toString(),
-        createdAt: subject.createdAt || new Date().toISOString(),
-      };
-      const updated = [...existing, newSubject];
-      await saveData('subjects', updated);
-      setSubjects(updated);
-    }
+    // Un solo write a estado y disco — sin race conditions
+    setSubjects(newSubjects);
+    await saveData('subjects', newSubjects);
   };
 
   // ─── VALORES DERIVADOS ────────────────────────────────────────
