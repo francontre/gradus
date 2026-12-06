@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Refleja las decisiones arquitectónicas vigentes y el estado de migración a v2.0. Cualquier desvío respecto a este documento debe (a) actualizar el documento o (b) registrarse como deuda en la sección final.
 
-Última actualización: 2026-06-19
+Última actualización: 2026-12-06
 
 ---
 
@@ -136,6 +136,8 @@ Cada decisión: contexto → decisión → consecuencias. Una vez aceptada, se m
 ---
 
 ### ADR-009 · `useTheme()` adoptado en toda la UI
+
+> **Estado 2026-12-06: resuelto con otro mecanismo.** Las pantallas siguen escribiendo `palette.xxx`, pero `palette` es ahora un Proxy que lee el tema activo (`theme/palette.js`), los estilos se reconstruyen con `themedStyles()` y cada pantalla va envuelta con `withTheme()` para repintarse al cambiar de tema. El multi-tema funciona de verdad; la prohibición del palette estático de `theme/colors.js` se mantiene.
 
 **Contexto.** `ThemeContext` está montado en v1.0 pero **0/15 pantallas lo consumen**. Las paletas/acentos son código zombie.
 
@@ -286,21 +288,27 @@ Cualquier desvío respecto a este documento que no se pueda resolver en el momen
 | 2026-06-19 | `@react-navigation/bottom-tabs` dep instalada y no usada | Sprint 1 |
 | 2026-06-19 | `selectividadData` huérfano: no en `resetAll`, no en migraciones | Sprint 3 |
 | 2026-06-19 | `MotivationBanner` setTimeout no cancelado en cleanup | Sprint 1 / Sprint 5 (al migrar a `<Toast>`) |
-| 2026-06-19 | `Animated.loop` en SummaryCard sin `.stop()` en cleanup | Sprint 7 |
-| 2026-06-19 | `useNativeDriver: false` en transformaciones `scale` de SummaryCard | Sprint 7 |
+| 2026-06-19 | `Animated.loop` en SummaryCard sin `.stop()` en cleanup | **Resuelto 2026-12-06** (animación eliminada: nada la leía) |
+| 2026-06-19 | `useNativeDriver: false` en transformaciones `scale` de SummaryCard | **Resuelto 2026-12-06** (driver nativo) |
 | 2026-06-19 | Iconos < 44pt (Apple HIG) en Dashboard y SubjectDetail | Sprint 7 |
-| 2026-06-19 | Contraste sub-WCAG-AA de `textTertiary` sobre darkOLED | Sprint 7 |
+| 2026-06-19 | Contraste sub-WCAG-AA de `textTertiary` sobre darkOLED | **Resuelto 2026-12-06** (4 temas ≥ 4.5, con prueba) |
 | 2026-06-19 | `AchievementsScreen` ignora `achievement.icon` definido en datos | Sprint 6 |
 | 2026-06-19 | Pomodoro sin notificación ni haptic al fin | Sprint 7 |
 | 2026-06-19 | CSV parser asume separador inconsistente entre cabecera y datos | Sprint 3 |
 | 2026-06-19 | `radar` en StatsScreen hardcodea `maxGrade = 10` (rompe en escala 100) | Sprint 6 |
-| 2026-06-19 | `EmptyState` y estilos `avgCard*` muertos en Dashboard | Sprint 1 |
-| 2026-06-19 | `MotivationBanner:39` llama `hide()` antes de declararla (closure captura indefinido) — **descubierto por lint** | Sprint 1 |
-| 2026-06-19 | `SubjectDetailScreen:39` y `SimulatorScreen:30` llaman `useState` después de `return null` condicional — viola reglas de hooks — **descubierto por lint** | Sprint 1 |
-| 2026-06-19 | Comillas `"` literales sin escapar en JSX (AddSubject:479, Selectividad:462, SubjectDetail:494) — cosmético | Sprint 6 |
-| 2026-06-19 | `unlockedIds` se persiste y se mete en `useState` cuando es derivado puro de `(subjects, streak)` — migrar a `useMemo` | Sprint 4 |
+| 2026-06-19 | `EmptyState` y estilos `avgCard*` muertos en Dashboard | **Resuelto 2026-12-06** (`EmptyState` eliminado; revisar `avgCard*`) |
+| 2026-06-19 | `MotivationBanner:39` llama `hide()` antes de declararla (closure captura indefinido) — **descubierto por lint** | **Resuelto** |
+| 2026-06-19 | `SubjectDetailScreen:39` y `SimulatorScreen:30` llaman `useState` después de `return null` condicional — viola reglas de hooks — **descubierto por lint** | **Resuelto** |
+| 2026-06-19 | Comillas `"` literales sin escapar en JSX (AddSubject:479, Selectividad:462, SubjectDetail:494) — cosmético | **Resuelto 2026-12-06** (comillas tipográficas “ ”) |
+| 2026-06-19 | `unlockedIds` se persiste y se mete en `useState` cuando es derivado puro de `(subjects, streak)` — migrar a `useMemo` | Parcial 2026-12-06: ya solo se guarda/repinta si cambia; sigue en `useState` (Sprint 4) |
 | 2026-06-19 | `react-native-reanimated@4` requiere `react-native-worklets` (peer dep) y no estaba instalado → `npm test` rompía en frío. Resuelto en Sprint 0 instalándolo. | Resuelto Sprint 0 |
 | 2026-06-19 | `jest` no estaba instalado (jest-expo lo lista como peer dep). Resuelto en Sprint 0. | Resuelto Sprint 0 |
+| 2026-12-06 | `resetAll` usa `AsyncStorage.clear()`: borra también el tema, la versión de esquema y las copias internas (`@gradus_pre_restore_backup`, `@gradus_migration_backup`, `@gradus_dato_danado_*`). Decidir si "Reset" debe conservarlas. | Pendiente de decisión |
+| 2026-12-06 | No hay pantalla para recuperar las copias internas (previa a restaurar, previa a migrar, datos dañados); hoy solo existen en el móvil. | Sprint 6 |
+| 2026-12-06 | 6 avisos de lint restantes: efectos con dependencias reales (`activeBlock`, `index`, `metrics`…), `set-state-in-effect` en AppContext (logros) y `useMemo` del contexto sin las funciones. Cambiarlos requiere probarlo en el móvil. | Sprint 4 |
+| 2026-12-06 | `ErrorBoundary` solo cubre errores al dibujar; los errores en manejadores async (`await updateGrade`…) no se capturan. | Sprint 4 |
+| 2026-12-06 | Scroll de la cabecera plegable del Dashboard usa driver JS (`scrollY.addListener`); `freezeOnBlur` en la navegación sin evaluar. Medir en dispositivo antes de tocar. | Sprint 7 |
+| 2026-12-06 | Estado "seleccionado" (`accessibilityState`) sin marcar en chips y pestañas; sin pruebas con lector de pantalla real. | Sprint 7 |
 
 ---
 

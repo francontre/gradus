@@ -21,12 +21,23 @@ App educativa premium para que estudiantes (desde Primaria hasta Universidad) ll
 4. **Contexto Histórico:** El Onboarding ya separa correctamente "FP" (Grado Medio/Superior) de "Universidad". Los bloques temporales son Trimestres, Cuatrimestres, Semestres y Anual.
 
 ## 🚀 Estado Actual
-Fases 1 a 3 **COMPLETADAS**:
-- `src/theme/`: Colores y tipografía base.
-- `src/navigation/AppNavigator.js`: Redirección condicional (Onboarding vs Dashboard).
-- `src/screens/`: Onboarding, Dashboard y AddSubjectScreen funcionales.
-- `src/context/AppContext.js`: Memoria global.
+Fases 1 a 3 **COMPLETADAS** (base de la app) y, en diciembre de 2026, una ronda de calidad:
+- **Datos seguros** (`src/hooks/useStorage.js`, `src/utils/backupRestore.js`, `src/utils/migrations.js`): guardar avisa si falla; un dato dañado se copia aparte; no se escribe sobre una clave que no se pudo leer; restaurar una copia valida, hace foto previa y vuelve atrás si falla; la migración hace copia antes y no se da por hecha si falla.
+- **Temas vivos** (`src/theme/`): `palette` es un Proxy que lee el tema activo; los estilos se escriben con `themedStyles(() => ({...}))`; cada pantalla va envuelta con `withTheme`. Cuatro paletas y cinco acentos (Ajustes → Apariencia).
+- **Tipografía**: los tamaños de letra salen de `size` en `src/theme/typography.js` (no números sueltos; lo vigila `__tests__/typescale.test.js`).
+- **Accesibilidad**: contraste de texto ≥ 4.5 en los 4 temas (`__tests__/contrast.test.js`), todos los botones con `accessibilityRole` y los de solo icono/campos con `accessibilityLabel` (`__tests__/a11y.test.js`), y animaciones que respetan "Reducir movimiento" (`src/utils/motion.js`).
+- **Fluidez**: arranque con lecturas en paralelo, logros sin escrituras innecesarias, contador de media aislado (`src/hooks/useCountUp.js`), `ErrorBoundary` alrededor de toda la app.
+- Pendiente conocido: ver `ARCHITECTURE.md` §6 (deuda registrada).
+
+## ✅ Reglas para código nuevo
+- Tamaños de letra: `fontSize: size.body` (import `{ size } from '../theme/typography'`), no números sueltos (< 22).
+- Colores: `palette.xxx` dentro de `themedStyles(() => ({...}))`; nunca colores de texto escritos a mano.
+- Animaciones: `animTiming` / `animSpring` / `animateLayout` de `src/utils/motion.js`, no `Animated.timing/spring` directos.
+- Todo `TouchableOpacity` lleva `accessibilityRole`; si solo tiene icono o símbolo (✕ ‹ ⋮), `accessibilityLabel`. Todo `TextInput`, `accessibilityLabel`.
+- Guardar datos con `saveData` (devuelve true/false); no llamar a `AsyncStorage` directamente salvo en backup/restauración/migraciones.
+- Cambios sobre listas del contexto (`subjects`, `templates`, `studySessions`) con `commitList`, nunca sobre la copia capturada por el closure.
 
 ## 💻 Comandos Frecuentes
 - Iniciar la app: `npx expo start --clear` (o con `--tunnel` si es necesario).
+- Pruebas: `npx jest` · Revisor: `npm run lint` · Formato: `npm run format:check` (o `npm run format`).
 - *Nota: Las builds nativas (EAS) o funciones que requieran código nativo estricto (como widgets) se dejan para el final del proyecto. Por ahora, todo debe funcionar en Expo Go.*
