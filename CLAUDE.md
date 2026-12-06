@@ -27,13 +27,6 @@ Fases 1 a 3 **COMPLETADAS**:
 - `src/screens/`: Onboarding, Dashboard y AddSubjectScreen funcionales.
 - `src/context/AppContext.js`: Memoria global.
 
-## 🎯 Objetivo Inmediato: Roadmap v2 - MEJORA A
-Estamos implementando iterativamente la "Mejora A":
-1. **Barra de búsqueda** en el Dashboard.
-2. **Checkbox "Optativa"** en la creación/edición de asignatura (las optativas se excluyen del cálculo de la media global).
-3. **Sistema de Archivado** (añadir campo `isArchived: boolean` en la asignatura).
-4. **Filtros en el Dashboard:** Pestañas visuales para "Todas / Activas / Archivadas".
-
 ## 💻 Comandos Frecuentes
 - Iniciar la app: `npx expo start --clear` (o con `--tunnel` si es necesario).
 - *Nota: Las builds nativas (EAS) o funciones que requieran código nativo estricto (como widgets) se dejan para el final del proyecto. Por ahora, todo debe funcionar en Expo Go.*
