@@ -55,10 +55,16 @@ export default function StudyScreen({ navigation }) {
   const [pomodoroCount,  setPomodoroCount]  = useState(0);
   const [showGoalPicker, setShowGoalPicker] = useState(false);
 
-  const startTimeRef = useRef(null);
-  const intervalRef  = useRef(null);
-  const appStateRef  = useRef(AppState.currentState);
-  const totalSecsRef = useRef(MODES.work.seconds);
+  const startTimeRef     = useRef(null);
+  const intervalRef      = useRef(null);
+  const appStateRef      = useRef(AppState.currentState);
+  const totalSecsRef     = useRef(MODES.work.seconds);
+  // Refs para valores leídos dentro del interval/listener — evitan closures stale
+  const modeRef          = useRef('work');
+  const subjRef          = useRef(null);
+  const runningRef       = useRef(false);
+  const pomodoroCountRef = useRef(0);
+  const onTimerEndRef    = useRef(null);
 
   const weekKey      = getWeekKey();
   const weekSessions = (studySessions || []).filter(s => s.weekKey === weekKey);
@@ -78,35 +84,52 @@ export default function StudyScreen({ navigation }) {
     setRemaining(rem);
     if (rem <= 0) {
       clearInterval(intervalRef.current);
+      runningRef.current = false;
       setRunning(false);
       startTimeRef.current = null;
-      handleTimerEnd();
+      onTimerEndRef.current?.(); // llama siempre a la versión actual
     }
-  }, [mode, selectedSubj]);
+  }, []); // Sin deps — todo se lee desde refs
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {
       if (
         appStateRef.current.match(/inactive|background/) &&
-        nextState === 'active' && running && startTimeRef.current
-      ) { tick(); }
+        nextState === 'active' &&
+        runningRef.current &&     // ref — siempre actual, sin closure stale
+        startTimeRef.current
+      ) {
+        tick();
+      }
       appStateRef.current = nextState;
     });
     return () => sub.remove();
-  }, [running, tick]);
+  }, [tick]); // tick es ahora estable (deps vacías), se registra solo una vez
 
   useEffect(() => {
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, []);
+  const selectSubject = (id) => {
+    subjRef.current = id;
+    setSelectedSubj(id);
+  };
 
   const handleTimerEnd = async () => {
-    if (mode === 'work') {
-      const newCount = pomodoroCount + 1;
+    // Lee desde refs — siempre valores actuales, sin closures stale
+    const currentMode  = modeRef.current;
+    const currentSubj  = subjRef.current;
+    const currentCount = pomodoroCountRef.current;
+
+    if (currentMode === 'work') {
+      const newCount = currentCount + 1;
+      pomodoroCountRef.current = newCount;
       setPomodoroCount(newCount);
-      if (selectedSubj) {
+      if (currentSubj) {
         await addStudySession({
-          subjectId: selectedSubj, minutes: Math.floor(MODES.work.seconds / 60),
-          weekKey, completedAt: new Date().toISOString(),
+          subjectId: currentSubj,
+          minutes:   Math.floor(MODES.work.seconds / 60),
+          weekKey,
+          completedAt: new Date().toISOString(),
         });
       }
       switchMode(newCount % 4 === 0 ? 'longBreak' : 'shortBreak');
@@ -114,16 +137,20 @@ export default function StudyScreen({ navigation }) {
       switchMode('work');
     }
   };
+  // Ref apunta siempre a la versión más reciente de handleTimerEnd
+  onTimerEndRef.current = handleTimerEnd;
 
   const startTimer = () => {
     startTimeRef.current = Date.now();
     totalSecsRef.current = remaining;
+    runningRef.current   = true;
     setRunning(true);
     intervalRef.current  = setInterval(tick, 500);
   };
 
   const pauseTimer = () => {
     clearInterval(intervalRef.current);
+    runningRef.current = false;
     setRunning(false);
     if (startTimeRef.current) {
       const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
@@ -135,6 +162,7 @@ export default function StudyScreen({ navigation }) {
 
   const resetTimer = () => {
     clearInterval(intervalRef.current);
+    runningRef.current = false;
     setRunning(false);
     startTimeRef.current = null;
     const secs = MODES[mode].seconds;
@@ -144,8 +172,10 @@ export default function StudyScreen({ navigation }) {
 
   const switchMode = (newMode) => {
     clearInterval(intervalRef.current);
+    runningRef.current = false;
     setRunning(false);
     startTimeRef.current = null;
+    modeRef.current = newMode;   // sincronizar ref antes del setState
     setMode(newMode);
     const secs = MODES[newMode].seconds;
     totalSecsRef.current = secs;
@@ -256,7 +286,7 @@ export default function StudyScreen({ navigation }) {
           style={styles.subjectScroll} contentContainerStyle={styles.subjectScrollContent}
         >
           <TouchableOpacity
-            onPress={() => setSelectedSubj(null)}
+            onPress={() => selectSubject(null)}           // ← cambia setSelectedSubj por selectSubject
             style={[styles.subjectChip, selectedSubj === null && styles.subjectChipActive]}
           >
             <Text style={[styles.subjectChipText, selectedSubj === null && styles.subjectChipTextActive]}>
@@ -265,7 +295,7 @@ export default function StudyScreen({ navigation }) {
           </TouchableOpacity>
           {activeSubjectsByBlock.map(s => (
             <TouchableOpacity
-              key={s.id} onPress={() => setSelectedSubj(s.id)}
+              key={s.id} onPress={() => selectSubject(s.id)}   // ← cambia setSelectedSubj por selectSubject
               style={[
                 styles.subjectChip,
                 selectedSubj === s.id && {
