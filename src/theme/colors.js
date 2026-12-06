@@ -6,6 +6,9 @@
 // ─────────────────────────────────────────────
 
 // ── Paletas de fondo ─────────────────────────
+// Contraste del texto (WCAG AA = 4.5): textSecondary >= 6.5 y textTertiary >= 4.7 sobre
+// el fondo más claro (elevated), así que pasan sobre black, surface y elevated.
+// __tests__/contrast.test.js lo vigila.
 export const PALETTES = {
   darkOLED: {
     id: 'darkOLED',
@@ -16,8 +19,8 @@ export const PALETTES = {
     border: 'rgba(255,255,255,0.07)',
     borderStrong: 'rgba(255,255,255,0.13)',
     textPrimary: '#EFEFE9',
-    textSecondary: '#7A7A80',
-    textTertiary: '#3E3E44',
+    textSecondary: '#9E9EA2',
+    textTertiary: '#84848F',
     preview: ['#000000', '#0D0D0D', '#1A1A1A'],
   },
   navy: {
@@ -29,8 +32,8 @@ export const PALETTES = {
     border: 'rgba(100,150,255,0.10)',
     borderStrong: 'rgba(100,150,255,0.20)',
     textPrimary: '#E8EEFF',
-    textSecondary: '#6272A4',
-    textTertiary: '#374070',
+    textSecondary: '#98A3C3',
+    textTertiary: '#7C87BF',
     preview: ['#020818', '#08112A', '#101E3F'],
   },
   espresso: {
@@ -42,8 +45,8 @@ export const PALETTES = {
     border: 'rgba(255,180,80,0.08)',
     borderStrong: 'rgba(255,180,80,0.16)',
     textPrimary: '#F5EEE0',
-    textSecondary: '#8A7060',
-    textTertiary: '#4A3820',
+    textSecondary: '#AE988B',
+    textTertiary: '#A47C47',
     preview: ['#0A0500', '#160D00', '#231500'],
   },
   forest: {
@@ -55,8 +58,8 @@ export const PALETTES = {
     border: 'rgba(80,200,130,0.08)',
     borderStrong: 'rgba(80,200,130,0.16)',
     textPrimary: '#E4F0E8',
-    textSecondary: '#5A8070',
-    textTertiary: '#2A4A38',
+    textSecondary: '#87AB9C',
+    textTertiary: '#569772',
     preview: ['#010A04', '#071410', '#0E231C'],
   },
 };

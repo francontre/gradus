@@ -22,8 +22,8 @@ const C = {
   elevated: '#1C1C21',
   border: 'rgba(255,255,255,0.08)',
   textPrimary: '#EFEFE9',
-  textSecondary: '#7A7A80',
-  textTertiary: '#3E3E44',
+  textSecondary: '#9E9EA2',
+  textTertiary: '#84848F',
   accent: '#C8C6F0',
   success: '#4ADE80',
   danger: '#F87171',
@@ -261,7 +261,11 @@ export default function ShareCardModal({
           {/* Cabecera modal */}
           <View style={modal.header}>
             <Text style={[modal.title, { color: C.textPrimary }]}>Compartir expediente</Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar"
+              onPress={onClose}
+            >
               <Text style={{ fontSize: 18, color: C.textSecondary, padding: 4 }}>✕</Text>
             </TouchableOpacity>
           </View>
@@ -300,6 +304,7 @@ export default function ShareCardModal({
 
           {/* Botón compartir */}
           <TouchableOpacity
+            accessibilityRole="button"
             style={[modal.shareBtn, { backgroundColor: C.accent }]}
             onPress={handleShare}
             disabled={loading}
