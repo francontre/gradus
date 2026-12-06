@@ -1,6 +1,14 @@
 // src/context/AppContext.js
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { saveData, loadData } from '../hooks/useStorage';
 import { calcStreak, calcUnlockedAchievements } from '../utils/achievements';
@@ -33,6 +41,31 @@ export function AppProvider({ children }) {
   const [weeklyGoal, setWeeklyGoal] = useState(5);
   const [templates, setTemplates] = useState([]);
 
+  // ─── LISTAS SIEMPRE ACTUALES ─────────────────────────────────
+  // Si dos acciones coinciden (p. ej. añadir una asignatura mientras se guarda una
+  // nota), cada una debe partir de la lista MÁS RECIENTE, no de la que había cuando
+  // empezó. Por eso las listas viven también en una referencia que se actualiza al
+  // momento, y cada cambio se calcula sobre ella.
+  const latest = useRef({ subjects: [], templates: [], studySessions: [] });
+
+  // Sustituye la lista entera (carga inicial, importar, restaurar, reset).
+  const replaceList = useCallback((key, list) => {
+    const setters = {
+      subjects: setSubjects,
+      templates: setTemplates,
+      studySessions: setStudySessions,
+    };
+    latest.current[key] = list;
+    setters[key](list);
+  }, []);
+
+  // Cambia la lista a partir de la versión más reciente y la guarda.
+  const commitList = (key, updater) => {
+    const updated = updater(latest.current[key]);
+    replaceList(key, updated);
+    return saveData(key, updated);
+  };
+
   // ─── CARGA INICIAL ───────────────────────────────────────────
 
   useEffect(() => {
@@ -48,11 +81,11 @@ export function AppProvider({ children }) {
       const savedTemplates = await loadData('templates');
 
       if (savedProfile) setProfile(savedProfile);
-      if (savedSubjects) setSubjects(savedSubjects);
+      if (savedSubjects) replaceList('subjects', savedSubjects);
       if (savedBlock !== null) setActiveBlock(savedBlock);
-      if (savedSessions) setStudySessions(savedSessions);
+      if (savedSessions) replaceList('studySessions', savedSessions);
       if (savedGoal) setWeeklyGoal(savedGoal);
-      if (savedTemplates) setTemplates(savedTemplates);
+      if (savedTemplates) replaceList('templates', savedTemplates);
 
       const today = new Date().toISOString().split('T')[0];
       const dates = savedDates || [];
@@ -67,7 +100,7 @@ export function AppProvider({ children }) {
       setLoading(false);
     };
     loadAll();
-  }, []);
+  }, [replaceList]);
 
   // ─── RECALCULAR LOGROS ───────────────────────────────────────
 
@@ -130,14 +163,12 @@ export function AppProvider({ children }) {
       }),
     );
 
-    const updated = [...subjects, ...subjectsWithNotifs];
-    setSubjects(updated);
-    await saveData('subjects', updated);
+    await commitList('subjects', (current) => [...current, ...subjectsWithNotifs]);
   };
 
   // FIX: updateSubject ahora acepta cualquier campo incluyendo `notes`
   const updateSubject = async (id, changes) => {
-    const existing = subjects.find((s) => s.id === id);
+    const existing = latest.current.subjects.find((s) => s.id === id);
 
     if (existing && changes.parts) {
       await Promise.all(existing.parts.map((p) => cancelNotification(p.notifId)));
@@ -158,66 +189,60 @@ export function AppProvider({ children }) {
     }
 
     // Merge profundo — preserva todos los campos existentes
-    const updated = subjects.map((s) => (s.id === id ? { ...s, ...changes } : s));
-    setSubjects(updated);
-    await saveData('subjects', updated);
+    await commitList('subjects', (current) =>
+      current.map((s) => (s.id === id ? { ...s, ...changes } : s)),
+    );
   };
 
   const deleteSubject = async (id, deleteGroup = false) => {
-    const subject = subjects.find((s) => s.id === id);
+    const subject = latest.current.subjects.find((s) => s.id === id);
     if (subject) {
       await Promise.all(subject.parts.map((p) => cancelNotification(p.notifId)));
     }
 
-    let updated;
-    if (deleteGroup && subject?.groupId) {
-      const groupSubjects = subjects.filter((s) => s.groupId === subject.groupId);
+    const removeGroup = deleteGroup && subject?.groupId;
+    if (removeGroup) {
+      const groupSubjects = latest.current.subjects.filter((s) => s.groupId === subject.groupId);
       await Promise.all(
         groupSubjects.flatMap((s) => s.parts.map((p) => cancelNotification(p.notifId))),
       );
-      updated = subjects.filter((s) => s.groupId !== subject.groupId);
-    } else {
-      updated = subjects.filter((s) => s.id !== id);
     }
 
-    setSubjects(updated);
-    await saveData('subjects', updated);
+    await commitList('subjects', (current) =>
+      removeGroup
+        ? current.filter((s) => s.groupId !== subject.groupId)
+        : current.filter((s) => s.id !== id),
+    );
   };
 
   const archiveSubject = async (id, archive = true, archiveGroup = false) => {
-    const subject = subjects.find((s) => s.id === id);
-    let updated;
+    const subject = latest.current.subjects.find((s) => s.id === id);
 
-    if (archiveGroup && subject?.groupId) {
-      updated = subjects.map((s) =>
-        s.groupId === subject.groupId ? { ...s, archived: archive } : s,
-      );
-    } else {
-      updated = subjects.map((s) => (s.id === id ? { ...s, archived: archive } : s));
-    }
-
-    setSubjects(updated);
-    await saveData('subjects', updated);
+    await commitList('subjects', (current) =>
+      archiveGroup && subject?.groupId
+        ? current.map((s) => (s.groupId === subject.groupId ? { ...s, archived: archive } : s))
+        : current.map((s) => (s.id === id ? { ...s, archived: archive } : s)),
+    );
   };
 
   // ─── NOTAS ───────────────────────────────────────────────────
 
   const updateGrade = async (subjectId, partIndex, grade, comment = '') => {
-    const updated = subjects.map((s) => {
-      if (s.id !== subjectId) return s;
-      const newParts = s.parts.map((p, i) =>
-        i === partIndex
-          ? {
-              ...p,
-              grade: grade === '' ? null : parseFloat(grade),
-              comment: grade === '' ? '' : comment,
-            }
-          : p,
-      );
-      return { ...s, parts: newParts };
-    });
-    setSubjects(updated);
-    await saveData('subjects', updated);
+    await commitList('subjects', (current) =>
+      current.map((s) => {
+        if (s.id !== subjectId) return s;
+        const newParts = s.parts.map((p, i) =>
+          i === partIndex
+            ? {
+                ...p,
+                grade: grade === '' ? null : parseFloat(grade),
+                comment: grade === '' ? '' : comment,
+              }
+            : p,
+        );
+        return { ...s, parts: newParts };
+      }),
+    );
   };
 
   // ─── PLANTILLAS ──────────────────────────────────────────────
@@ -235,24 +260,21 @@ export function AppProvider({ children }) {
         weight: p.weight,
       })),
     };
-    const updated = [...templates, template];
-    setTemplates(updated);
-    await saveData('templates', updated);
+    await commitList('templates', (current) => [...current, template]);
     return template;
   };
 
   const deleteTemplate = async (id) => {
-    const updated = templates.filter((t) => t.id !== id);
-    setTemplates(updated);
-    await saveData('templates', updated);
+    await commitList('templates', (current) => current.filter((t) => t.id !== id));
   };
 
   // ─── ESTUDIO ─────────────────────────────────────────────────
 
   const addStudySession = async (session) => {
-    const updated = [...studySessions, { id: Date.now().toString(), ...session }];
-    setStudySessions(updated);
-    await saveData('studySessions', updated);
+    await commitList('studySessions', (current) => [
+      ...current,
+      { id: Date.now().toString(), ...session },
+    ]);
   };
 
   const setWeeklyGoalValue = async (goal) => {
@@ -266,52 +288,51 @@ export function AppProvider({ children }) {
     const scale = profile?.scale || '10';
     const pass = passThreshold(scale);
 
-    const updated = subjects.map((s) => {
-      if (s.id !== subjectId) return s;
-      const existing = s.convocatorias || [];
-      const newConvoc = {
-        id: Date.now().toString(),
-        createdAt: new Date().toISOString(),
-        ...convocatoria,
-      };
-      const allConvocs = [...existing, newConvoc];
-      const maxConvocs = s.maxConvocatorias ?? 2;
-      const countMode = s.countMode || 'last';
+    await commitList('subjects', (current) =>
+      current.map((s) => {
+        if (s.id !== subjectId) return s;
+        const existing = s.convocatorias || [];
+        const newConvoc = {
+          id: Date.now().toString(),
+          createdAt: new Date().toISOString(),
+          ...convocatoria,
+        };
+        const allConvocs = [...existing, newConvoc];
+        const maxConvocs = s.maxConvocatorias ?? 2;
+        const countMode = s.countMode || 'last';
 
-      // Calcular nota activa según modo
-      const activeGrade =
-        countMode === 'best'
-          ? Math.max(...allConvocs.map((c) => c.grade))
-          : allConvocs[allConvocs.length - 1].grade;
+        // Calcular nota activa según modo
+        const activeGrade =
+          countMode === 'best'
+            ? Math.max(...allConvocs.map((c) => c.grade))
+            : allConvocs[allConvocs.length - 1].grade;
 
-      // LÓGICA V5: Si existe CUALQUIER convocatoria aprobada, el estado general es 'passed'
-      const hasAnyPassedConvoc = allConvocs.some((c) => c.grade >= pass);
-      const hasUsedAll = allConvocs.length >= maxConvocs;
+        // LÓGICA V5: Si existe CUALQUIER convocatoria aprobada, el estado general es 'passed'
+        const hasAnyPassedConvoc = allConvocs.some((c) => c.grade >= pass);
+        const hasUsedAll = allConvocs.length >= maxConvocs;
 
-      const isPassed = hasAnyPassedConvoc || activeGrade >= pass;
+        const isPassed = hasAnyPassedConvoc || activeGrade >= pass;
 
-      return {
-        ...s,
-        convocatorias: allConvocs,
-        status: isPassed ? 'passed' : hasUsedAll ? 'failed' : 'active',
-      };
-    });
-
-    setSubjects(updated);
-    await saveData('subjects', updated);
+        return {
+          ...s,
+          convocatorias: allConvocs,
+          status: isPassed ? 'passed' : hasUsedAll ? 'failed' : 'active',
+        };
+      }),
+    );
   };
 
   const deleteConvocatoria = async (subjectId, convocatoriaId) => {
-    const updated = subjects.map((s) => {
-      if (s.id !== subjectId) return s;
-      return {
-        ...s,
-        convocatorias: (s.convocatorias || []).filter((c) => c.id !== convocatoriaId),
-        status: 'active',
-      };
-    });
-    setSubjects(updated);
-    await saveData('subjects', updated);
+    await commitList('subjects', (current) =>
+      current.map((s) => {
+        if (s.id !== subjectId) return s;
+        return {
+          ...s,
+          convocatorias: (s.convocatorias || []).filter((c) => c.id !== convocatoriaId),
+          status: 'active',
+        };
+      }),
+    );
   };
 
   // ─── BLOQUE ACTIVO ───────────────────────────────────────────
@@ -339,14 +360,14 @@ export function AppProvider({ children }) {
     await cancelAllNotifications();
     await AsyncStorage.clear();
     setProfile(null);
-    setSubjects([]);
+    replaceList('subjects', []);
     setActiveBlock(1);
     setStreak(1);
     setAccessDates([]);
     setUnlockedIds([]);
-    setStudySessions([]);
+    replaceList('studySessions', []);
     setWeeklyGoal(5);
-    setTemplates([]);
+    replaceList('templates', []);
   };
 
   // ─── IMPORTACIÓN ROBUSTA ─────────────────────────────────────
@@ -361,7 +382,7 @@ export function AppProvider({ children }) {
     }));
 
     // Un solo write a estado y disco — sin race conditions
-    setSubjects(newSubjects);
+    replaceList('subjects', newSubjects);
     await saveData('subjects', newSubjects);
   };
 
@@ -376,14 +397,14 @@ export function AppProvider({ children }) {
       console.error('No se pudieron cancelar los avisos antiguos:', e);
     }
     setProfile(restored.profile);
-    setSubjects(restored.subjects);
+    replaceList('subjects', restored.subjects);
     setActiveBlock(1);
     setStreak(1);
     setAccessDates([]);
     setUnlockedIds([]);
-    setStudySessions([]);
+    replaceList('studySessions', []);
     setWeeklyGoal(5);
-    setTemplates([]);
+    replaceList('templates', []);
   };
 
   // ─── VALORES DERIVADOS ────────────────────────────────────────
