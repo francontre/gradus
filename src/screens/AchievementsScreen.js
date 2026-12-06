@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { ACHIEVEMENTS } from '../utils/achievements';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
@@ -131,8 +132,13 @@ const styles = themedStyles(() => ({
     borderBottomColor: palette.border,
   },
   backBtn: { width: 60 },
-  backText: { fontSize: 15, color: palette.accent },
-  headerTitle: { fontSize: 17, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
+  backText: { fontSize: size.body, color: palette.accent },
+  headerTitle: {
+    fontSize: size.title,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.3,
+  },
   scrollContent: { paddingHorizontal: 20, paddingTop: 20 },
 
   summaryCard: {
@@ -150,7 +156,7 @@ const styles = themedStyles(() => ({
     marginBottom: 16,
   },
   summarySmall: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.textTertiary,
@@ -163,7 +169,7 @@ const styles = themedStyles(() => ({
     color: palette.textPrimary,
     letterSpacing: -1.5,
   },
-  summaryOf: { fontSize: 20, fontWeight: '400', color: palette.textTertiary },
+  summaryOf: { fontSize: size.large, fontWeight: '400', color: palette.textTertiary },
   streakBox: {
     backgroundColor: 'rgba(245,158,11,0.10)',
     borderWidth: 0.5,
@@ -179,7 +185,7 @@ const styles = themedStyles(() => ({
     fontWeight: '700',
     color: palette.warning,
   },
-  streakLbl: { fontSize: 11, color: palette.warning, opacity: 0.7 },
+  streakLbl: { fontSize: size.tiny, color: palette.warning, opacity: 0.7 },
   progressTrack: {
     height: 5,
     backgroundColor: palette.elevated,
@@ -188,7 +194,11 @@ const styles = themedStyles(() => ({
     marginBottom: 8,
   },
   progressFill: { height: '100%', backgroundColor: palette.accent, borderRadius: 3 },
-  progressPct: { fontVariant: ['tabular-nums'], fontSize: 12, color: palette.textTertiary },
+  progressPct: {
+    fontVariant: ['tabular-nums'],
+    fontSize: size.caption,
+    color: palette.textTertiary,
+  },
 
   categorySection: { marginBottom: 24 },
   categoryHeader: {
@@ -198,14 +208,14 @@ const styles = themedStyles(() => ({
     marginBottom: 12,
   },
   categoryTitle: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.textTertiary,
   },
   categoryCount: {
     fontVariant: ['tabular-nums'],
-    fontSize: 12,
+    fontSize: size.caption,
     fontWeight: '500',
     color: palette.textTertiary,
   },
@@ -230,20 +240,25 @@ const styles = themedStyles(() => ({
   cardLocked: { opacity: 0.3 },
   // cardIcon eliminado, usamos Ionicons ahora
   cardTitle: {
-    fontSize: 13,
+    fontSize: size.small,
     fontWeight: '600',
     color: palette.textPrimary,
     textAlign: 'center',
     marginBottom: 4,
   },
   cardTitleLocked: { color: palette.textSecondary },
-  cardDesc: { fontSize: 11, color: palette.textTertiary, textAlign: 'center', lineHeight: 15 },
+  cardDesc: {
+    fontSize: size.tiny,
+    color: palette.textTertiary,
+    textAlign: 'center',
+    lineHeight: 15,
+  },
   completedBadge: {
     // En lugar del punto blanco (unlockedDot)
     position: 'absolute',
     top: 10,
     right: 10,
-    fontSize: 12,
+    fontSize: size.caption,
     color: palette.success,
     fontWeight: '700',
   },

@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { daysUntil, formatExamDate } from '../utils/notifications';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
@@ -303,8 +304,13 @@ const styles = themedStyles(() => ({
     borderBottomColor: palette.border,
   },
   backBtn: { width: 60 },
-  backText: { fontSize: 15, color: palette.accent },
-  headerTitle: { fontSize: 17, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
+  backText: { fontSize: size.body, color: palette.accent },
+  headerTitle: {
+    fontSize: size.title,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.3,
+  },
 
   scrollContent: { paddingHorizontal: 20, paddingTop: 20 },
 
@@ -324,7 +330,12 @@ const styles = themedStyles(() => ({
     letterSpacing: -0.8,
     lineHeight: 30,
   },
-  monthYear: { fontSize: 13, color: palette.textTertiary, fontWeight: '500', letterSpacing: 0.3 },
+  monthYear: {
+    fontSize: size.small,
+    color: palette.textTertiary,
+    fontWeight: '500',
+    letterSpacing: 0.3,
+  },
   monthControls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   monthBadge: {
     flexDirection: 'row',
@@ -338,7 +349,7 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 10,
   },
   monthBadgeDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: palette.accent },
-  monthBadgeText: { fontSize: 11, fontWeight: '500', color: palette.textSecondary },
+  monthBadgeText: { fontSize: size.tiny, fontWeight: '500', color: palette.textSecondary },
   todayBtn: {
     backgroundColor: palette.accentDim,
     borderWidth: 0.5,
@@ -347,7 +358,7 @@ const styles = themedStyles(() => ({
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
-  todayBtnText: { fontSize: 12, fontWeight: '600', color: palette.accent },
+  todayBtnText: { fontSize: size.caption, fontWeight: '600', color: palette.accent },
   navArrows: {
     flexDirection: 'row',
     backgroundColor: palette.surface,
@@ -358,7 +369,7 @@ const styles = themedStyles(() => ({
   },
   navBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   navDivider: { width: 0.5, height: '60%', backgroundColor: palette.border, alignSelf: 'center' },
-  navArrowText: { fontSize: 20, color: palette.textSecondary, lineHeight: 24 },
+  navArrowText: { fontSize: size.large, color: palette.textSecondary, lineHeight: 24 },
 
   // ── Grid ──
   calendarCard: {
@@ -374,7 +385,7 @@ const styles = themedStyles(() => ({
   dayHeader: {
     flex: 1,
     textAlign: 'center',
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '600',
     color: palette.textTertiary,
     letterSpacing: 0.5,
@@ -390,7 +401,7 @@ const styles = themedStyles(() => ({
   },
   cellToday: { backgroundColor: palette.accentDim },
   cellSelected: { backgroundColor: palette.accent },
-  cellText: { fontSize: 14, fontWeight: '500', color: palette.textPrimary },
+  cellText: { fontSize: size.body, fontWeight: '500', color: palette.textPrimary },
   cellTextEmpty: { color: 'transparent' },
   cellTextToday: { color: palette.accent, fontWeight: '700' },
   cellTextSelected: { color: palette.black, fontWeight: '700' },
@@ -399,7 +410,7 @@ const styles = themedStyles(() => ({
 
   // ── Lista exámenes ──
   sectionLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.textTertiary,
@@ -413,7 +424,7 @@ const styles = themedStyles(() => ({
     padding: 28,
     alignItems: 'center',
   },
-  emptyText: { fontSize: 13, color: palette.textTertiary },
+  emptyText: { fontSize: size.small, color: palette.textTertiary },
   examRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -426,9 +437,9 @@ const styles = themedStyles(() => ({
   },
   examColorBar: { width: 3, alignSelf: 'stretch' },
   examInfo: { flex: 1, paddingVertical: 14, paddingLeft: 14 },
-  examPart: { fontSize: 14, fontWeight: '500', color: palette.textPrimary, marginBottom: 2 },
-  examSubject: { fontSize: 12, color: palette.textTertiary },
+  examPart: { fontSize: size.body, fontWeight: '500', color: palette.textPrimary, marginBottom: 2 },
+  examSubject: { fontSize: size.caption, color: palette.textTertiary },
   examRight: { alignItems: 'flex-end', paddingRight: 14, gap: 2 },
-  examDate: { fontSize: 12, fontWeight: '500' },
-  examDays: { fontVariant: ['tabular-nums'], fontSize: 11 },
+  examDate: { fontSize: size.caption, fontWeight: '500' },
+  examDays: { fontVariant: ['tabular-nums'], fontSize: size.tiny },
 }));

@@ -27,6 +27,7 @@ import { calcCurrentGrade, calcNeededGrade, getGradeColor } from '../utils/grade
 import { getDailyPhrase } from '../utils/dailyPhrases';
 import { daysUntil } from '../utils/notifications';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import { useTheme } from '../theme/ThemeContext';
 import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
@@ -339,7 +340,7 @@ const chStyles = themedStyles(() => ({
     marginBottom: 14,
   },
   label: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
@@ -362,7 +363,7 @@ const chStyles = themedStyles(() => ({
     backgroundColor: palette.elevated,
   },
   chipText: {
-    fontSize: 12,
+    fontSize: size.caption,
     fontWeight: '500',
     color: palette.textSecondary,
   },
@@ -376,12 +377,12 @@ const chStyles = themedStyles(() => ({
   statDivider: { width: 0.5, height: 28, backgroundColor: palette.border },
   statNum: {
     fontVariant: ['tabular-nums'],
-    fontSize: 20,
+    fontSize: size.large,
     fontWeight: '600',
     color: palette.textPrimary,
     letterSpacing: -0.5,
   },
-  statLabel: { fontSize: 11, color: palette.textTertiary, marginTop: 2 },
+  statLabel: { fontSize: size.tiny, color: palette.textTertiary, marginTop: 2 },
 
   compact: {
     position: 'absolute',
@@ -395,7 +396,7 @@ const chStyles = themedStyles(() => ({
     paddingHorizontal: 18,
   },
   compactLabel: {
-    fontSize: 14,
+    fontSize: size.body,
     fontWeight: '500',
     color: palette.textSecondary,
   },
@@ -864,7 +865,7 @@ const tagStyles = themedStyles(() => ({
     backgroundColor: palette.surface,
   },
   chipActive: { backgroundColor: palette.accent, borderColor: palette.accent },
-  chipText: { fontSize: 13, fontWeight: '500', color: palette.textSecondary },
+  chipText: { fontSize: size.small, fontWeight: '500', color: palette.textSecondary },
   chipTextActive: { color: palette.black },
 }));
 
@@ -1366,7 +1367,7 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 8,
   },
   levelChipText: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     color: palette.textSecondary,
     textTransform: 'capitalize',
@@ -1379,7 +1380,7 @@ const styles = themedStyles(() => ({
     paddingVertical: 2,
     paddingHorizontal: 6,
   },
-  streakText: { fontSize: 11, fontWeight: '500', color: palette.warning },
+  streakText: { fontSize: size.tiny, fontWeight: '500', color: palette.warning },
   headerSecondary: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   secondaryBtn: {
     paddingVertical: 5,
@@ -1390,7 +1391,7 @@ const styles = themedStyles(() => ({
     borderColor: palette.border,
   },
   secondaryBtnAccent: { backgroundColor: palette.accentDim, borderColor: palette.accent },
-  secondaryBtnText: { fontSize: 12, fontWeight: '500', color: palette.textSecondary },
+  secondaryBtnText: { fontSize: size.caption, fontWeight: '500', color: palette.textSecondary },
   iconBtn: {
     width: 36,
     height: 36,
@@ -1401,7 +1402,7 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconBtnText: { fontSize: 15, color: palette.textSecondary },
+  iconBtnText: { fontSize: size.body, color: palette.textSecondary },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1413,9 +1414,9 @@ const styles = themedStyles(() => ({
     borderRadius: 12,
     paddingHorizontal: 14,
   },
-  searchInput: { flex: 1, fontSize: 15, color: palette.textPrimary, paddingVertical: 12 },
+  searchInput: { flex: 1, fontSize: size.body, color: palette.textPrimary, paddingVertical: 12 },
   searchClear: { padding: 4 },
-  searchClearText: { fontSize: 14, color: palette.textTertiary },
+  searchClearText: { fontSize: size.body, color: palette.textTertiary },
   avgCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1430,17 +1431,22 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 18,
   },
   avgLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
     marginBottom: 4,
   },
-  avgValue: { fontVariant: ['tabular-nums'], fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },
+  avgValue: {
+    fontVariant: ['tabular-nums'],
+    fontSize: size.xlarge,
+    fontWeight: '600',
+    letterSpacing: -0.8,
+  },
   avgRight: { alignItems: 'flex-end', gap: 6 },
-  avgStat: { fontVariant: ['tabular-nums'], fontSize: 12, color: palette.textTertiary },
+  avgStat: { fontVariant: ['tabular-nums'], fontSize: size.caption, color: palette.textTertiary },
   avgBadge: { borderWidth: 1, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 10 },
-  avgBadgeText: { fontSize: 12, fontWeight: '600' },
+  avgBadgeText: { fontSize: size.caption, fontWeight: '600' },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 8 },
   card: {
@@ -1470,7 +1476,12 @@ const styles = themedStyles(() => ({
     marginBottom: 16,
   },
   cardNameRow: { flex: 1, marginRight: 16 },
-  cardName: { fontSize: 16, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
+  cardName: {
+    fontSize: size.title,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.3,
+  },
   cardNameArchived: { color: palette.textTertiary },
   cardBadges: { flexDirection: 'row', gap: 6, marginTop: 6 },
   optionalTag: {
@@ -1479,15 +1490,20 @@ const styles = themedStyles(() => ({
     paddingVertical: 2,
     paddingHorizontal: 6,
   },
-  optionalTagText: { fontSize: 11, fontWeight: '700', color: palette.accent, letterSpacing: 0.5 },
+  optionalTagText: {
+    fontSize: size.tiny,
+    fontWeight: '700',
+    color: palette.accent,
+    letterSpacing: 0.5,
+  },
   cardGradeBox: { borderRadius: 10, paddingVertical: 6, paddingHorizontal: 12 },
   cardGrade: {
     fontVariant: ['tabular-nums'],
-    fontSize: 20,
+    fontSize: size.large,
     fontWeight: '700',
     letterSpacing: -1.0,
   },
-  cardGradePlaceholder: { fontSize: 20, fontWeight: '700', color: palette.textTertiary },
+  cardGradePlaceholder: { fontSize: size.large, fontWeight: '700', color: palette.textTertiary },
   progressBar: {
     height: 2,
     backgroundColor: palette.elevated,
@@ -1497,10 +1513,10 @@ const styles = themedStyles(() => ({
   },
   progressFill: { height: '100%', borderRadius: 2 },
   cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardPartsText: { fontSize: 12, color: palette.textTertiary, fontWeight: '500' },
+  cardPartsText: { fontSize: size.caption, color: palette.textTertiary, fontWeight: '500' },
   cardNeeded: {
     fontVariant: ['tabular-nums'],
-    fontSize: 12,
+    fontSize: size.caption,
     fontWeight: '600',
     flexShrink: 1,
     textAlign: 'right',
@@ -1515,11 +1531,21 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     marginTop: 4,
   },
-  addBtnText: { fontSize: 15, fontWeight: '500', color: palette.textSecondary },
+  addBtnText: { fontSize: size.body, fontWeight: '500', color: palette.textSecondary },
   emptyState: { alignItems: 'center', paddingVertical: 60, paddingHorizontal: 32 },
   emptyIcon: { fontSize: 36, color: palette.textTertiary, marginBottom: 16 },
-  emptyTitle: { fontSize: 20, fontWeight: '600', color: palette.textPrimary, marginBottom: 10 },
-  emptyText: { fontSize: 14, color: palette.textSecondary, textAlign: 'center', lineHeight: 22 },
+  emptyTitle: {
+    fontSize: size.large,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    marginBottom: 10,
+  },
+  emptyText: {
+    fontSize: size.body,
+    color: palette.textSecondary,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.7)',
@@ -1545,7 +1571,7 @@ const styles = themedStyles(() => ({
     textAlign: 'center',
   },
   modalDesc: {
-    fontSize: 14,
+    fontSize: size.body,
     color: palette.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
@@ -1560,7 +1586,7 @@ const styles = themedStyles(() => ({
     marginBottom: 24,
   },
   modalAvgLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
@@ -1573,14 +1599,14 @@ const styles = themedStyles(() => ({
     letterSpacing: -2,
     lineHeight: 54,
   },
-  modalAvgStatus: { fontSize: 14, fontWeight: '600', marginTop: 6 },
+  modalAvgStatus: { fontSize: size.body, fontWeight: '600', marginTop: 6 },
   modalBtn: {
     backgroundColor: palette.accent,
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 40,
   },
-  modalBtnText: { fontSize: 15, fontWeight: '600', color: palette.black },
+  modalBtnText: { fontSize: size.body, fontWeight: '600', color: palette.black },
 }));
 
 const blockStyles = themedStyles(() => ({
@@ -1611,13 +1637,13 @@ const blockStyles = themedStyles(() => ({
     gap: 10,
   },
   blockName: {
-    fontSize: 15,
+    fontSize: size.body,
     fontWeight: '600',
     color: palette.textPrimary,
     letterSpacing: -0.3,
   },
   blockSub: {
-    fontSize: 12,
+    fontSize: size.caption,
     color: palette.textTertiary,
   },
   average: {
@@ -1641,7 +1667,7 @@ const blockStyles = themedStyles(() => ({
     borderRadius: 4,
   },
   dotsMore: {
-    fontSize: 11,
+    fontSize: size.tiny,
     color: palette.textTertiary,
     marginLeft: 2,
   },
@@ -1656,7 +1682,7 @@ const blockStyles = themedStyles(() => ({
     paddingHorizontal: 8,
   },
   activeBadgeText: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '700',
     color: palette.accent,
     letterSpacing: 1,
@@ -1670,7 +1696,7 @@ const blockStyles = themedStyles(() => ({
     paddingHorizontal: 10,
   },
   activateBtnText: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '600',
     color: palette.textSecondary,
     letterSpacing: 0.3,
@@ -1689,7 +1715,7 @@ const blockStyles = themedStyles(() => ({
     alignItems: 'center',
   },
   emptyBlockText: {
-    fontSize: 13,
+    fontSize: size.small,
     color: palette.textTertiary,
   },
   archivedToggle: {
@@ -1703,7 +1729,7 @@ const blockStyles = themedStyles(() => ({
     borderTopColor: palette.border,
   },
   archivedToggleText: {
-    fontSize: 12,
+    fontSize: size.caption,
     color: palette.textTertiary,
     fontWeight: '500',
   },
@@ -1719,7 +1745,7 @@ const examStyles = themedStyles(() => ({
     overflow: 'hidden',
   },
   title: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
@@ -1737,11 +1763,16 @@ const examStyles = themedStyles(() => ({
   },
   colorBar: { width: 3, height: 36, borderRadius: 2, marginHorizontal: 14 },
   info: { flex: 1 },
-  partName: { fontSize: 13, fontWeight: '500', color: palette.textPrimary, marginBottom: 2 },
-  subjectName: { fontSize: 12, color: palette.textTertiary },
+  partName: {
+    fontSize: size.small,
+    fontWeight: '500',
+    color: palette.textPrimary,
+    marginBottom: 2,
+  },
+  subjectName: { fontSize: size.caption, color: palette.textTertiary },
   daysValue: {
     fontVariant: ['tabular-nums'],
-    fontSize: 13,
+    fontSize: size.small,
     fontWeight: '600',
     minWidth: 36,
     textAlign: 'right',

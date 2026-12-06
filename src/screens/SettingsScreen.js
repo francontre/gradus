@@ -16,6 +16,7 @@ import * as Haptics from 'expo-haptics';
 import ShareCardModal from '../components/ShareCard';
 import { useTheme } from '../theme/ThemeContext';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
@@ -474,7 +475,9 @@ function CSVPreviewModal({ subjects, importing, onConfirm, onCancel }) {
               Vista previa — {subjects.length} asignatura{subjects.length !== 1 ? 's' : ''}
             </Text>
             <TouchableOpacity onPress={onCancel}>
-              <Text style={{ fontSize: 18, color: palette.textSecondary, padding: 4 }}>✕</Text>
+              <Text style={{ fontSize: size.title, color: palette.textSecondary, padding: 4 }}>
+                ✕
+              </Text>
             </TouchableOpacity>
           </View>
           <Text style={csvStyles.hint}>
@@ -501,14 +504,14 @@ function CSVPreviewModal({ subjects, importing, onConfirm, onCancel }) {
               style={[csvStyles.btn, { borderWidth: 0.5, borderColor: palette.border }]}
               onPress={onCancel}
             >
-              <Text style={{ fontSize: 14, color: palette.textSecondary }}>Cancelar</Text>
+              <Text style={{ fontSize: size.body, color: palette.textSecondary }}>Cancelar</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[csvStyles.btn, { backgroundColor: palette.accent }]}
               onPress={onConfirm}
               disabled={importing}
             >
-              <Text style={{ fontSize: 14, fontWeight: '600', color: palette.black }}>
+              <Text style={{ fontSize: size.body, fontWeight: '600', color: palette.black }}>
                 {importing ? 'Importando...' : `Importar ${subjects.length}`}
               </Text>
             </TouchableOpacity>
@@ -569,8 +572,13 @@ const styles = themedStyles(() => ({
     borderBottomColor: palette.border,
   },
   backBtn: { width: 60 },
-  backText: { fontSize: 15, color: palette.accent },
-  headerTitle: { fontSize: 17, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
+  backText: { fontSize: size.body, color: palette.accent },
+  headerTitle: {
+    fontSize: size.title,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.3,
+  },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 28 },
 
@@ -594,10 +602,10 @@ const styles = themedStyles(() => ({
     letterSpacing: -0.4,
     marginBottom: 4,
   },
-  profileSub: { fontSize: 14, color: palette.textSecondary },
+  profileSub: { fontSize: size.body, color: palette.textSecondary },
 
   sectionLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.textTertiary,
@@ -617,13 +625,13 @@ const styles = themedStyles(() => ({
   },
   statValue: {
     fontVariant: ['tabular-nums'],
-    fontSize: 28,
+    fontSize: size.xlarge,
     fontWeight: '700',
     color: palette.textPrimary,
     letterSpacing: -1,
     marginBottom: 4,
   },
-  statLabel: { fontSize: 11, color: palette.textTertiary, fontWeight: '500' },
+  statLabel: { fontSize: size.tiny, color: palette.textTertiary, fontWeight: '500' },
 
   themeCard: {
     backgroundColor: palette.surface,
@@ -634,7 +642,7 @@ const styles = themedStyles(() => ({
     marginBottom: 28,
   },
   themeSubLabel: {
-    fontSize: 12,
+    fontSize: size.caption,
     fontWeight: '500',
     color: palette.textSecondary,
     marginBottom: 10,
@@ -658,7 +666,7 @@ const styles = themedStyles(() => ({
     overflow: 'hidden',
   },
   swatch: { flex: 1 },
-  paletteTileLabel: { fontSize: 11, fontWeight: '500', color: palette.textTertiary },
+  paletteTileLabel: { fontSize: size.tiny, fontWeight: '500', color: palette.textTertiary },
   paletteTileLabelActive: { color: palette.textPrimary },
   accentRow: { flexDirection: 'row', gap: 14 },
   accentDot: {
@@ -687,9 +695,14 @@ const styles = themedStyles(() => ({
   },
   menuRowGrouped: { borderRadius: 0, borderWidth: 0, marginBottom: 0 },
   menuRowLeft: { flex: 1 },
-  menuRowTitle: { fontSize: 15, fontWeight: '500', color: palette.textPrimary, marginBottom: 2 },
-  menuRowSub: { fontSize: 13, color: palette.textSecondary },
-  menuRowArrow: { fontSize: 20, color: palette.textTertiary, marginLeft: 8 },
+  menuRowTitle: {
+    fontSize: size.body,
+    fontWeight: '500',
+    color: palette.textPrimary,
+    marginBottom: 2,
+  },
+  menuRowSub: { fontSize: size.small, color: palette.textSecondary },
+  menuRowArrow: { fontSize: size.large, color: palette.textTertiary, marginLeft: 8 },
 
   groupBlock: {
     backgroundColor: palette.surface,
@@ -718,8 +731,8 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 16,
   },
   infoRowBorder: { borderBottomWidth: 0.5, borderBottomColor: palette.border },
-  infoLabel: { fontSize: 15, color: palette.textSecondary },
-  infoValue: { fontSize: 15, fontWeight: '500', color: palette.textPrimary },
+  infoLabel: { fontSize: size.body, color: palette.textSecondary },
+  infoValue: { fontSize: size.body, fontWeight: '500', color: palette.textPrimary },
 
   dangerBlock: {
     backgroundColor: palette.dangerDim,
@@ -729,15 +742,25 @@ const styles = themedStyles(() => ({
     padding: 18,
     marginBottom: 32,
   },
-  dangerDesc: { fontSize: 13, color: palette.textSecondary, lineHeight: 20, marginBottom: 16 },
+  dangerDesc: {
+    fontSize: size.small,
+    color: palette.textSecondary,
+    lineHeight: 20,
+    marginBottom: 16,
+  },
   dangerBtn: {
     backgroundColor: palette.danger,
     borderRadius: 10,
     paddingVertical: 13,
     alignItems: 'center',
   },
-  dangerBtnText: { fontSize: 15, fontWeight: '600', color: palette.white },
-  version: { fontSize: 12, color: palette.textTertiary, textAlign: 'center', marginBottom: 8 },
+  dangerBtnText: { fontSize: size.body, fontWeight: '600', color: palette.white },
+  version: {
+    fontSize: size.caption,
+    color: palette.textTertiary,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
 }));
 
 const darkModal = themedStyles(() => ({
@@ -771,7 +794,7 @@ const darkModal = themedStyles(() => ({
     marginBottom: 20,
   },
   title: {
-    fontSize: 17,
+    fontSize: size.title,
     fontWeight: '600',
     color: palette.textPrimary,
     textAlign: 'center',
@@ -780,7 +803,7 @@ const darkModal = themedStyles(() => ({
     letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: size.small,
     color: palette.textSecondary,
     textAlign: 'center',
     paddingHorizontal: 24,
@@ -792,7 +815,12 @@ const darkModal = themedStyles(() => ({
     borderBottomWidth: 0.5,
     borderBottomColor: palette.border,
   },
-  optionText: { fontSize: 17, color: palette.accent, fontWeight: '500', textAlign: 'center' },
+  optionText: {
+    fontSize: size.title,
+    color: palette.accent,
+    fontWeight: '500',
+    textAlign: 'center',
+  },
   cancelBtn: {
     marginTop: 12,
     marginHorizontal: 16,
@@ -803,7 +831,7 @@ const darkModal = themedStyles(() => ({
     borderWidth: 0.5,
     borderColor: palette.border,
   },
-  cancelText: { fontSize: 17, fontWeight: '600', color: palette.textPrimary },
+  cancelText: { fontSize: size.title, fontWeight: '600', color: palette.textPrimary },
 
   // Confirm modal (centrado)
   confirmCard: {
@@ -815,14 +843,14 @@ const darkModal = themedStyles(() => ({
     width: '100%',
   },
   confirmTitle: {
-    fontSize: 18,
+    fontSize: size.title,
     fontWeight: '600',
     color: palette.textPrimary,
     letterSpacing: -0.3,
     marginBottom: 10,
   },
   confirmDesc: {
-    fontSize: 14,
+    fontSize: size.body,
     color: palette.textSecondary,
     lineHeight: 21,
     marginBottom: 24,
@@ -836,7 +864,7 @@ const darkModal = themedStyles(() => ({
     borderWidth: 0.5,
     borderColor: palette.border,
   },
-  confirmBtnCancelText: { fontSize: 15, color: palette.textSecondary, fontWeight: '500' },
+  confirmBtnCancelText: { fontSize: size.body, color: palette.textSecondary, fontWeight: '500' },
   confirmBtnAction: {
     flex: 1,
     paddingVertical: 13,
@@ -844,7 +872,7 @@ const darkModal = themedStyles(() => ({
     alignItems: 'center',
     backgroundColor: palette.accent,
   },
-  confirmBtnActionText: { fontSize: 15, fontWeight: '600', color: palette.black },
+  confirmBtnActionText: { fontSize: size.body, fontWeight: '600', color: palette.black },
 }));
 
 const csvStyles = themedStyles(() => ({
@@ -863,8 +891,13 @@ const csvStyles = themedStyles(() => ({
     alignItems: 'center',
     marginBottom: 8,
   },
-  title: { fontSize: 17, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
-  hint: { fontSize: 12, color: palette.textTertiary, lineHeight: 18, marginBottom: 16 },
+  title: {
+    fontSize: size.title,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.3,
+  },
+  hint: { fontSize: size.caption, color: palette.textTertiary, lineHeight: 18, marginBottom: 16 },
   row: {
     borderWidth: 0.5,
     borderLeftWidth: 3,
@@ -873,9 +906,9 @@ const csvStyles = themedStyles(() => ({
     padding: 12,
     marginBottom: 8,
   },
-  rowName: { fontSize: 14, fontWeight: '600', color: palette.textPrimary, marginBottom: 3 },
-  rowMeta: { fontSize: 11, color: palette.textTertiary, marginBottom: 3 },
-  rowParts: { fontSize: 11, color: palette.textSecondary },
+  rowName: { fontSize: size.body, fontWeight: '600', color: palette.textPrimary, marginBottom: 3 },
+  rowMeta: { fontSize: size.tiny, color: palette.textTertiary, marginBottom: 3 },
+  rowParts: { fontSize: size.tiny, color: palette.textSecondary },
   actions: { flexDirection: 'row', gap: 10, marginTop: 16 },
   btn: { flex: 1, paddingVertical: 13, borderRadius: 12, alignItems: 'center' },
 }));

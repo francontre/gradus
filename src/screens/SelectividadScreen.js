@@ -21,6 +21,7 @@ import {
   superaCorte,
 } from '../utils/selectividadCalc';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
@@ -512,8 +513,8 @@ const styles = themedStyles(() => ({
     borderBottomColor: palette.border,
   },
   backBtn: { paddingVertical: 4, width: 60 },
-  backText: { fontSize: 14, color: palette.textSecondary },
-  headerTitle: { fontSize: 16, fontWeight: '600', color: palette.textPrimary },
+  backText: { fontSize: size.body, color: palette.textSecondary },
+  headerTitle: { fontSize: size.title, fontWeight: '600', color: palette.textPrimary },
   tabBar: {
     flexDirection: 'row',
     borderBottomWidth: 1,
@@ -527,7 +528,7 @@ const styles = themedStyles(() => ({
     borderBottomColor: 'transparent',
   },
   tabActive: { borderBottomColor: palette.accent },
-  tabText: { fontSize: 14, color: palette.textSecondary },
+  tabText: { fontSize: size.body, color: palette.textSecondary },
   tabTextActive: { color: palette.textPrimary, fontWeight: '500' },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 20 },
@@ -542,7 +543,7 @@ const styles = themedStyles(() => ({
   resultRow: { flexDirection: 'row', alignItems: 'center' },
   resultItem: { flex: 1, alignItems: 'center' },
   resultLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
@@ -555,7 +556,7 @@ const styles = themedStyles(() => ({
     fontWeight: '600',
     letterSpacing: -1,
   },
-  resultScale: { fontSize: 11, color: palette.textTertiary, marginTop: 4 },
+  resultScale: { fontSize: size.tiny, color: palette.textTertiary, marginTop: 4 },
   resultDivider: { width: 1, height: 60, backgroundColor: palette.border, marginHorizontal: 16 },
   resultSep: { height: 1, backgroundColor: palette.border, marginVertical: 16 },
   corteResult: {
@@ -564,20 +565,25 @@ const styles = themedStyles(() => ({
     padding: 12,
     alignItems: 'center',
   },
-  corteResultText: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
-  corteResultSub: { fontSize: 12, marginTop: 4 },
+  corteResultText: { fontSize: size.body, fontWeight: '600', textAlign: 'center' },
+  corteResultSub: { fontSize: size.caption, marginTop: 4 },
   section: { marginBottom: 28 },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
     marginBottom: 4,
   },
-  sectionHint: { fontSize: 12, color: palette.textTertiary, lineHeight: 17, marginBottom: 14 },
+  sectionHint: {
+    fontSize: size.caption,
+    color: palette.textTertiary,
+    lineHeight: 17,
+    marginBottom: 14,
+  },
   bigInputRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   bigInput: {
-    fontSize: 42,
+    fontSize: size.display,
     fontWeight: '600',
     color: palette.accent,
     letterSpacing: -1.5,
@@ -586,9 +592,9 @@ const styles = themedStyles(() => ({
     minWidth: 100,
     paddingVertical: 4,
   },
-  bigInputScale: { fontSize: 20, color: palette.textTertiary, fontWeight: '500' },
+  bigInputScale: { fontSize: size.large, color: palette.textTertiary, fontWeight: '500' },
   hintRow: { marginTop: 12 },
-  calcHint: { fontSize: 13, color: palette.textSecondary, lineHeight: 20 },
+  calcHint: { fontSize: size.small, color: palette.textSecondary, lineHeight: 20 },
   examRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -600,9 +606,9 @@ const styles = themedStyles(() => ({
     paddingVertical: 12,
     marginBottom: 8,
   },
-  examLabel: { flex: 1, fontSize: 13, color: palette.textSecondary, marginRight: 12 },
+  examLabel: { flex: 1, fontSize: size.small, color: palette.textSecondary, marginRight: 12 },
   examInput: {
-    fontSize: 18,
+    fontSize: size.title,
     fontWeight: '600',
     color: palette.textPrimary,
     minWidth: 56,
@@ -619,8 +625,8 @@ const styles = themedStyles(() => ({
     borderRadius: 10,
     marginTop: 4,
   },
-  mediaLabel: { fontSize: 13, color: palette.textSecondary },
-  mediaValue: { fontVariant: ['tabular-nums'], fontSize: 18, fontWeight: '600' },
+  mediaLabel: { fontSize: size.small, color: palette.textSecondary },
+  mediaValue: { fontVariant: ['tabular-nums'], fontSize: size.title, fontWeight: '600' },
   espCard: {
     backgroundColor: palette.surface,
     borderWidth: 1,
@@ -630,7 +636,7 @@ const styles = themedStyles(() => ({
     marginBottom: 10,
   },
   espNameInput: {
-    fontSize: 14,
+    fontSize: size.body,
     color: palette.textPrimary,
     borderBottomWidth: 1,
     borderBottomColor: palette.border,
@@ -639,7 +645,12 @@ const styles = themedStyles(() => ({
   },
   espBottomRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   espGradeBox: { alignItems: 'center' },
-  espSmallLabel: { fontSize: 11, color: palette.textTertiary, marginBottom: 4, letterSpacing: 0.5 },
+  espSmallLabel: {
+    fontSize: size.tiny,
+    color: palette.textTertiary,
+    marginBottom: 4,
+    letterSpacing: 0.5,
+  },
   espGradeInput: {
     fontSize: 22,
     fontWeight: '600',
@@ -661,12 +672,12 @@ const styles = themedStyles(() => ({
     backgroundColor: palette.elevated,
   },
   alphaChipActive: { borderColor: palette.accent, backgroundColor: palette.accentDim },
-  alphaChipText: { fontSize: 13, fontWeight: '500', color: palette.textSecondary },
+  alphaChipText: { fontSize: size.small, fontWeight: '500', color: palette.textSecondary },
   alphaChipTextActive: { color: palette.accent },
-  espBonus: { fontSize: 13, color: palette.success, fontWeight: '500', marginLeft: 'auto' },
+  espBonus: { fontSize: size.small, color: palette.success, fontWeight: '500', marginLeft: 'auto' },
   corteRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
   corteInput: {
-    fontSize: 28,
+    fontSize: size.xlarge,
     fontWeight: '600',
     color: palette.textPrimary,
     letterSpacing: -0.8,
@@ -675,7 +686,7 @@ const styles = themedStyles(() => ({
     minWidth: 100,
     paddingVertical: 4,
   },
-  corteScale: { fontSize: 16, color: palette.textTertiary },
+  corteScale: { fontSize: size.title, color: palette.textTertiary },
   infoCard: {
     backgroundColor: palette.surface,
     borderWidth: 1,
@@ -685,15 +696,20 @@ const styles = themedStyles(() => ({
     padding: 16,
     marginBottom: 12,
   },
-  infoCardTitle: { fontSize: 15, fontWeight: '600', marginBottom: 10 },
-  infoText: { fontSize: 13, color: palette.textSecondary, lineHeight: 20, marginBottom: 8 },
+  infoCardTitle: { fontSize: size.body, fontWeight: '600', marginBottom: 10 },
+  infoText: { fontSize: size.small, color: palette.textSecondary, lineHeight: 20, marginBottom: 8 },
   infoHighlight: { color: palette.textPrimary, fontWeight: '600' },
-  infoBullet: { fontSize: 13, color: palette.textSecondary, lineHeight: 22, marginLeft: 4 },
+  infoBullet: { fontSize: size.small, color: palette.textSecondary, lineHeight: 22, marginLeft: 4 },
   formulaBox: {
     backgroundColor: palette.elevated,
     borderRadius: 10,
     padding: 12,
     marginVertical: 10,
   },
-  formulaText: { fontSize: 12, color: palette.accent, fontFamily: 'monospace', lineHeight: 18 },
+  formulaText: {
+    fontSize: size.caption,
+    color: palette.accent,
+    fontFamily: 'monospace',
+    lineHeight: 18,
+  },
 }));

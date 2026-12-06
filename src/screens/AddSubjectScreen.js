@@ -20,6 +20,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useApp } from '../context/AppContext';
 import { formatExamDate } from '../utils/notifications';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
@@ -335,7 +336,7 @@ export default function AddSubjectScreen({ navigation, route }) {
               <Text style={styles.sectionLabel}>CREDITOS ECTS</Text>
               <View style={styles.objectiveRow}>
                 <TextInput
-                  style={[styles.objectiveInput, { color, minWidth: 60, fontSize: 28 }]}
+                  style={[styles.objectiveInput, { color, minWidth: 60, fontSize: size.xlarge }]}
                   placeholder="6"
                   placeholderTextColor={palette.textTertiary}
                   value={credits}
@@ -614,7 +615,9 @@ function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
                     onPress={() => setConfirmDelete(confirmDelete === t.id ? null : t.id)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Text style={{ fontSize: 14, color: palette.textTertiary, padding: 4 }}>✕</Text>
+                    <Text style={{ fontSize: size.body, color: palette.textTertiary, padding: 4 }}>
+                      ✕
+                    </Text>
                   </TouchableOpacity>
                 </TouchableOpacity>
 
@@ -627,7 +630,9 @@ function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
                         style={tmStyles.confirmBtnCancel}
                         onPress={() => setConfirmDelete(null)}
                       >
-                        <Text style={{ fontSize: 13, color: palette.textSecondary }}>Cancelar</Text>
+                        <Text style={{ fontSize: size.small, color: palette.textSecondary }}>
+                          Cancelar
+                        </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={tmStyles.confirmBtnDelete}
@@ -636,7 +641,9 @@ function TemplatesModal({ templates, onSelect, onDelete, onClose }) {
                           setConfirmDelete(null);
                         }}
                       >
-                        <Text style={{ fontSize: 13, fontWeight: '600', color: palette.white }}>
+                        <Text
+                          style={{ fontSize: size.small, fontWeight: '600', color: palette.white }}
+                        >
                           Eliminar
                         </Text>
                       </TouchableOpacity>
@@ -665,7 +672,7 @@ const styles = themedStyles(() => ({
     borderBottomColor: palette.border,
   },
   backBtn: { width: 70 },
-  backText: { fontSize: 15, color: palette.accent },
+  backText: { fontSize: size.body, color: palette.accent },
   headerCenter: { flex: 1, alignItems: 'center' },
   templateBtn: {
     paddingVertical: 6,
@@ -674,9 +681,9 @@ const styles = themedStyles(() => ({
     borderWidth: 0.5,
     borderColor: palette.border,
   },
-  templateBtnText: { fontSize: 13, color: palette.textSecondary },
+  templateBtnText: { fontSize: size.small, color: palette.textSecondary },
   saveBtn: { paddingVertical: 8, paddingHorizontal: 18, borderRadius: 10 },
-  saveText: { fontSize: 14, fontWeight: '600', color: palette.black },
+  saveText: { fontSize: size.body, fontWeight: '600', color: palette.black },
   saveTextDisabled: { color: palette.textTertiary },
   scroll: { flex: 1, paddingHorizontal: 24 },
   screenTitle: {
@@ -688,22 +695,22 @@ const styles = themedStyles(() => ({
     marginBottom: 4,
   },
   screenSub: {
-    fontSize: 13,
+    fontSize: size.small,
     color: palette.textSecondary,
     marginBottom: 28,
     textTransform: 'capitalize',
   },
   section: { marginBottom: 28 },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.textTertiary,
     marginBottom: 8,
   },
-  sectionHint: { fontSize: 12, color: palette.textTertiary, marginBottom: 10 },
+  sectionHint: { fontSize: size.caption, color: palette.textTertiary, marginBottom: 10 },
   mainInput: {
-    fontSize: 20,
+    fontSize: size.large,
     fontWeight: '500',
     color: palette.textPrimary,
     borderBottomWidth: 2,
@@ -719,7 +726,7 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
   },
   colorDotSelected: { borderWidth: 3, borderColor: palette.white },
-  colorCheck: { fontSize: 14, fontWeight: '700', color: palette.black },
+  colorCheck: { fontSize: size.body, fontWeight: '700', color: palette.black },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -731,8 +738,13 @@ const styles = themedStyles(() => ({
     padding: 16,
   },
   toggleLeft: { flex: 1, marginRight: 16 },
-  toggleTitle: { fontSize: 15, fontWeight: '500', color: palette.textPrimary, marginBottom: 3 },
-  toggleDesc: { fontSize: 12, color: palette.textSecondary, lineHeight: 17 },
+  toggleTitle: {
+    fontSize: size.body,
+    fontWeight: '500',
+    color: palette.textPrimary,
+    marginBottom: 3,
+  },
+  toggleDesc: { fontSize: size.caption, color: palette.textSecondary, lineHeight: 17 },
   objectiveRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   objectiveInput: {
     fontSize: 36,
@@ -743,8 +755,8 @@ const styles = themedStyles(() => ({
     borderBottomColor: palette.borderStrong,
     paddingVertical: 6,
   },
-  objectiveScale: { fontSize: 18, color: palette.textTertiary, fontWeight: '500' },
-  objError: { fontSize: 12, color: palette.danger, marginTop: 8 },
+  objectiveScale: { fontSize: size.title, color: palette.textTertiary, fontWeight: '500' },
+  objError: { fontSize: size.caption, color: palette.danger, marginTop: 8 },
   partsHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -752,8 +764,8 @@ const styles = themedStyles(() => ({
     marginBottom: 6,
   },
   weightBadge: { borderWidth: 1, borderRadius: 8, paddingVertical: 3, paddingHorizontal: 10 },
-  weightBadgeText: { fontSize: 13, fontWeight: '600' },
-  partsHint: { fontSize: 12, color: palette.textTertiary, marginBottom: 14 },
+  weightBadgeText: { fontSize: size.small, fontWeight: '600' },
+  partsHint: { fontSize: size.caption, color: palette.textTertiary, marginBottom: 14 },
   partCard: {
     backgroundColor: palette.surface,
     borderWidth: 0.5,
@@ -763,16 +775,16 @@ const styles = themedStyles(() => ({
     marginBottom: 10,
   },
   partRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
-  partNameInput: { flex: 1, fontSize: 15, color: palette.textPrimary, paddingVertical: 4 },
+  partNameInput: { flex: 1, fontSize: size.body, color: palette.textPrimary, paddingVertical: 4 },
   partWeightRow: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
   partWeightInput: {
-    fontSize: 20,
+    fontSize: size.large,
     fontWeight: '600',
     color: palette.textPrimary,
     minWidth: 44,
     textAlign: 'right',
   },
-  partWeightSymbol: { fontSize: 14, color: palette.textSecondary },
+  partWeightSymbol: { fontSize: size.body, color: palette.textSecondary },
   dateBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -781,11 +793,11 @@ const styles = themedStyles(() => ({
     borderTopWidth: 0.5,
     borderTopColor: palette.border,
   },
-  dateBtnIcon: { fontSize: 13 },
-  dateBtnText: { flex: 1, fontSize: 13, color: palette.textTertiary },
-  dateClearText: { fontSize: 12, color: palette.textTertiary, padding: 2 },
+  dateBtnIcon: { fontSize: size.small },
+  dateBtnText: { flex: 1, fontSize: size.small, color: palette.textTertiary },
+  dateClearText: { fontSize: size.caption, color: palette.textTertiary, padding: 2 },
   partGradeNote: {
-    fontSize: 12,
+    fontSize: size.caption,
     color: palette.success,
     marginTop: 10,
     paddingTop: 10,
@@ -793,7 +805,7 @@ const styles = themedStyles(() => ({
     borderTopColor: palette.border,
   },
   removeBtn: { marginTop: 10, paddingTop: 10, borderTopWidth: 0.5, borderTopColor: palette.border },
-  removeBtnText: { fontSize: 13, color: palette.danger },
+  removeBtnText: { fontSize: size.small, color: palette.danger },
   addPartBtn: {
     borderWidth: 1,
     borderRadius: 12,
@@ -802,7 +814,7 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     marginTop: 4,
   },
-  addPartText: { fontSize: 14, fontWeight: '500' },
+  addPartText: { fontSize: size.body, fontWeight: '500' },
   convChip: {
     paddingVertical: 10,
     paddingHorizontal: 22,
@@ -811,7 +823,7 @@ const styles = themedStyles(() => ({
     borderColor: palette.border,
     backgroundColor: palette.surface,
   },
-  convChipText: { fontSize: 16, fontWeight: '600', color: palette.textSecondary },
+  convChipText: { fontSize: size.title, fontWeight: '600', color: palette.textSecondary },
   modeBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -831,8 +843,13 @@ const styles = themedStyles(() => ({
     borderColor: palette.textTertiary,
     flexShrink: 0,
   },
-  modeTitle: { fontSize: 14, fontWeight: '500', color: palette.textSecondary, marginBottom: 2 },
-  modeDesc: { fontSize: 12, color: palette.textTertiary },
+  modeTitle: {
+    fontSize: size.body,
+    fontWeight: '500',
+    color: palette.textSecondary,
+    marginBottom: 2,
+  },
+  modeDesc: { fontSize: size.caption, color: palette.textTertiary },
   tagChip: {
     paddingVertical: 7,
     paddingHorizontal: 14,
@@ -841,7 +858,7 @@ const styles = themedStyles(() => ({
     borderColor: palette.border,
     backgroundColor: palette.surface,
   },
-  tagChipText: { fontSize: 13, color: palette.textSecondary, fontWeight: '500' },
+  tagChipText: { fontSize: size.small, color: palette.textSecondary, fontWeight: '500' },
 
   // ── Banner de plantillas ──
   templatesBanner: {
@@ -857,9 +874,14 @@ const styles = themedStyles(() => ({
     marginBottom: 28,
   },
   templatesBannerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
-  templatesBannerIcon: { fontSize: 20, color: palette.accent },
-  templatesBannerTitle: { fontSize: 15, fontWeight: '600', color: palette.accent, marginBottom: 2 },
-  templatesBannerSub: { fontSize: 12, color: palette.textSecondary },
+  templatesBannerIcon: { fontSize: size.large, color: palette.accent },
+  templatesBannerTitle: {
+    fontSize: size.body,
+    fontWeight: '600',
+    color: palette.accent,
+    marginBottom: 2,
+  },
+  templatesBannerSub: { fontSize: size.caption, color: palette.textSecondary },
   templatesBannerArrow: { fontSize: 22, color: palette.accent, marginLeft: 8 },
 }));
 
@@ -878,9 +900,9 @@ const tmStyles = themedStyles(() => ({
     alignItems: 'center',
     marginBottom: 8,
   },
-  title: { fontSize: 18, fontWeight: '600', color: palette.textPrimary },
-  close: { fontSize: 18, color: palette.textSecondary, padding: 4 },
-  hint: { fontSize: 13, color: palette.textTertiary, marginBottom: 20, lineHeight: 18 },
+  title: { fontSize: size.title, fontWeight: '600', color: palette.textPrimary },
+  close: { fontSize: size.title, color: palette.textSecondary, padding: 4 },
+  hint: { fontSize: size.small, color: palette.textTertiary, marginBottom: 20, lineHeight: 18 },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -894,8 +916,8 @@ const tmStyles = themedStyles(() => ({
   },
   cardLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   dot: { width: 10, height: 10, borderRadius: 5, flexShrink: 0 },
-  cardName: { fontSize: 15, fontWeight: '500', color: palette.textPrimary, marginBottom: 4 },
-  cardDetail: { fontSize: 11, color: palette.textTertiary, lineHeight: 16 },
+  cardName: { fontSize: size.body, fontWeight: '500', color: palette.textPrimary, marginBottom: 4 },
+  cardDetail: { fontSize: size.tiny, color: palette.textTertiary, lineHeight: 16 },
 
   // ── Confirmación eliminar (inline, sin Alert) ──
   confirmRow: {
@@ -909,7 +931,7 @@ const tmStyles = themedStyles(() => ({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  confirmText: { fontSize: 13, color: palette.textSecondary, flex: 1, marginRight: 12 },
+  confirmText: { fontSize: size.small, color: palette.textSecondary, flex: 1, marginRight: 12 },
   confirmBtnCancel: {
     paddingVertical: 6,
     paddingHorizontal: 12,

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { calcCurrentGrade } from '../utils/gradeCalc';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
@@ -440,10 +441,10 @@ function RadarView({
     );
   }
 
-  const size = Math.min(CHART_WIDTH, 300);
-  const cx = size / 2;
-  const cy = size / 2;
-  const maxR = size * 0.38;
+  const chartSize = Math.min(CHART_WIDTH, 300);
+  const cx = chartSize / 2;
+  const cy = chartSize / 2;
+  const maxR = chartSize * 0.38;
   const n = subjectsWithGrades.length;
   const maxGrade = 10;
 
@@ -508,7 +509,7 @@ function RadarView({
 
       {/* SVG Radar manual con Views */}
       <View style={[styles.card, { alignItems: 'center', paddingVertical: 20 }]}>
-        <View style={{ width: size, height: size }}>
+        <View style={{ width: chartSize, height: chartSize }}>
           {/* Grid circles simulados con Views */}
           {gridLevels.map((level, gi) => {
             const r = (level / maxGrade) * maxR;
@@ -832,7 +833,7 @@ function EvolucionView({ subjects, blockAverages, blockLabel, totalBlocks, weigh
                   style={{
                     position: 'absolute',
                     left: -22,
-                    fontSize: 11,
+                    fontSize: size.tiny,
                     color: palette.textTertiary,
                   }}
                 >
@@ -849,7 +850,7 @@ function EvolucionView({ subjects, blockAverages, blockLabel, totalBlocks, weigh
                   position: 'absolute',
                   left: 24 + getX(b) - 10,
                   top: chartH + 10,
-                  fontSize: 11,
+                  fontSize: size.tiny,
                   color: palette.textTertiary,
                   width: 20,
                   textAlign: 'center',
@@ -1024,14 +1025,14 @@ const evoStyles = themedStyles(() => ({
     paddingHorizontal: 32,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: size.title,
     fontWeight: '600',
     color: palette.textPrimary,
     marginBottom: 8,
     textAlign: 'center',
   },
   emptyDesc: {
-    fontSize: 13,
+    fontSize: size.small,
     color: palette.textTertiary,
     textAlign: 'center',
     lineHeight: 20,
@@ -1046,7 +1047,7 @@ const evoStyles = themedStyles(() => ({
   },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendName: { fontSize: 12, color: palette.textSecondary, maxWidth: 100 },
+  legendName: { fontSize: size.caption, color: palette.textSecondary, maxWidth: 100 },
   trendRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1059,12 +1060,17 @@ const evoStyles = themedStyles(() => ({
     marginBottom: 8,
   },
   trendLeft: { flex: 1 },
-  trendLabel: { fontSize: 14, fontWeight: '500', color: palette.textPrimary, marginBottom: 3 },
-  trendDesc: { fontSize: 12, color: palette.textTertiary },
+  trendLabel: {
+    fontSize: size.body,
+    fontWeight: '500',
+    color: palette.textPrimary,
+    marginBottom: 3,
+  },
+  trendDesc: { fontSize: size.caption, color: palette.textTertiary },
   trendRight: { alignItems: 'flex-end', gap: 2 },
-  trendArrow: { fontSize: 20, fontWeight: '700' },
-  trendDiff: { fontSize: 14, fontWeight: '600' },
-  trendPct: { fontVariant: ['tabular-nums'], fontSize: 11, color: palette.textTertiary },
+  trendArrow: { fontSize: size.large, fontWeight: '700' },
+  trendDiff: { fontSize: size.body, fontWeight: '600' },
+  trendPct: { fontVariant: ['tabular-nums'], fontSize: size.tiny, color: palette.textTertiary },
   rankRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1078,15 +1084,15 @@ const evoStyles = themedStyles(() => ({
   },
   rankNum: {
     fontVariant: ['tabular-nums'],
-    fontSize: 13,
+    fontSize: size.small,
     fontWeight: '700',
     color: palette.textTertiary,
     width: 16,
     textAlign: 'center',
   },
   rankBar: { width: 3, height: 20, borderRadius: 2 },
-  rankName: { flex: 1, fontSize: 14, fontWeight: '500', color: palette.textPrimary },
-  rankDiff: { fontSize: 16, fontWeight: '700', letterSpacing: -0.5 },
+  rankName: { flex: 1, fontSize: size.body, fontWeight: '500', color: palette.textPrimary },
+  rankDiff: { fontSize: size.title, fontWeight: '700', letterSpacing: -0.5 },
 }));
 // ─── ESTILOS ──────────────────────────────────────────────────────────────────
 
@@ -1102,8 +1108,8 @@ const styles = themedStyles(() => ({
     borderBottomColor: palette.border,
   },
   backBtn: { paddingVertical: 4, width: 60 },
-  backText: { fontSize: 14, color: palette.textSecondary },
-  headerTitle: { fontSize: 16, fontWeight: '600', color: palette.textPrimary },
+  backText: { fontSize: size.body, color: palette.textSecondary },
+  headerTitle: { fontSize: size.title, fontWeight: '600', color: palette.textPrimary },
   tabBar: {
     flexDirection: 'row',
     borderBottomWidth: 1,
@@ -1117,12 +1123,12 @@ const styles = themedStyles(() => ({
     borderBottomColor: 'transparent',
   },
   tabActive: { borderBottomColor: palette.accent },
-  tabText: { fontSize: 13, color: palette.textSecondary },
+  tabText: { fontSize: size.small, color: palette.textSecondary },
   tabTextActive: { color: palette.textPrimary, fontWeight: '500' },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 20 },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
@@ -1148,7 +1154,7 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
   },
   compareLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     color: palette.textTertiary,
     marginBottom: 6,
     fontWeight: '500',
@@ -1156,14 +1162,14 @@ const styles = themedStyles(() => ({
   },
   compareValue: {
     fontVariant: ['tabular-nums'],
-    fontSize: 28,
+    fontSize: size.xlarge,
     fontWeight: '600',
     color: palette.textPrimary,
     letterSpacing: -0.8,
   },
   arrowBox: { alignItems: 'center', gap: 4 },
-  diffArrow: { fontSize: 28, fontWeight: '700' },
-  diffValue: { fontVariant: ['tabular-nums'], fontSize: 13, fontWeight: '600' },
+  diffArrow: { fontSize: size.xlarge, fontWeight: '700' },
+  diffValue: { fontVariant: ['tabular-nums'], fontSize: size.small, fontWeight: '600' },
   blockRow: { flexDirection: 'row', gap: 8, marginBottom: 16, flexWrap: 'wrap' },
   blockChip: {
     paddingVertical: 7,
@@ -1174,7 +1180,7 @@ const styles = themedStyles(() => ({
     backgroundColor: palette.surface,
   },
   blockChipActive: { backgroundColor: palette.accent, borderColor: palette.accent },
-  blockChipText: { fontSize: 13, fontWeight: '500', color: palette.textSecondary },
+  blockChipText: { fontSize: size.small, fontWeight: '500', color: palette.textSecondary },
   blockChipTextActive: { color: palette.black },
   emptyCard: {
     backgroundColor: palette.surface,
@@ -1185,7 +1191,7 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     marginBottom: 16,
   },
-  emptyText: { fontSize: 14, color: palette.textTertiary, textAlign: 'center' },
+  emptyText: { fontSize: size.body, color: palette.textTertiary, textAlign: 'center' },
   annualSummary: {
     flexDirection: 'row',
     gap: 8,
@@ -1208,7 +1214,12 @@ const styles = themedStyles(() => ({
     color: palette.textPrimary,
     letterSpacing: -0.5,
   },
-  annualStatLabel: { fontSize: 11, color: palette.textTertiary, marginTop: 3, textAlign: 'center' },
+  annualStatLabel: {
+    fontSize: size.tiny,
+    color: palette.textTertiary,
+    marginTop: 3,
+    textAlign: 'center',
+  },
   annualBlockCard: {
     backgroundColor: palette.surface,
     borderWidth: 1,
@@ -1223,14 +1234,14 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     marginBottom: 4,
   },
-  annualBlockName: { fontSize: 15, fontWeight: '500', color: palette.textPrimary },
+  annualBlockName: { fontSize: size.body, fontWeight: '500', color: palette.textPrimary },
   annualBlockAvg: {
     fontVariant: ['tabular-nums'],
     fontSize: 22,
     fontWeight: '600',
     letterSpacing: -0.5,
   },
-  annualBlockSub: { fontSize: 12, color: palette.textTertiary, marginBottom: 10 },
+  annualBlockSub: { fontSize: size.caption, color: palette.textTertiary, marginBottom: 10 },
   annualBlockBar: {
     height: 4,
     backgroundColor: palette.elevated,
@@ -1241,10 +1252,10 @@ const styles = themedStyles(() => ({
   radarLegend: { width: '100%', marginTop: 16, gap: 6 },
   radarLegendRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   radarLegendDot: { width: 8, height: 8, borderRadius: 4, flexShrink: 0 },
-  radarLegendName: { flex: 1, fontSize: 13, color: palette.textSecondary },
+  radarLegendName: { flex: 1, fontSize: size.small, color: palette.textSecondary },
   radarLegendGrade: {
     fontVariant: ['tabular-nums'],
-    fontSize: 13,
+    fontSize: size.small,
     fontWeight: '600',
     minWidth: 36,
     textAlign: 'right',
@@ -1262,7 +1273,13 @@ const chartStyles = themedStyles(() => ({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  refLabel: { fontSize: 11, color: palette.textTertiary, position: 'absolute', left: 0, top: -8 },
+  refLabel: {
+    fontSize: size.tiny,
+    color: palette.textTertiary,
+    position: 'absolute',
+    left: 0,
+    top: -8,
+  },
   barsRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -1273,13 +1290,13 @@ const chartStyles = themedStyles(() => ({
   barCol: { alignItems: 'center', gap: 6 },
   barWrapper: { alignItems: 'flex-end', justifyContent: 'flex-end', height: 160 },
   bar: {},
-  barValue: { fontSize: 11, fontWeight: '600', marginBottom: 4 },
-  barLabel: { fontSize: 12, color: palette.textTertiary, marginTop: 8 },
+  barValue: { fontSize: size.tiny, fontWeight: '600', marginBottom: 4 },
+  barLabel: { fontSize: size.caption, color: palette.textTertiary, marginTop: 8 },
 }));
 
 const hBarStyles = themedStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', marginBottom: 14, gap: 10 },
-  name: { fontSize: 13, color: palette.textSecondary, width: 90 },
+  name: { fontSize: size.small, color: palette.textSecondary, width: 90 },
   track: {
     flex: 1,
     height: 8,
@@ -1290,7 +1307,7 @@ const hBarStyles = themedStyles(() => ({
   fill: { height: '100%', borderRadius: 4 },
   value: {
     fontVariant: ['tabular-nums'],
-    fontSize: 13,
+    fontSize: size.small,
     fontWeight: '600',
     width: 36,
     textAlign: 'right',
@@ -1311,9 +1328,9 @@ const detailStyles = themedStyles(() => ({
     marginBottom: 8,
   },
   left: { flex: 1 },
-  name: { fontSize: 14, fontWeight: '500', color: palette.textPrimary, marginBottom: 3 },
-  parts: { fontSize: 12, color: palette.textTertiary },
+  name: { fontSize: size.body, fontWeight: '500', color: palette.textPrimary, marginBottom: 3 },
+  parts: { fontSize: size.caption, color: palette.textTertiary },
   right: { alignItems: 'flex-end', gap: 3 },
   grade: { fontSize: 22, fontWeight: '600', letterSpacing: -0.5 },
-  status: { fontSize: 11, fontWeight: '500' },
+  status: { fontSize: size.tiny, fontWeight: '500' },
 }));

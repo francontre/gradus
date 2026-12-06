@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { saveData } from '../hooks/useStorage';
 import { useApp } from '../context/AppContext';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 
 const STEPS = [
@@ -226,7 +227,7 @@ const styles = themedStyles(() => ({
     paddingBottom: 8,
   },
   backBtn: { paddingVertical: 8, paddingRight: 16 },
-  backText: { fontSize: 15, color: palette.accent },
+  backText: { fontSize: size.body, color: palette.accent },
   dots: { flexDirection: 'row', gap: 6 },
   dot: {
     width: 6,
@@ -238,7 +239,7 @@ const styles = themedStyles(() => ({
   dotDone: { backgroundColor: palette.textSecondary },
   content: { flex: 1, paddingHorizontal: 28, paddingTop: 32 },
   stepLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     letterSpacing: 1.5,
     color: palette.accent,
     marginBottom: 16,
@@ -252,7 +253,7 @@ const styles = themedStyles(() => ({
     lineHeight: 42,
     marginBottom: 12,
   },
-  subtitle: { fontSize: 15, color: palette.textSecondary, lineHeight: 22, marginBottom: 32 },
+  subtitle: { fontSize: size.body, color: palette.textSecondary, lineHeight: 22, marginBottom: 32 },
   input: {
     borderBottomWidth: 1.5,
     borderBottomColor: palette.borderStrong,
@@ -284,9 +285,14 @@ const styles = themedStyles(() => ({
   },
   optionDotActive: { borderColor: palette.accent, backgroundColor: palette.accent },
   optionText: { flex: 1 },
-  optionLabel: { fontSize: 16, fontWeight: '500', color: palette.textSecondary, marginBottom: 2 },
+  optionLabel: {
+    fontSize: size.title,
+    fontWeight: '500',
+    color: palette.textSecondary,
+    marginBottom: 2,
+  },
   optionLabelActive: { color: palette.textPrimary },
-  optionDesc: { fontSize: 13, color: palette.textTertiary },
+  optionDesc: { fontSize: size.small, color: palette.textTertiary },
   footer: { paddingHorizontal: 24, paddingBottom: 24, paddingTop: 12 },
   btn: {
     backgroundColor: palette.accent,
@@ -295,5 +301,5 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
   },
   btnDisabled: { backgroundColor: palette.elevated },
-  btnText: { fontSize: 16, fontWeight: '600', color: palette.black },
+  btnText: { fontSize: size.title, fontWeight: '600', color: palette.black },
 }));

@@ -26,6 +26,7 @@ import {
 import { getMotivationMessage } from '../utils/motivationMessages';
 import MotivationBanner from '../components/MotivationBanner';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import { useTheme } from '../theme/ThemeContext';
 import themedStyles from '../theme/themedStyles';
 import { daysUntil, formatExamDate } from '../utils/notifications';
@@ -357,7 +358,7 @@ const nextExamStyles = themedStyles(() => ({
     marginBottom: 20,
   },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  label: { fontSize: 12, fontWeight: '500' },
+  label: { fontSize: size.caption, fontWeight: '500' },
 }));
 // ─── TARJETA RESUMEN ─────────────────────────────────────────────────────────
 
@@ -906,7 +907,9 @@ function ConvocatoriasSection({
                   ])
                 }
               >
-                <Text style={{ fontSize: 12, color: palette.textTertiary, padding: 4 }}>✕</Text>
+                <Text style={{ fontSize: size.caption, color: palette.textTertiary, padding: 4 }}>
+                  ✕
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -930,7 +933,7 @@ function ConvocatoriasSection({
               >
                 <Text
                   style={[
-                    { fontSize: 13, color: palette.textSecondary },
+                    { fontSize: size.small, color: palette.textSecondary },
                     typeVal === t.value && { color: subjectColor },
                   ]}
                 >
@@ -950,7 +953,7 @@ function ConvocatoriasSection({
               maxLength={6}
               autoFocus
             />
-            <Text style={{ fontSize: 16, color: palette.textTertiary }}>/ {maxGrade}</Text>
+            <Text style={{ fontSize: size.title, color: palette.textTertiary }}>/ {maxGrade}</Text>
           </View>
           <TextInput
             style={cStyles.noteInput}
@@ -969,7 +972,7 @@ function ConvocatoriasSection({
               }}
               style={[cStyles.formBtn, { borderWidth: 1, borderColor: palette.border }]}
             >
-              <Text style={{ fontSize: 14, color: palette.textSecondary }}>Cancelar</Text>
+              <Text style={{ fontSize: size.body, color: palette.textSecondary }}>Cancelar</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={handleAdd}
@@ -981,7 +984,7 @@ function ConvocatoriasSection({
             >
               <Text
                 style={{
-                  fontSize: 14,
+                  fontSize: size.body,
                   fontWeight: '600',
                   color: gradeVal !== '' ? palette.black : palette.textTertiary,
                 }}
@@ -997,7 +1000,7 @@ function ConvocatoriasSection({
             onPress={() => setShowForm(true)}
             style={[cStyles.addBtn, { borderColor: subjectColor }]}
           >
-            <Text style={[{ fontSize: 14, fontWeight: '500' }, { color: subjectColor }]}>
+            <Text style={[{ fontSize: size.body, fontWeight: '500' }, { color: subjectColor }]}>
               + Añadir convocatoria ({remainingConvoc} restante{remainingConvoc !== 1 ? 's' : ''})
             </Text>
           </TouchableOpacity>
@@ -1076,7 +1079,7 @@ const menuModalStyles = themedStyles(() => ({
     marginBottom: 16,
   },
   sheetTitle: {
-    fontSize: 13,
+    fontSize: size.small,
     color: palette.textTertiary,
     textAlign: 'center',
     paddingHorizontal: 24,
@@ -1088,7 +1091,7 @@ const menuModalStyles = themedStyles(() => ({
     paddingHorizontal: 28,
   },
   optionText: {
-    fontSize: 17,
+    fontSize: size.title,
     color: palette.textPrimary,
     fontWeight: '400',
   },
@@ -1108,7 +1111,7 @@ const menuModalStyles = themedStyles(() => ({
     alignItems: 'center',
   },
   cancelText: {
-    fontSize: 17,
+    fontSize: size.title,
     fontWeight: '600',
     color: palette.textPrimary,
   },
@@ -1188,14 +1191,14 @@ const archiveStyles = themedStyles(() => ({
     width: '100%',
   },
   title: {
-    fontSize: 18,
+    fontSize: size.title,
     fontWeight: '600',
     color: palette.textPrimary,
     letterSpacing: -0.3,
     marginBottom: 10,
   },
   desc: {
-    fontSize: 14,
+    fontSize: size.body,
     color: palette.textSecondary,
     lineHeight: 21,
     marginBottom: 24,
@@ -1206,7 +1209,7 @@ const archiveStyles = themedStyles(() => ({
     alignItems: 'center',
   },
   optionText: {
-    fontSize: 16,
+    fontSize: size.title,
     color: palette.accent,
     fontWeight: '500',
   },
@@ -1228,7 +1231,7 @@ const archiveStyles = themedStyles(() => ({
     borderColor: palette.border,
   },
   btnCancelText: {
-    fontSize: 15,
+    fontSize: size.body,
     color: palette.textSecondary,
     fontWeight: '500',
   },
@@ -1239,7 +1242,7 @@ const archiveStyles = themedStyles(() => ({
     alignItems: 'center',
   },
   btnConfirmText: {
-    fontSize: 15,
+    fontSize: size.body,
     fontWeight: '600',
     color: palette.black,
   },
@@ -1257,7 +1260,7 @@ const styles = themedStyles(() => ({
     borderBottomWidth: 0.5,
   },
   backBtn: { width: 60 },
-  backText: { fontSize: 15, color: palette.accent },
+  backText: { fontSize: size.body, color: palette.accent },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   editBtn: {
     paddingVertical: 7,
@@ -1265,7 +1268,7 @@ const styles = themedStyles(() => ({
     borderRadius: 10,
     borderWidth: 1,
   },
-  editBtnText: { fontSize: 13, fontWeight: '600' },
+  editBtnText: { fontSize: size.small, fontWeight: '600' },
   menuBtn: {
     width: 36,
     height: 36,
@@ -1276,7 +1279,7 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  menuBtnText: { fontSize: 20, color: palette.textSecondary, lineHeight: 22 },
+  menuBtnText: { fontSize: size.large, color: palette.textSecondary, lineHeight: 22 },
   scroll: { flex: 1, paddingHorizontal: 20 },
   statusBanner: {
     backgroundColor: palette.elevated,
@@ -1289,7 +1292,7 @@ const styles = themedStyles(() => ({
     marginBottom: 4,
     alignSelf: 'flex-start',
   },
-  statusBannerText: { fontSize: 12, color: palette.textSecondary },
+  statusBannerText: { fontSize: size.caption, color: palette.textSecondary },
   titleBar: { width: 36, height: 3, borderRadius: 2, marginTop: 20, marginBottom: 12 },
   subjectName: {
     fontSize: 32,
@@ -1298,7 +1301,7 @@ const styles = themedStyles(() => ({
     letterSpacing: -0.8,
     marginBottom: 6,
   },
-  subjectMeta: { fontSize: 13, color: palette.textSecondary, marginBottom: 14 },
+  subjectMeta: { fontSize: size.small, color: palette.textSecondary, marginBottom: 14 },
   progressTrack: {
     height: 3,
     backgroundColor: palette.elevated,
@@ -1307,7 +1310,7 @@ const styles = themedStyles(() => ({
     overflow: 'hidden',
   },
   progressFill: { height: '100%', borderRadius: 2 },
-  progressLabel: { fontSize: 11, color: palette.textTertiary, marginBottom: 24 },
+  progressLabel: { fontSize: size.tiny, color: palette.textTertiary, marginBottom: 24 },
   summaryCard: {
     borderWidth: 1,
     borderRadius: 20,
@@ -1322,7 +1325,7 @@ const styles = themedStyles(() => ({
   },
   summaryLeft: { flex: 1 },
   summaryLbl: {
-    fontSize: 11,
+    fontSize: size.tiny,
     letterSpacing: 1.5,
     color: palette.textTertiary,
     fontWeight: '700',
@@ -1331,23 +1334,28 @@ const styles = themedStyles(() => ({
   },
   summaryGrade: {
     fontVariant: ['tabular-nums'],
-    fontSize: 54,
+    fontSize: size.hero,
     fontWeight: '700',
     letterSpacing: -3,
     lineHeight: 54,
   },
-  summaryMeta: { fontSize: 12, color: palette.textTertiary, marginTop: 6, fontWeight: '500' },
+  summaryMeta: {
+    fontSize: size.caption,
+    color: palette.textTertiary,
+    marginTop: 6,
+    fontWeight: '500',
+  },
   badge: { borderWidth: 1, borderRadius: 8, paddingVertical: 5, paddingHorizontal: 10 },
-  badgeText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
+  badgeText: { fontSize: size.tiny, fontWeight: '700', letterSpacing: 0.3 },
   sep: { height: 1, marginBottom: 16 },
-  neededLabel: { fontSize: 13, color: palette.textTertiary, fontWeight: '500' },
+  neededLabel: { fontSize: size.small, color: palette.textTertiary, fontWeight: '500' },
   neededValue: {
     fontVariant: ['tabular-nums'],
     fontSize: 22,
     fontWeight: '700',
     letterSpacing: -0.5,
   },
-  neededText: { fontSize: 13, fontWeight: '600', lineHeight: 20 },
+  neededText: { fontSize: size.small, fontWeight: '600', lineHeight: 20 },
   mhCard: {
     backgroundColor: 'rgba(245,158,11,0.06)',
     borderWidth: 0.5,
@@ -1357,14 +1365,14 @@ const styles = themedStyles(() => ({
     marginBottom: 20,
   },
   mhLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.warning,
     marginBottom: 8,
     opacity: 0.8,
   },
-  mhDesc: { fontSize: 13, color: palette.textSecondary },
+  mhDesc: { fontSize: size.small, color: palette.textSecondary },
   mhValue: {
     fontVariant: ['tabular-nums'],
     fontSize: 22,
@@ -1373,7 +1381,7 @@ const styles = themedStyles(() => ({
     letterSpacing: -0.5,
   },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '600',
     letterSpacing: 1.4,
     color: palette.textTertiary,
@@ -1391,8 +1399,13 @@ const styles = themedStyles(() => ({
   gradeContent: { flex: 1, padding: 14 },
   gradeTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   gradeInfo: { flex: 1 },
-  gradeName: { fontSize: 15, fontWeight: '500', color: palette.textPrimary, marginBottom: 2 },
-  gradeWeight: { fontSize: 12, color: palette.textTertiary },
+  gradeName: {
+    fontSize: size.body,
+    fontWeight: '500',
+    color: palette.textPrimary,
+    marginBottom: 2,
+  },
+  gradeWeight: { fontSize: size.caption, color: palette.textTertiary },
   gradeTap: {
     paddingVertical: 6,
     paddingHorizontal: 12,
@@ -1401,14 +1414,14 @@ const styles = themedStyles(() => ({
   },
   gradeValue: {
     fontVariant: ['tabular-nums'],
-    fontSize: 18,
+    fontSize: size.title,
     fontWeight: '600',
     minWidth: 36,
     textAlign: 'center',
   },
-  gradePlaceholder: { fontSize: 13, color: palette.textTertiary },
+  gradePlaceholder: { fontSize: size.small, color: palette.textTertiary },
   gradeInput: {
-    fontSize: 18,
+    fontSize: size.title,
     fontWeight: '600',
     minWidth: 60,
     textAlign: 'center',
@@ -1419,7 +1432,7 @@ const styles = themedStyles(() => ({
   },
   gradeContrib: {
     fontVariant: ['tabular-nums'],
-    fontSize: 11,
+    fontSize: size.tiny,
     color: palette.textTertiary,
     marginTop: 3,
   },
@@ -1434,7 +1447,7 @@ const styles = themedStyles(() => ({
   },
   commentInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: size.small,
     color: palette.textPrimary,
     backgroundColor: palette.elevated,
     borderRadius: 8,
@@ -1448,9 +1461,9 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  saveGradeBtnText: { fontSize: 16, fontWeight: '700', color: palette.black },
+  saveGradeBtnText: { fontSize: size.title, fontWeight: '700', color: palette.black },
   savedComment: {
-    fontSize: 12,
+    fontSize: size.caption,
     color: palette.textTertiary,
     marginTop: 8,
     fontStyle: 'italic',
@@ -1472,10 +1485,15 @@ const noteStyles = themedStyles(() => ({
     alignItems: 'center',
     marginBottom: 10,
   },
-  label: { fontSize: 11, fontWeight: '600', letterSpacing: 1.4, color: palette.textTertiary },
-  action: { fontSize: 13, color: palette.textSecondary },
+  label: {
+    fontSize: size.tiny,
+    fontWeight: '600',
+    letterSpacing: 1.4,
+    color: palette.textTertiary,
+  },
+  action: { fontSize: size.small, color: palette.textSecondary },
   input: {
-    fontSize: 14,
+    fontSize: size.body,
     color: palette.textPrimary,
     lineHeight: 22,
     minHeight: 100,
@@ -1484,7 +1502,7 @@ const noteStyles = themedStyles(() => ({
     padding: 12,
     backgroundColor: palette.elevated,
   },
-  noteText: { fontSize: 14, color: palette.textSecondary, lineHeight: 22 },
+  noteText: { fontSize: size.body, color: palette.textSecondary, lineHeight: 22 },
   emptyBtn: {
     borderWidth: 0.5,
     borderColor: palette.border,
@@ -1492,7 +1510,7 @@ const noteStyles = themedStyles(() => ({
     borderRadius: 10,
     padding: 14,
   },
-  emptyText: { fontSize: 13, color: palette.textTertiary, lineHeight: 20 },
+  emptyText: { fontSize: size.small, color: palette.textTertiary, lineHeight: 20 },
 }));
 
 const cStyles = themedStyles(() => ({
@@ -1507,11 +1525,16 @@ const cStyles = themedStyles(() => ({
   },
   summaryNum: {
     fontVariant: ['tabular-nums'],
-    fontSize: 20,
+    fontSize: size.large,
     fontWeight: '600',
     color: palette.textPrimary,
   },
-  summaryLbl: { fontSize: 11, color: palette.textTertiary, marginTop: 2, textAlign: 'center' },
+  summaryLbl: {
+    fontSize: size.tiny,
+    color: palette.textTertiary,
+    marginTop: 2,
+    textAlign: 'center',
+  },
   alertBox: {
     backgroundColor: 'rgba(245,158,11,0.08)',
     borderWidth: 0.5,
@@ -1520,7 +1543,7 @@ const cStyles = themedStyles(() => ({
     padding: 12,
     marginBottom: 10,
   },
-  alertText: { fontSize: 13, color: palette.warning, fontWeight: '500' },
+  alertText: { fontSize: size.small, color: palette.warning, fontWeight: '500' },
   histRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1533,24 +1556,29 @@ const cStyles = themedStyles(() => ({
   },
   histAccent: { width: 3, alignSelf: 'stretch' },
   histType: {
-    fontSize: 13,
+    fontSize: size.small,
     fontWeight: '500',
     color: palette.textPrimary,
     paddingVertical: 12,
     paddingLeft: 12,
   },
   histNote: {
-    fontSize: 12,
+    fontSize: size.caption,
     color: palette.textSecondary,
     paddingLeft: 12,
     marginTop: -4,
     fontStyle: 'italic',
     paddingBottom: 2,
   },
-  histDate: { fontSize: 11, color: palette.textTertiary, paddingLeft: 12, paddingBottom: 12 },
-  histGrade: { fontSize: 18, fontWeight: '600', paddingRight: 12, paddingTop: 12 },
+  histDate: {
+    fontSize: size.tiny,
+    color: palette.textTertiary,
+    paddingLeft: 12,
+    paddingBottom: 12,
+  },
+  histGrade: { fontSize: size.title, fontWeight: '600', paddingRight: 12, paddingTop: 12 },
   countsBadge: { borderWidth: 0.5, borderRadius: 5, paddingVertical: 1, paddingHorizontal: 6 },
-  countsText: { fontSize: 11, fontWeight: '600' },
+  countsText: { fontSize: size.tiny, fontWeight: '600' },
   form: {
     backgroundColor: palette.surface,
     borderWidth: 0.5,
@@ -1580,7 +1608,7 @@ const cStyles = themedStyles(() => ({
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    fontSize: 13,
+    fontSize: size.small,
     color: palette.textPrimary,
     marginBottom: 14,
   },

@@ -15,6 +15,7 @@ import { saveData, loadData } from '../hooks/useStorage';
 import { useApp } from '../context/AppContext';
 import { calcCurrentGrade } from '../utils/gradeCalc';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 
@@ -317,10 +318,10 @@ const styles = themedStyles(() => ({
     borderBottomColor: palette.border,
   },
   backBtn: { paddingVertical: 4, width: 60 },
-  backText: { fontSize: 14, color: palette.textSecondary },
-  headerTitle: { fontSize: 16, fontWeight: '600', color: palette.textPrimary },
+  backText: { fontSize: size.body, color: palette.textSecondary },
+  headerTitle: { fontSize: size.title, fontWeight: '600', color: palette.textPrimary },
   editBtn: {
-    fontSize: 14,
+    fontSize: size.body,
     color: palette.accent,
     fontWeight: '500',
     width: 60,
@@ -337,7 +338,7 @@ const styles = themedStyles(() => ({
     marginBottom: 16,
   },
   editLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
@@ -346,7 +347,7 @@ const styles = themedStyles(() => ({
   editRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
   editInput: {
     flex: 1,
-    fontSize: 28,
+    fontSize: size.xlarge,
     fontWeight: '600',
     color: palette.textPrimary,
     borderBottomWidth: 1,
@@ -359,8 +360,8 @@ const styles = themedStyles(() => ({
     paddingVertical: 10,
     paddingHorizontal: 20,
   },
-  editSaveBtnText: { fontSize: 14, fontWeight: '600', color: palette.black },
-  editHint: { fontSize: 12, color: palette.textTertiary, lineHeight: 17 },
+  editSaveBtnText: { fontSize: size.body, fontWeight: '600', color: palette.black },
+  editHint: { fontSize: size.caption, color: palette.textTertiary, lineHeight: 17 },
   mainCard: {
     backgroundColor: palette.surface,
     borderWidth: 1,
@@ -370,7 +371,7 @@ const styles = themedStyles(() => ({
     marginBottom: 16,
   },
   mainLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
@@ -398,8 +399,8 @@ const styles = themedStyles(() => ({
     backgroundColor: palette.accent,
   },
   mainFooter: { flexDirection: 'row', justifyContent: 'space-between' },
-  mainPct: { fontVariant: ['tabular-nums'], fontSize: 13, color: palette.textSecondary },
-  mainRemaining: { fontSize: 13, color: palette.textTertiary },
+  mainPct: { fontVariant: ['tabular-nums'], fontSize: size.small, color: palette.textSecondary },
+  mainRemaining: { fontSize: size.small, color: palette.textTertiary },
   expedienteCard: {
     backgroundColor: palette.surface,
     borderWidth: 1,
@@ -410,7 +411,7 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
   },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
@@ -423,7 +424,7 @@ const styles = themedStyles(() => ({
     letterSpacing: -1.5,
     marginBottom: 4,
   },
-  expedienteHint: { fontSize: 12, color: palette.textTertiary, textAlign: 'center' },
+  expedienteHint: { fontSize: size.caption, color: palette.textTertiary, textAlign: 'center' },
   blockCard: {
     backgroundColor: palette.surface,
     borderWidth: 1,
@@ -439,11 +440,16 @@ const styles = themedStyles(() => ({
     marginBottom: 10,
   },
   blockLeft: { flex: 1 },
-  blockName: { fontSize: 15, fontWeight: '500', color: palette.textPrimary, marginBottom: 3 },
-  blockSubs: { fontSize: 12, color: palette.textTertiary },
+  blockName: {
+    fontSize: size.body,
+    fontWeight: '500',
+    color: palette.textPrimary,
+    marginBottom: 3,
+  },
+  blockSubs: { fontSize: size.caption, color: palette.textTertiary },
   blockRight: { alignItems: 'flex-end', gap: 3 },
   blockAvg: { fontVariant: ['tabular-nums'], fontSize: 22, fontWeight: '600', letterSpacing: -0.5 },
-  blockCredits: { fontSize: 12, color: palette.textTertiary },
+  blockCredits: { fontSize: size.caption, color: palette.textTertiary },
   blockProgress: {
     height: 4,
     backgroundColor: palette.elevated,
@@ -464,16 +470,26 @@ const styles = themedStyles(() => ({
     marginBottom: 8,
   },
   subjLeft: { flex: 1, marginRight: 12 },
-  subjName: { fontSize: 14, fontWeight: '500', color: palette.textPrimary, marginBottom: 3 },
-  subjBlock: { fontSize: 12, color: palette.textTertiary },
+  subjName: { fontSize: size.body, fontWeight: '500', color: palette.textPrimary, marginBottom: 3 },
+  subjBlock: { fontSize: size.caption, color: palette.textTertiary },
   subjGrade: {
     fontVariant: ['tabular-nums'],
-    fontSize: 18,
+    fontSize: size.title,
     fontWeight: '600',
     letterSpacing: -0.3,
   },
   emptyState: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 32 },
   emptyIcon: { fontSize: 36, marginBottom: 16 },
-  emptyTitle: { fontSize: 18, fontWeight: '600', color: palette.textPrimary, marginBottom: 8 },
-  emptyText: { fontSize: 14, color: palette.textSecondary, textAlign: 'center', lineHeight: 22 },
+  emptyTitle: {
+    fontSize: size.title,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    marginBottom: 8,
+  },
+  emptyText: {
+    fontSize: size.body,
+    color: palette.textSecondary,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
 }));

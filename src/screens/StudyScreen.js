@@ -5,6 +5,7 @@ import { View, Text, TouchableOpacity, ScrollView, AppState } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 import BackButton from '../components/BackButton';
 import usePressScale from '../hooks/usePressScale';
@@ -449,8 +450,13 @@ const styles = themedStyles(() => ({
     borderBottomColor: palette.border,
   },
   backBtn: { paddingVertical: 4, width: 60 },
-  backText: { fontSize: 15, color: palette.accent },
-  headerTitle: { fontSize: 17, fontWeight: '600', color: palette.textPrimary, letterSpacing: -0.3 },
+  backText: { fontSize: size.body, color: palette.accent },
+  headerTitle: {
+    fontSize: size.title,
+    fontWeight: '600',
+    color: palette.textPrimary,
+    letterSpacing: -0.3,
+  },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 20 },
 
@@ -463,7 +469,7 @@ const styles = themedStyles(() => ({
     borderColor: palette.border,
     backgroundColor: palette.surface,
   },
-  modeChipText: { fontSize: 13, fontWeight: '500', color: palette.textSecondary },
+  modeChipText: { fontSize: size.small, fontWeight: '500', color: palette.textSecondary },
 
   timerCard: {
     backgroundColor: palette.surface,
@@ -494,16 +500,16 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
   },
   timerText: { fontVariant: ['tabular-nums'], fontSize: 52, fontWeight: '600', letterSpacing: -2 },
-  timerMode: { fontSize: 13, color: palette.textTertiary, marginTop: 4 },
+  timerMode: { fontSize: size.small, color: palette.textTertiary, marginTop: 4 },
   pomodoroCount: {
-    fontSize: 12,
+    fontSize: size.caption,
     marginTop: 8,
     color: palette.textTertiary,
     fontWeight: '500',
     letterSpacing: 0.5,
   },
   pausedText: {
-    fontSize: 11,
+    fontSize: size.tiny,
     color: 'rgba(255,255,255,0.35)',
     fontWeight: '700',
     letterSpacing: 1.5,
@@ -524,7 +530,7 @@ const styles = themedStyles(() => ({
     borderWidth: 0.5,
     borderColor: palette.border,
   },
-  controlBtnSecondaryText: { fontSize: 20, color: palette.textSecondary },
+  controlBtnSecondaryText: { fontSize: size.large, color: palette.textSecondary },
 
   // Botón primario (play/pausa) — pill expansible
   controlBtnPrimary: {
@@ -536,14 +542,14 @@ const styles = themedStyles(() => ({
     borderWidth: 1.5,
   },
   controlBtnPrimaryText: {
-    fontSize: 17,
+    fontSize: size.title,
     fontWeight: '600',
     letterSpacing: -0.3,
   },
 
   // Selector asignatura
   sectionLabel: {
-    fontSize: 11,
+    fontSize: size.tiny,
     fontWeight: '500',
     letterSpacing: 1.2,
     color: palette.textTertiary,
@@ -564,7 +570,7 @@ const styles = themedStyles(() => ({
   },
   subjectChipActive: { borderColor: palette.accent, backgroundColor: palette.accentDim },
   subjectChipDot: { width: 8, height: 8, borderRadius: 4 },
-  subjectChipText: { fontSize: 13, color: palette.textSecondary },
+  subjectChipText: { fontSize: size.small, color: palette.textSecondary },
   subjectChipTextActive: { color: palette.accent, fontWeight: '500' },
 
   // Reto semanal
@@ -582,7 +588,7 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     marginBottom: 12,
   },
-  goalEdit: { fontSize: 13, color: palette.accent, fontWeight: '500' },
+  goalEdit: { fontSize: size.small, color: palette.accent, fontWeight: '500' },
   goalPicker: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 14 },
   goalChip: {
     paddingVertical: 7,
@@ -593,7 +599,7 @@ const styles = themedStyles(() => ({
     backgroundColor: palette.elevated,
   },
   goalChipActive: { borderColor: palette.accent, backgroundColor: palette.accentDim },
-  goalChipText: { fontSize: 14, fontWeight: '500', color: palette.textSecondary },
+  goalChipText: { fontSize: size.body, fontWeight: '500', color: palette.textSecondary },
   goalChipTextActive: { color: palette.accent },
   goalProgress: { gap: 8 },
   goalProgressTrack: {
@@ -603,12 +609,12 @@ const styles = themedStyles(() => ({
     overflow: 'hidden',
   },
   goalProgressFill: { height: '100%', borderRadius: 3 },
-  goalProgressText: { fontSize: 13, color: palette.textSecondary, textAlign: 'right' },
+  goalProgressText: { fontSize: size.small, color: palette.textSecondary, textAlign: 'right' },
 
   // Historial
   historyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
   historyDot: { width: 8, height: 8, borderRadius: 4, flexShrink: 0 },
-  historyName: { fontSize: 13, color: palette.textSecondary, width: 100 },
+  historyName: { fontSize: size.small, color: palette.textSecondary, width: 100 },
   historyBar: {
     flex: 1,
     height: 5,
@@ -617,5 +623,10 @@ const styles = themedStyles(() => ({
     overflow: 'hidden',
   },
   historyBarFill: { height: '100%', borderRadius: 3 },
-  historyTime: { fontSize: 12, color: palette.textTertiary, width: 44, textAlign: 'right' },
+  historyTime: {
+    fontSize: size.caption,
+    color: palette.textTertiary,
+    width: 44,
+    textAlign: 'right',
+  },
 }));

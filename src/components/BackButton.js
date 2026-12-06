@@ -4,6 +4,7 @@ import React from 'react';
 import { TouchableOpacity, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 
 export default function BackButton({ onPress, label = 'Volver', style }) {
@@ -29,7 +30,7 @@ const styles = themedStyles(() => ({
     minWidth: 70,
   },
   label: {
-    fontSize: 15,
+    fontSize: size.body,
     color: palette.accent,
     marginLeft: 1,
   },

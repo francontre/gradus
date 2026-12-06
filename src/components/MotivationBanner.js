@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Text, Dimensions, TouchableOpacity } from 'react-native';
 import palette from '../theme/palette';
+import { size } from '../theme/typography';
 import themedStyles from '../theme/themedStyles';
 
 const { width } = Dimensions.get('window');
@@ -117,19 +118,19 @@ const styles = themedStyles(() => ({
     flex: 1,
   },
   title: {
-    fontSize: 16,
+    fontSize: size.title,
     fontWeight: '600',
     color: palette.textPrimary,
     letterSpacing: -0.3,
     marginBottom: 3,
   },
   body: {
-    fontSize: 13,
+    fontSize: size.small,
     color: palette.textSecondary,
     lineHeight: 18,
   },
   dismiss: {
-    fontSize: 13,
+    fontSize: size.small,
     color: palette.textTertiary,
     padding: 4,
   },
